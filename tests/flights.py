@@ -33,5 +33,14 @@ with sync_playwright() as p:
     for name in ('BOK Center','BOK Tower','Guthrie Green'):
         r=g.evaluate("n=>{const p=city.PLACES.find(p=>p.n===n);city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');go(p);const r=press(p,()=>city.goPlace(p));return[...r,document.querySelector('#nm').textContent,document.querySelector('#pick').classList.contains('on')]}",name); ok(f'choosing {name} while standing there: no flight',r[0]<=3 and r[1]<=3 and r[2]==name and r[3],r)
     r=g.evaluate("()=>{const f=n=>city.PLACES.find(p=>p.n===n);city.mode==='street'&&city.setMode('orbit');go(f('BOK Tower'));const r=press(f('Center of the Universe'),()=>city.goPlace(f('Center of the Universe')));return[...r,document.querySelector('#nm').textContent,city.eg.z]}"); ok('BOK Tower to the Center of the Universe, on the same bridge: you walk',r[0]<=3 and r[1]<=3 and r[2]=='Center of the Universe' and r[3]>6,r)
+    # every frame of the flight to every place: smooth, never through a roof, never bobbing up and down
+    g.evaluate("""()=>{window.ride=f=>{const o=()=>{const c=city.cam3();return[c[0],-c[2],c[1]]};let q=o(),v=[0,0,0],jolt=0,hit=0,turns=0,s=0,spin=0,n=0,h=city.aim();f();while(n<420){city.step(1/60);n++;const k=o(),w=k.map((x,i)=>(x-q[i])*60),on=city.trip();if(n>1)jolt=Math.max(jolt,Math.hypot(...w.map((x,i)=>x-v[i])));
+        if(on&&city.heightAt(k[0],k[1])>k[2]+.5)hit++;if(Math.abs(w[2])>3){const z=Math.sign(w[2]);if(s&&z!==s)turns++;s=z}const a=city.aim(),d=Math.abs((a[0]-h[0]+9.42478)%6.28319-3.14159);spin=Math.max(spin,d*60);h=a;q=k;v=w;if(!on&&n>5)break}return{jolt,hit,turns,spin,n}}}""")
+    rough=[];worst=[0,0]
+    for i in range(0,n,40):
+        for name,start,r in g.evaluate("""([i,j])=>{const out=[];for(const p of city.PLACES.slice(i,j)){for(const from of ['air','street']){city.eye.in&&city.outside();if(from==='air'){city.mode==='street'&&city.setMode('orbit');city.fly({x:20,y:40,z:60,d:820,a:2.2,p:.19},.01)}else{city.mode==='orbit'&&city.setMode('street',[-330,-60,0])}for(let k=0;k<4;k++)city.step(.04);for(let k=0;k<400&&city.trip();k++)city.step(.04);out.push([p.n,from,ride(()=>city.goPlace(p))])}}return out}""",[i,i+40]):
+            worst=[max(worst[0],r['jolt']),max(worst[1],r['spin'])]
+            if r['jolt']>30 or r['hit'] or r['turns']>1 or r['spin']>5: rough.append((name,start,{k:round(v,1) for k,v in r.items()}))
+    ok(f'every flight is smooth and clears every roof ({n} places, from the air and from the street)',not rough,(len(rough),sorted(rough,key=lambda q:-q[2]['spin'])[:7],sorted(rough,key=lambda q:-q[2]['jolt'])[:7],[round(x,1) for x in worst]))
     ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)
