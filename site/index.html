@@ -31,7 +31,7 @@ dialog .ck{grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;f
 @media(max-width:760px) and (max-height:700px){.say p:not(#tip){font-size:15.500px;line-height:1.38}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head>
-<body>
+<body data-next='{{NEXT}}'>
 <div id="hero"><canvas id="c" role="img" aria-label="Downtown Tulsa in 3D. Buildings already matched to photos are solid. The rest are plain shapes waiting for someone to build them."></canvas>
 <header class="in"><a class="logo" href="#hero">{{MARK}}Tulsa3D</a><nav aria-label="Main"><a href="#inside">What's inside</a><a href="#help">Ways to help</a><a class="gh" href="{{REPO}}">{{GITHUB}}GitHub</a></nav></header>
 <svg id="ln" aria-hidden="true"><path pathLength="1"/><circle r="4"/></svg>

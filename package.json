@@ -12,7 +12,7 @@
     "start": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "map": "python3 tools/pack.py && python3 tools/landing.py",
-    "test": "npm run build && node tests/photos.mjs && python3 tests/smoke.py && python3 tests/music.py && python3 tests/alive.py && python3 tests/flights.py",
+    "test": "npm run build && node tests/size.mjs && node tests/photos.mjs && python3 tests/smoke.py && python3 tests/loading.py && python3 tests/music.py && python3 tests/alive.py && python3 tests/flights.py",
     "test:full": "npm run build && python3 tests/drive.py"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 // ---------- unpack the map ----------
-async function unpack(){const b=atob($('cityData').textContent.trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
-  return JSON.parse(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function unpack(){const r=await fetch(FILES.map);if(!r.ok)throw Error('map '+r.status);
+  return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}
 const dec=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/5,y/5])}return o};
 const area=p=>{let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return s/2};
 const ring=a=>{const p=dec(a),n=p.length-1;if(p.length>3&&p[0][0]===p[n][0]&&p[0][1]===p[n][1])p.pop();return p};
@@ -55,7 +55,7 @@ function heightTextures(){const tex=(d,n,f,mip,lf)=>{const t=new THREE.DataTextu
   const D=[];for(let t=0;t<8;t++)for(const d of[1,2,4,8,15])D.push([t,Math.round(Math.cos(t*.7854)*d),Math.round(Math.sin(t*.7854)*d),d*5]);const mx=new Float32Array(8);
   for(let j=0;j<S;j++)for(let i=0;i<S;i++){mx.fill(0);for(const[t,x,y,d]of D){const X=i+x,Y=j+y;if(X<0||Y<0||X>=S||Y>=S)continue;const v=h[Y*S+X]/d;if(v>mx[t])mx[t]=v}let s=0;for(let t=0;t<8;t++)s+=mx[t]*mx[t]/(1+mx[t]*mx[t]);ao[j*S+i]=255*(1-.70*s/8)}U.uAO.value=tex(ao,S,THREE.RedFormat,false,true);
   const rc=new THREE.DataTexture(new Float32Array(RC.flat()),RW,RC.length,THREE.RGBAFormat,THREE.FloatType);rc.magFilter=rc.minFilter=THREE.NearestFilter;rc.needsUpdate=true;U.uRC.value=rc}
-async function wallTextures(){const im=new Image();im.src='data:image/jpeg;base64,'+$('texData').textContent.trim();await im.decode();const c=document.createElement('canvas');c.width=512;c.height=2048;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+async function wallTextures(){const im=new Image();im.src=FILES.tex;await im.decode();const c=document.createElement('canvas');c.width=512;c.height=2048;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,512,2048).data.buffer),512,512,4);t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;U.uTX.value=t}
 const GRID=.405;                                  // downtown is laid out square to the railroad, not to north
 function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];

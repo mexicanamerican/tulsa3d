@@ -29,6 +29,18 @@ On `/review`, the match is on a small map with the reasons under it. Tap another
 
 Reading a photo takes about 270 neurons. The first 10,000 a day are free, which is roughly 37 photos. After that it's about a third of a cent each.
 
+## Keeping it quick
+
+The city opens first, with about 810 KB to download. Everything else comes later, when it can't get in the way:
+
+- **Rooms** (`src/rooms/`) are fetched and set up in small steps after the city is on screen, and wait while the camera is moving. The one you are headed for goes first. A new room adds nothing to the opening.
+- **Storm recordings** are fetched the first time a storm is heard. Songs, when you get near a stage.
+- **Files in `/f/`** have a fingerprint in their name and are kept by the browser for good, so a return visit fetches only what changed. The front page collects the city's files in the background.
+
+`tests/size.mjs` fails if the opening goes over 850 KB or a room over 60 KB.
+
 ## Visitor counts
 
-Off for now. The site is registered in Cloudflare Web Analytics, which is free, sets no cookies and collects no personal data. To start counting, set `on: true` in `COUNT` at the top of `build.mjs` and push. Each place has its own address, so the numbers also show which places people open from a link. They appear in the Cloudflare dashboard under Web Analytics.
+On. Cloudflare Web Analytics is free, sets no cookies and collects no personal data. The numbers are in the Cloudflare dashboard under Web Analytics. Each place has its own address, so they also show which places people open from a link.
+
+Only tulsa3d.com is counted, not copies. Opening `/review` marks that browser as the owner's and leaves it out. To stop counting, set `on: false` in `COUNT` in `build.mjs`.

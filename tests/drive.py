@@ -1,7 +1,8 @@
 # drive the real page the way a hand does: touch on a phone, trackpad and keys on a laptop
 from playwright.sync_api import sync_playwright
-import json,pathlib
-URL=(pathlib.Path(__file__).resolve().parent.parent/'public/city/index.html').as_uri()
+import json
+from server import serve
+URL=serve()+'/city/'
 A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']; bad=[]
 def ok(n,c,x=''): print('PASS' if c else 'FAIL',n,x); bad.append(n) if not c else None
 with sync_playwright() as p:

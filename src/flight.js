@@ -45,6 +45,3 @@ function travel(tr){const[a1,p1]=aim(LL),B=[PP.x,-PP.z,PP.y];if(!tr.rt){tr.rt=ro
   PP.set(q[0],q[2],-q[1]);LL.set(Math.sin(a)*Math.cos(p),Math.sin(p),-Math.cos(a)*Math.cos(p));return[a,p,e]}
 // come down and stand at x,y, facing a. From another street this takes off first, in the same move
 function landAt(x,y,z,a,p,cb,see){if(mode==='street'){if(eye.in)stepOut();mode='orbit'}setMode('street',[x,y,a]);eye.z=eg.z=z;eye.p=eg.p=p;blend.see=see;arrive=cb||null}
-// draw everything once, very small, while the page loads: the rooms, and the close-up people, trees and cars. Then nothing has to be prepared at the moment you land
-function warm(){philUp(scene);const t=new THREE.WebGLRenderTarget(16,16,{type:THREE.HalfFloatType,samples:TEST?0:4}),was=[];scene.traverse(o=>{was.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});
-  R.shadowMap.needsUpdate=true;R.setRenderTarget(t);R.render(scene,camera);for(const[o,v,f]of was){o.visible=v;o.frustumCulled=f}R.setRenderTarget(null);t.dispose();shadowAt=null}

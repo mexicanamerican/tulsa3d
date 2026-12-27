@@ -3,7 +3,9 @@
 <meta name="description" content="Fly over downtown Tulsa, land on a street and walk into the BOK Center or Cain's Ballroom, under today's real sun and weather."><link rel="canonical" href="https://tulsa3d.com/city/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tulsa3D"><meta property="og:title" content="Downtown Tulsa in 3D"><meta property="og:description" content="Fly over downtown Tulsa, land on a street and walk into the BOK Center or Cain's Ballroom, under today's real sun and weather."><meta property="og:url" content="https://tulsa3d.com/city/"><meta property="og:image" content="https://tulsa3d.com/share-city.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Tulsa skyline at sunset in the simulator"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#11223b"><meta name="apple-mobile-web-app-capable" content="yes">
-<style>@font-face{font-family:Archivo;src:url(data:font/woff2;base64,/*FONT*/) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+<link rel="preload" href="{{font}}" as="font" type="font/woff2" crossorigin><link rel="preload" href="{{map}}" as="fetch" crossorigin><link rel="preload" href="{{tex}}" as="image">
+<script>window.FILES={{FILES}}</script><script defer src="{{three}}"></script><script defer src="{{app}}"></script>
+<style>@font-face{font-family:Archivo;src:url({{font}}) format("woff2");font-weight:100 900;font-stretch:62% 125%}
 /* the front page's colors, from the Tulsa flag. Gold: the main thing to press and whatever is on. Blue: every other button. Red: the way out, and the storm */
 :root{color-scheme:dark;--bg:#11223b;--pn:rgba(17,34,59,.93);--ln:#f8f1e033;--tx:#f8f1e0;--mu:#b8c4d6;--hot:#ebad21;--navy:#162b49;--blue:#2b548f;--red:#c6202e}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--tx);font:500 15px/1.42 Archivo,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
@@ -65,12 +67,4 @@ button{font:inherit;font-weight:640;color:inherit;background:none;border:0;curso
 <h3>Reflections</h3><p>Glass and steel trace the actual city around them, simplified to colour and height, so a tower really does show up in the tower across the street.</p>
 <h3>Controls</h3><p>Tap where you want to go. Drag to look around. That is all of it, on the street, in the air and indoors.</p><p>From the air, tapping a street drops you there, and pinching zooms. Keep zooming in and you land. On foot, Fly up or pinching out lifts you off, and tapping a building tells you its name.</p><p>With a trackpad or mouse, click instead of tap; two-finger scroll moves. Keys still work: W A S D or arrows move, Shift runs, F lands or flies up, N switches day and night, T starts the tour.</p><p>Three buildings are open inside: the BOK Center, with its main doors on Denver Avenue, Cain's Ballroom, with its front doors on Main Street, and the Philtower, with its brass doors on Boston Avenue. Tap any of them for a card with directions, Go inside, and a guided tour. Green signs mark the entrance outside and the exit inside.</p>
 <h3>Credits</h3><p>{{BY}}</p><p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Open Database License. Brick, concrete and asphalt photos: ambientCG, CC0. Storm curves: CM1 (NCAR), MIT License, copyright 2024 George Bryan. Rain, wind and tree recordings: collected by Moodist, under the Pixabay Content License or CC0. Rendering: three.js, MIT License. Typeface: Archivo, SIL Open Font License.</p><h3>Help build it</h3><p>Tulsa3D is open source. Most of these buildings are still plain blocks, and you can finish one. <a href="/">See how to help</a>, or go straight to <a href="https://github.com/mexicanamerican/tulsa3d">GitHub</a>. Not affiliated with the City of Tulsa or any place shown here.</p><button class="b" id="abx">Close</button></div></div>
-/*SND*/
-<script id="texData" type="text/plain">/*TEX*/</script>
-<script id="cityData" type="text/plain">/*CITY*/</script>
-<script>/*THREE*/</script>
-<script>
-(()=>{
-/*APP*/
-})();
-</script></body></html>
+</body></html>

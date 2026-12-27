@@ -1,17 +1,19 @@
 // npm run build  ->  public/        the landing page at /, the simulator at /city/
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { buildSync } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { buildSync, transformSync } from 'esbuild';
 
 const REPO = 'https://github.com/mexicanamerican/tulsa3d', SITE = 'https://tulsa3d.com/', OUT = 'public/';
-const read = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
+const read = f => fs.readFileSync(f, 'utf8');
 const inline = js => js.replace(/<\/script/g, '<\\/script');
 const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife', write: false, legalComments: 'eof', ...o }).outputFiles[0].text);
 const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
 
-// Cloudflare's free visitor count: no cookies, no personal data. Set on to true to start counting. The token is public; it only says which site a visit belongs to.
-const COUNT = { on: false, token: 'de3019a5629e4df6822abb70507ef13f' };
-const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${COUNT.token}"}'></script></body>`) : html;
+// Cloudflare's free visitor count: no cookies, no personal data. The token is public; it only says which site a visit belongs to.
+// It counts on tulsa3d.com only, and skips any phone or computer that has opened /review, which only the owner can.
+const COUNT = { on: true, token: 'de3019a5629e4df6822abb70507ef13f' };
+const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script>try{if(location.hostname==='tulsa3d.com'&&!localStorage.getItem('mine')){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"${COUNT.token}"}';document.body.append(s)}}catch{}</script></body>`) : html;
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
@@ -20,13 +22,23 @@ fs.mkdirSync(OUT + 'city', { recursive: true });
 const MAKER = { name: 'Mario Garcia', link: 'https://www.linkedin.com/in/mariojgarcia' };
 const BY = `Created by ${MAKER.link ? `<a href="${MAKER.link}" target="_blank" rel="noopener author">${MAKER.name}</a>` : `<b>${MAKER.name}</b>`}. Built with Claude.`;
 
-// ---- the simulator: one self-contained file ----
-const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'philtower', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'app'];
-const SOUNDS = ['pour', 'roof', 'trees', 'howl', 'gust'];
-const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' }), CITY: b64('src/city.gz'), TEX: b64('src/tex.jpg'),
-  SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };
-const city = read('src/index.html').replace(/\/\*(FONT|THREE|CITY|TEX|SND|APP)\*\//g, (m, k) => put[k]).replace('{{BY}}', BY);
-fs.writeFileSync(OUT + 'city/index.html', counted(city));
+// ---- the simulator ----
+// Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
+const keep = (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
+fs.mkdirSync(OUT + 'f'); fs.mkdirSync(OUT + 'sound');
+const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'philtower', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
+const ROOMS = fs.readdirSync('src/rooms').filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+// The parts and the rooms share one set of names, so they stay as written and only the insides of functions are shortened.
+// Checking them all together first catches a name used twice.
+const all = [...PARTS, ...ROOMS.map(r => 'rooms/' + r)].map(f => read(`src/${f}.js`));
+transformSync(all.join('\n'), { minify: true });
+const small = js => transformSync(js, { minify: true, legalComments: 'none', target: 'es2022' }).code;
+const FONT = keep('archivo.woff2', fs.readFileSync('src/archivo.woff2'));
+const FILES = { map: keep('map.bin', fs.readFileSync('src/city.gz')), tex: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
+const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => read(`src/${f}.js`)).join('\n')));
+fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
+for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
+fs.writeFileSync(OUT + '_headers', '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
 const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
@@ -65,12 +77,12 @@ const HEAD = `<meta name="description" content="${about}"><link rel="canonical" 
 const DONE = read('src/recipes.js').match(/^ \d+:\{/gm).length;
 const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
 fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
-  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, DONE, TOTAL, CITY: '/city/', MARK: read('site/mark.txt'),
-  FONT: '@font-face{font-family:Archivo;src:url(/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}',
+  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, DONE, TOTAL, CITY: '/city/', NEXT: JSON.stringify([three, app, FILES.map, FILES.tex]), MARK: read('site/mark.txt'),
+  FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}`,
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
   IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg', IMG_philtower: '/philtower.jpg',
   JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) })));
-fs.copyFileSync('src/archivo.woff2', OUT + 'archivo.woff2');
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
-for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg' || f === '404.html') fs.copyFileSync('site/' + f, OUT + f);
+for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg') fs.copyFileSync('site/' + f, OUT + f);
+fs.writeFileSync(OUT + '404.html', read('site/404.html').replace('{{FONT}}', FONT));
 console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);
