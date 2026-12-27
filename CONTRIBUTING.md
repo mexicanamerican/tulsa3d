@@ -4,7 +4,7 @@ Every contribution makes the city look more like the city. Start small. One buil
 
 ## From your phone
 
-Tap a building on [tulsa3d.com](https://tulsa3d.com), then **Send a photo**. You don't need an account or a computer. The form removes the location from your photos, and only the maintainers see what you send until it's used.
+Open [tulsa3d.com](https://tulsa3d.com) and tap **Send a photo**. Any picture you took of Tulsa works, as long as you add the address or the nearest corner. You don't need an account or a computer. The form removes the location from your photos, and only the maintainers see what you send until it's used.
 
 ## Without code
 

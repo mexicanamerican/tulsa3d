@@ -1,4 +1,4 @@
-name: Send photos of a building
+name: Send photos of Tulsa
 description: No code needed
 title: "Photos: "
 labels: ["photos"]
@@ -6,15 +6,15 @@ body:
   - type: input
     id: where
     attributes:
-      label: "Which building?"
-      description: "Its name, or the corner it stands on"
+      label: "Address in the picture"
+      description: "What the photo shows. The nearest corner or the place's name is fine too."
     validations:
       required: true
   - type: textarea
     id: photos
     attributes:
       label: "Photos"
-      description: "Drag them in here. Each side straight on, sidewalk to roof, is ideal."
+      description: "Drag them in here. Any picture you took of Tulsa helps. Straight on, sidewalk to roof, is ideal."
     validations:
       required: true
   - type: input
