@@ -29,6 +29,8 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   for(const id in HERO){const h=HERO[id],r=heroRing[id];if(!h.cr||!r)continue;const g=ccw(r),z=h.h,o=S(10,h.cr);for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.round(l/3.2),an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(m<2)continue;for(let k=0;k<=m;k++){const x=lerp(a[0],b[0],k/m),y=lerp(a[1],b[1],k/m);loft(rect(x,y,1.1,.7,an),z-2.4,rect(x,y,.5,.4,an),z+(k%2?1.3:2.1),o)}}}
   // First Place, Arvest, 110 West 7th: rooftop plant and beacons
   red(103,-56,160,1.8);red(-6,-217,128,1.6);red(-12,-435,120,1.6);prism([rect(103,-56,24,16,GRID)],156,161,S(10,0xbab6ad));{const r=heroRing[905691916];if(r){L_(r,157.3,.5,1,0xe6e0d2);L_(r,10,.6,1,0xd8d1c1)}}prism([rect(-6,-217,22,22,GRID)],124.4,130,S(10,0xd9d5cb));{const r=heroRing[60964203];if(r)L_(r,125.6,.5,1,0xe8e4da)}{const r=heroRing[60965490];if(r)L_(r,118.3,.5,1.1,0xeeebe3)}
+  // Inheritance Juicery: the white brick front steps up twice over the sign
+  for(const[l,z]of[[10.7,6.9],[8.4,7.5]])prism([rect(183.9,398.15,.5,l,GRID)],5.4,z,S(10,0xe4e4e0));
   arenaShell(scene,S,lit);
   // Mayo Hotel sign, Cain's neon
   prism([rect(-157,-163,9,9,GRID)],72,76.8,S(10,0xb7a07f));sign(scene,'MAYO',-151,-178,81,25,8.5,GRID,[1,.10,.06],2.6);for(const k of[-10,0,10]){const q=rot(k,-.8,GRID);prism([rect(-151+q[0],-178+q[1],.4,.4)],72,85,S(10,0x333333))}
