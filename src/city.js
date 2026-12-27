@@ -68,7 +68,7 @@ function buildings(D){const kit=[];
   for(const[h,s,c,rs,sd,name,oid]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;const he=HERO[oid],H=he?.h||h/5,A=Math.abs(area(Rg[0])),m=mid(Rg[0]),dist=Math.hypot(...m),core=dist<1150;let id,k;
     if(he){id=he.id??(he.id=RX(he.r));k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
     const col=rgb(k),d=RC[id].d,para=core&&s!==5&&A>120?(H>25?1.3:.85):0;prism(Rg,0,H,{s:id,c:col,sd,para,pc:rgb(d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k)});
-    const g=d.ww*d.wh*(d.chan?1:1);mark(Rg[0],H,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,Rg.slice(1));if(he&&name)info[info.length-1].tag=1;
+    const g=d.ww*d.wh*(d.chan?1:1);mark(Rg[0],H,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,Rg.slice(1));if(he&&name)info[info.length-1].tag=1;if(name&&core&&s!==5&&A>60)named.push({n:name,r:Rg[0],H,d,sd,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
     if(he?.cn)for(const[z,o,t,cc]of he.cn)ledge(Rg[0],z,o,t,rgb(cc),sd,o>.85);
     else if(core&&H>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&A<4200){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(Rg[0],H,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,H>13);if(d.b[0]>4)ledge(Rg[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
     if(s===5&&Rg[0].length<=6&&A<330){const q=Rg[0],t=scale(q,.12);loft(scale(q,1.05),H,t,H+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}

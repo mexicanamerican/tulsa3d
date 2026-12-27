@@ -43,6 +43,14 @@ Only send photos and recordings you made yourself. Please don't send screenshots
    | `b` | The base: height, kind, color, wall |
    | `c` | The crown: height, kind, color |
 
+   **The sign.** If you can read it in the photo, add it. It replaces the plain nameplate we put on every named building:
+
+   ```js
+   sg:[{t:['INHERITANCE',['JUICERY',.45]],side:'e',u:.5,z:5.6,w:6.6,h:2.1,c:0x1b1c1e,bg:0xf2f1ec,edge:0x1b1c1e,f:'condensed'}]
+   ```
+
+   `t` is the words, a line at a time, `side` the wall it's on (`e` `n` `w` `s`), `u` how far along from the left, `z` the height of its middle, and `w` and `h` its size in meters. `src/signs.js` explains the rest. Copy the words and colors, not the logo artwork.
+
    The rest are explained at the top of the file. The quickest way to start is to copy the recipe of a finished building that looks like yours. Count the floors and bays in your photo instead of guessing.
 
 4. **Rebuild the map and look.** The map needs to know the building has a recipe now:
