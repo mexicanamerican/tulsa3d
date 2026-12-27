@@ -1,0 +1,70 @@
+# Help build Tulsa
+
+Every contribution makes the city look more like the city. Start small. One building is plenty.
+
+## Without code
+
+Open one of the [forms](https://github.com/mexicanamerican/tulsa3d/issues/new/choose):
+
+- **Photos.** Stand across the street and shoot each side straight on, corner to corner, sidewalk to roof. Overcast days are best. Skip faces and license plates.
+- **Corrections.** Tell us what's wrong and how you know.
+- **Sounds.** Thirty seconds or more, recorded by you, with no music playing nearby.
+
+Only send photos and recordings you made yourself. Please don't send screenshots from Google Maps, Street View or real estate sites. Their terms don't let us build from them.
+
+## Match a building
+
+1. **Claim it.** Tap the building on [tulsa3d.com](https://tulsa3d.com) and choose "Claim it on GitHub". The form fills in the building's name and its OpenStreetMap ID. You'll need that number.
+
+2. **Get it running.** See [Run it](README.md#run-it). You also need Python 3 with `pip install shapely`.
+
+3. **Add a recipe.** Open `src/recipes.js`, find `const HERO={`, and add a line starting with one space, then the ID:
+
+   ```js
+    60965492:{k:0xa5705a,r:{bw:3.4,fh:3.7,ww:.50,wh:.54,n:2,gap:.4,tx:0,b:[5,3,0xcfc2a7,1],c:[1.6,0,0xd7cdb9]}},
+   ```
+
+   | | |
+   | --- | --- |
+   | `k` | Wall color |
+   | `h` | Height in meters, only if the map has it wrong. Goes next to `k`. |
+   | `bw`, `fh` | Width of one window bay and height of one floor, in meters |
+   | `ww`, `wh` | How much of the bay is window, across and up, from 0 to 1 |
+   | `n`, `gap` | Windows per bay and the space between them |
+   | `mx`, `my` | Panes in each window, across and up |
+   | `rec` | How deep the glass sits in the wall, in meters |
+   | `t`, `F` | Glass tint and how mirrored it is |
+   | `tx` | Wall: 0 brick, 1 stone, 2 concrete, 3 polished |
+   | `b` | The base: height, kind, color, wall |
+   | `c` | The crown: height, kind, color |
+
+   The rest are explained at the top of the file. The quickest way to start is to copy the recipe of a finished building that looks like yours. Count the floors and bays in your photo instead of guessing.
+
+4. **Rebuild the map and look.** The map needs to know the building has a recipe now:
+
+   ```sh
+   npm run map
+   npm start
+   ```
+
+   Open `/city/`, find your building, and compare it with your photo in daylight and at night.
+
+5. **Send a pull request** with your photo next to a screenshot of your version. Include `src/city.gz`, `site/city.json` and `data/ids.json` if they changed.
+
+## Other changes
+
+Open an [idea](https://github.com/mexicanamerican/tulsa3d/issues/new?template=idea.yml) before a big one, so nobody builds something twice. A few things we hold to:
+
+- **It's a simulator, not a game.** No scores, no missions, plain controls.
+- **Drag up looks up.** No inverted controls, no on-screen joysticks.
+- **It has to run on a phone.** Test at phone size, by touch.
+- **No tracking and no accounts.**
+- **Say what's real.** If you invented a detail, note it in the About panel.
+- **Handle Tulsa's history with care.** For Greenwood and the 1921 Race Massacre, open an issue first, and work from the community and the historical record.
+- **No private interiors, security details or real people's likenesses.**
+
+`npm test` needs `pip install playwright && playwright install chromium`. `npm run test:full` drives the whole simulator by touch, trackpad and keys, and takes several minutes.
+
+By contributing, you agree that your code is shared under the [MIT License](LICENSE), and that photos and recordings you send are your own and can be used in the project. If you want a recording included, say so under CC0 in the form.
+
+Be good to each other: [Code of Conduct](CODE_OF_CONDUCT.md).

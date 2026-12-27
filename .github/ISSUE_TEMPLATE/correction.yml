@@ -1,0 +1,19 @@
+name: Fix something we got wrong
+description: A sign, a color, a missing story
+title: "Fix: "
+labels: ["correction"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: "Where is it?"
+      description: "A building name or corner"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: "What is wrong, and what should it be?"
+      description: "A photo or a source helps a lot."
+    validations:
+      required: true

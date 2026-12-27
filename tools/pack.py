@@ -1,0 +1,172 @@
+"""Turn the OpenStreetMap cut of downtown Tulsa into one small file the page can read.
+Units: metres from the corner near 5th and Boston (x east, y north), stored as fifths of a metre."""
+import json,re,math,gzip,heapq,hashlib
+from collections import defaultdict
+import shapely
+from shapely.geometry import LineString,Polygon,MultiLineString,box,Point
+D=json.load(open('data/tulsa.json')); F=D['f']; Q=5
+q=lambda v:int(round(v*Q)); rnd=lambda i,s=0:int(hashlib.md5(f'{i}{s}'.encode()).hexdigest()[:8],16)/2**32
+pts=lambda r:list(zip(r[::2],r[1::2]))
+def enc(p):
+    o=[];lx=ly=0
+    for x,y in p: X,Y=q(x),q(y); o+=[X-lx,Y-ly]; lx,ly=X,Y
+    return o
+num=lambda s:float((re.findall(r'[\d.]+',str(s or '')) or [0])[0])
+# facade styles: 0 brick 1 pinstripe steel 2 glass 3 garage 4 shop 5 house 6 stone,few windows 7 deco piers 8 bands 9 industrial
+H={60964203:125.6,60964204:81,60964207:98.7,60964208:70,60965501:76.2,905691916:157.3,60965508:92,245142481:203.3,60965490:118.3,250496672:77.7,
+   60965486:72,250249035:65.5,60964214:64.4,262282795:77.1,109335282:9,256986585:76.8,60964215:11,316001561:46,60965504:13,10655301:22,324093534:15,
+   109335269:19,60965491:22,250492417:36,250492418:20,60964209:27,60964202:20,60965751:8.5,495944559:11,191525403:18,60965747:9,250493813:18,250493814:15,60965492:15,329936864:15,250493815:4.6,250493816:5}
+ST={245142481:1,905691916:1,60965490:8,60964203:7,60964204:8,60964207:2,60964208:2,60964214:2,250496672:2,256986585:8,60965508:7,60965501:7,
+    60964215:6,60965504:6,10655301:6,324093534:6,109335269:6,60964209:6,60965491:6,60965751:4,60964202:6,250492418:2,316001561:8,60965497:6,107780802:7,244095390:7,250493809:8}
+HERO=set(int(m) for m in re.findall(r'^ (\d+):\{',open('src/recipes.js').read(),re.M))
+CUSTOM={60964213,60964211,4127376}            # modelled by hand in the page
+SKIP={60965491*0,210309604}
+COL={60965508:0xb9a287,60964203:0xd9d4c8,60965490:0x5b4a3c,905691916:0xece9e2,245142481:0xb9bdc2,60964204:0x9c5f45,60965486:0xcdb591,60965504:0xd8cdb4,10655301:0xa4553f,
+     324093534:0xd9ceb5,60965751:0x9a5a44,495944559:0x8d4433,4251986:0xb58a62,60964214:0x7f95a3,250496672:0x9db4c4,60964207:0xc9c4b8,60964208:0xc9c4b8,60965501:0xd6cfc0,250249035:0xcfc4ad}
+B=[];names={};IDS=[]
+for k,i,t,g in F:
+    if k!='a' or not('building' in t or 'building:part' in t) or i in SKIP or i in CUSTOM: continue
+    if t.get('building')=='roof' : continue
+    part='building:part' in t and i!=256986585
+    if part: continue
+    b=t.get('building','yes'); lv=num(t.get('building:levels')); am=t.get('amenity','')
+    for rings in g:
+        P=Polygon(pts(rings[0]))
+        if P.area<18: continue
+        cx,cy=P.centroid.x,P.centroid.y; core=abs(cx)<650 and -900<cy<900
+        garage=b in('parking','garages') and P.area>700 or am=='parking'
+        if i in H: h=H[i]
+        elif 'height' in t: h=num(t['height'])
+        elif lv: h=lv*(3.1 if garage else 3.35 if b in('apartments','hotel','residential') else 3.9)+1.2
+        elif garage: h=13+rnd(i)*7
+        elif b in('house','detached','residential','garage','shed','carport') or (b=='yes' and P.area<260 and not core): h=4.4+rnd(i)*2.4
+        elif b in('church','cathedral','school','university','hospital'): h=11+rnd(i)*6
+        elif b in('office','government','apartments','hotel','civic'): h=(9 if P.area<900 else 15)+rnd(i)*9
+        elif P.area>2500: h=8+rnd(i)*4
+        else: h=5+rnd(i)*(4.5 if core else 2.5)
+        if i in ST: s=ST[i]
+        elif garage: s=3
+        elif h>60: s=7
+        elif b in('house','detached','garage','shed','carport') or (P.area<260 and not core and h<7.5): s=5
+        elif b in('church','cathedral'): s=6
+        elif b in('industrial','warehouse','hangar'): s=9 if not core else 0
+        elif h<9.5: s=4
+        elif b in('hospital',): s=8
+        else: s=[0,0,7,8,0][int(rnd(i,'s')*5)] if h<45 else 7
+        col=COL.get(i,0)
+        if i in(262282795,20044286): s=8
+        IDS.append(i); B.append([q(h),s,col,[enc(pts(r)) for r in rings],int(rnd(i,'c')*255),t.get('name','')]+([i] if i in HERO else []))
+        if 'name' in t and (core or h>25): names[t['name']]=[round(cx),round(cy),round(h)]
+# far boxes: cx,cy,w,d,angle,h
+far=[]
+for x0,y0,x1,y1,x2,y2,lv,ar in D['far']:
+    w=math.hypot(x1-x0,y1-y0); d=math.hypot(x2-x1,y2-y1)
+    if w<3 or d<3: continue
+    n=num(lv); h=n*3.5+1 if n else (4+rnd(x0*7+y0)*2.5 if ar<330 else 6+rnd(x0*7+y0)*4)
+    f=min(1,math.sqrt(ar/(w*d)))
+    far.append([round((x0+x2)/2),round((y0+y2)/2),round(w*f),round(d*f),round(math.degrees(math.atan2(y1-y0,x1-x0))),round(h)])
+# roads with heights: bridges lifted, ramps fall away along the network
+VEH={'motorway':0,'trunk':0,'primary':1,'secondary':1,'tertiary':2,'unclassified':3,'residential':3,'living_street':3,'motorway_link':4,'trunk_link':4,'primary_link':4,'secondary_link':4,'tertiary_link':4,'service':5,'pedestrian':6,'footway':6,'construction':3}
+W=[3.6,3.4,3.4,4.2,5.2,5,5]
+roads=[];adj=defaultdict(list);top={}
+ky=lambda x,y:(round(x,1),round(y,1))
+for k,i,t,g in F:
+    if k!='w': continue
+    h=t.get('highway'); r=t.get('railway')
+    if h in VEH: c=VEH[h]
+    elif r=='rail': c=7
+    else: continue
+    if t.get('tunnel') in('yes','building_passage') and c in(5,6): continue
+    if c==6 and not t.get('bridge'): continue
+    p=[ky(*a) for a in pts(g)]; L=num(t.get('lanes'))
+    if c==0: w=(L or 2)*3.7+4.5
+    elif c==1: w=(L or 4)*3.4+1
+    elif c==2: w=(L or 2)*3.6+3
+    elif c==3: w=(L or 2)*3.2+2.4
+    elif c==4: w=(L or 1)*4+2.4
+    elif c==5: w=5
+    elif c==6: w=5 if h=='pedestrian' or 'Boston' in t.get('name','') else 3.4
+    else: w=3
+    br=t.get('bridge') not in(None,'no'); ly=max(1,min(3,num(t.get('layer')) or 1))
+    grade=.045 if c in(0,4) else .02 if c==7 else .075
+    roads.append(dict(c=c,w=w,p=p,o=t.get('oneway') in('yes','1'),n=t.get('name',''),br=br,ref=t.get('ref','')))
+    for a,b in zip(p,p[1:]):
+        l=math.dist(a,b); adj[a].append((b,l*grade)); adj[b].append((a,l*grade))
+    if br:
+        for a in p: top[a]=max(top.get(a,0),6.2*ly)
+heap=[(-h,a) for a,h in top.items()]; heapq.heapify(heap); Z={}
+while heap:
+    h,a=heapq.heappop(heap); h=-h
+    if a in Z: continue
+    Z[a]=h
+    for b,d in adj[a]:
+        if b not in Z and h-d>.25: heapq.heappush(heap,(-(h-d),b))
+def dens(p):                       # keep ramps smooth
+    o=[p[0]]
+    for a,b in zip(p,p[1:]):
+        n=max(1,int(math.dist(a,b)//30)) if Z.get(a,0)+Z.get(b,0)>0 else 1
+        for j in range(1,n+1): o.append((a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n))
+        for j in range(1,n): Z.setdefault(ky(*o[-1-n+j]),Z.get(a,0)+(Z.get(b,0)-Z.get(a,0))*j/n)
+    return o
+R=[]
+for r in roads:
+    p=r['p']; m=max(map(lambda a:max(abs(a[0]),abs(a[1])),p))
+    if r['c']==5 and m>1300: continue
+    near=min(max(abs(a[0]),abs(a[1])) for a in p)
+    zs=[Z.get(a,0) for a in p]
+    if max(zs)==0:
+        ls=LineString(p).simplify(.15 if near<1300 else 1.2); p=list(ls.coords); zs=[]
+    else:
+        pp=dens(p); zs=[round(Z.get(ky(*a),0)*10) for a in pp]; p=pp
+    R.append([r['c'],round(r['w']*10),1 if r['o'] else 0,1 if r['br'] else 0,enc(p),zs])
+# junctions: plain asphalt patch plus crosswalk arms
+NM=sorted({r['n'] for r in roads if r['n'] and r['c'] in(1,2,3)}); NI={n:i+1 for i,n in enumerate(NM)}
+arm=defaultdict(dict)
+for r in roads:
+    if r['c'] not in(1,2,3): continue
+    p=r['p']
+    for a,b in zip(p,p[1:]):
+        if a==b: continue
+        an=math.atan2(b[1]-a[1],b[0]-a[0])
+        for n,g in((a,an),(b,an+math.pi)):
+            if abs(n[0])<1500 and abs(n[1])<1500: arm[n][round(math.degrees(g))%360]=(r['w'],NI.get(r['n'],0))
+J=[]
+for n,A in arm.items():
+    if len(A)<3 or Z.get(n,0)>0: continue
+    J.append([q(n[0]),q(n[1]),round(max(v[0] for v in A.values())*5)]+[v for g,w in A.items() for v in (g,round(w[0]*10),w[1])])
+# car routes: long runs of each street, in driving direction
+grp=defaultdict(list)
+for r in roads:
+    if r['c'] in(0,1,2,3) and (r['n'] or r['ref']) and min(max(abs(a[0]),abs(a[1])) for a in r['p'])<1900: grp[(r['n'] or r['ref'],r['c'] if r['c']==0 else 1,r['o'])].append(r)
+T=[]
+for (n,c,o),l in grp.items():
+    m=shapely.line_merge(MultiLineString([r['p'] for r in l]),directed=o)
+    for ln in getattr(m,'geoms',[m]):
+        if ln.length<320: continue
+        p=[ky(*a) for a in ln.coords]; zs=[round(Z.get(a,0)*10) for a in p]
+        T.append([c,1 if o else 0,round(sum(r['w'] for r in l)/len(l)*10),enc(p),zs if max(zs) else []])
+# ground cover
+cat=lambda t:('water' if t.get('natural')=='water' or t.get('waterway')=='riverbank' or t.get('leisure')=='swimming_pool' or t.get('amenity')=='fountain' or t.get('landuse')=='basin' else
+ 'pitch' if t.get('leisure') in('pitch','track') else 'park' if t.get('leisure') in('park','garden','playground','dog_park','golf_course','common') or t.get('landuse') in('grass','cemetery','recreation_ground','village_green','forest','flowerbed','meadow','greenfield') or t.get('natural') in('wood','grassland','scrub') else
+ 'lot' if t.get('amenity')=='parking' and t.get('name')!='Williams South Garage' else 'sand' if t.get('natural')=='sand' else 'res' if t.get('landuse')=='residential' else None)
+clip=box(-5200,-5200,5200,5200); G=defaultdict(list)
+for k,i,t,g in F:
+    if k!='a' or 'building' in t: continue
+    c=cat(t)
+    if not c or i==97318420: continue
+    for rings in g:
+        P=Polygon(pts(rings[0]),[pts(r) for r in rings[1:]]).buffer(0)
+        if P.is_empty or P.area<60: continue
+        d=P.distance(Point(0,0))
+        if d>1500 and c in('lot','pitch','sand') : continue
+        P=P.intersection(clip).simplify(.3 if d<1300 else 3)
+        for o in getattr(P,'geoms',[P]):
+            if o.geom_type=='Polygon' and o.area>50: G[c].append([enc(o.exterior.coords[:-1])]+[enc(r.coords[:-1]) for r in o.interiors if Polygon(r).area>40])
+nodes=lambda f:[v for k,i,t,g in F if k=='n' and f(t) for v in (q(g[0]),q(g[1]))]
+plaza=[g for k,i,t,g in F if i==97318420 and k=='a'][0][0][0]
+out=dict(J=J,B=B,far=[v for f in far for v in f],R=R,T=T,G=G,tree=nodes(lambda t:t.get('natural')=='tree'),lamp=nodes(lambda t:t.get('highway')=='street_lamp'),sig=nodes(lambda t:t.get('highway')=='traffic_signals'),plaza=enc(pts(plaza)),names=NM)
+s=json.dumps(out,separators=(',',':')); z=gzip.compress(s.encode(),9,mtime=0); open('src/city.gz','wb').write(z)
+json.dump(names,open('data/names.json','w'),indent=0); assert len(IDS)==len(B); json.dump(IDS,open('data/ids.json','w'))
+print({k:len(v) for k,v in out.items()},{k:len(v) for k,v in G.items()},'json',len(s),'gz',len(z)); print('elevated',sum(1 for r in R if r[5]),'of',len(R),'maxz',max(max(r[5] or [0]) for r in R))
+import collections; print(collections.Counter(b[1] for b in B))
+print('routes',[ (t[0],t[1],len(t[3])//2) for t in T][:12])

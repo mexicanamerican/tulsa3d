@@ -1,0 +1,19 @@
+# Credits and licenses
+
+The code is under the [MIT License](LICENSE). These parts have their own terms.
+
+| What | Files | Terms |
+| --- | --- | --- |
+| Map data | `data/*.json`, `src/city.gz`, `site/city.json` | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Open Database License](https://opendatacommons.org/licenses/odbl/). If you share a changed copy of the map data, share it under the same license. |
+| Rain, wind and tree recordings | `src/*.mp3` | Edited from recordings collected by [Moodist](https://github.com/remvze/moodist), which lists its sounds under the [Pixabay Content License](https://pixabay.com/service/license-summary/) or CC0. **Not covered by the MIT License.** Don't pull them out and redistribute them on their own. We'd like to replace them with our own recordings. |
+| Brick, concrete and asphalt | `src/tex.jpg` | [ambientCG](https://ambientcg.com), CC0 |
+| Storm wind and rain curves | in `src/storm.js` | Made with [CM1](https://www2.mmm.ucar.edu/people/bryan/cm1/), MIT License, copyright (c) 2024 George Bryan |
+| Typeface | `src/archivo.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1, copyright The Archivo Project Authors |
+| 3D engine | installed from npm | [three.js](https://threejs.org), MIT License |
+| Flag of Tulsa | `site/flag.svg` | Designed by Jordan Winn, CC0 |
+| Weather | fetched live | National Weather Service, Aviation Weather Center |
+| GitHub logo | `site/github-mark.svg` | From GitHub's [Octicons](https://github.com/primer/octicons). A trademark of GitHub, Inc., used here to link to this project on GitHub. |
+
+Cloudflare is a trademark of Cloudflare, Inc.
+
+Tulsa3D is an independent community project. It is not affiliated with or endorsed by the City of Tulsa, the BOK Center, Cain's Ballroom, GitHub, Cloudflare, or any place or company shown in it. Building and business names are used to identify real places.

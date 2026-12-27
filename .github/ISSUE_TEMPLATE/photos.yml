@@ -1,0 +1,33 @@
+name: Send photos of a building
+description: No code needed
+title: "Photos: "
+labels: ["photos"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: "Which building?"
+      description: "Its name, or the corner it stands on"
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: "Photos"
+      description: "Drag them in here. Each side straight on, sidewalk to roof, is ideal."
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: "When did you take them?"
+      description: "A month and year is fine"
+    validations:
+      required: false
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Yours to share
+      options:
+        - label: "I took these photos and Tulsa3D may use them to build the model."
+          required: true

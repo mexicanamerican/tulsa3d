@@ -1,0 +1,26 @@
+name: Claim a building
+description: Match a real building downtown
+title: "Building: "
+labels: ["building"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: "Building"
+      description: "Its name, or the corner it stands on"
+    validations:
+      required: true
+  - type: input
+    id: osm
+    attributes:
+      label: "OpenStreetMap ID"
+      description: "Filled in when you tap a building on tulsa3d.com. It is the number your recipe needs."
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: "What do you know about it?"
+      description: "Floors, materials, colors, signs, year built. Photos you took are great."
+    validations:
+      required: false

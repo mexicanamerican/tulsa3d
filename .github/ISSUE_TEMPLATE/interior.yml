@@ -1,0 +1,19 @@
+name: Open another door
+description: Model the inside of a place people love
+title: "Inside: "
+labels: ["interior"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: "Which place?"
+      description: "Somewhere open to the public"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: "What should people be able to walk through?"
+      description: "Say if you want to build it yourself or are suggesting it."
+    validations:
+      required: true
