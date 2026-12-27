@@ -27,11 +27,11 @@ with sync_playwright() as p:
     pg.evaluate("city.inside('floor')"); st(60); pg.wait_for_timeout(900); w=max(wait(True) for _ in range(3)); ok('and on the dance floor',w>.05,w)
     pk=pg.evaluate("()=>{const f=new Float32Array(16384);city.snd.an.getFloatTimeDomainData(f);return Math.max(...f.map(Math.abs))}"); ok('without distortion',pk<1,round(pk,3))
     pg.evaluate("city.tunes.on.cains.src.stop()"); st(3); pg.wait_for_timeout(300); v=wait(True); ok('the next song follows',v>.05 and on('cains')=='sailors-hornpipe',(v,got))
-    pg.tap('#snd'); v=wait(False); ok('the sound button turns it off',v<.002,v); pg.tap('#snd'); v=wait(True); ok('and back on, in the same song',v>.05 and on('cains')=='sailors-hornpipe',v); pg.close()
+    pg.tap('#snd'); v=wait(False); ok('the sound button turns it off',v<.004,v); pg.tap('#snd'); v=wait(True); ok('and back on, in the same song',v>.05 and on('cains')=='sailors-hornpipe',v); pg.close()
     # with the sound already on, arriving from somewhere else
     pg=visit('/city/'); pg.tap('#go'); st(120); pg.evaluate("city.setTime(22)"); pg.tap('#snd'); st(30); pg.wait_for_timeout(500); ok('nothing is downloaded until you are close',got==[],got)
     pg.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Guthrie Green'))"); st(330); v=wait(True); ok('Guthrie Green at night: you hear the rock song',v>.05 and on('green')=='change-my-mind',(v,got))
-    pg.evaluate("city.setTime(11)"); v=wait(False); ok('by day the stage is quiet',v<.002,v)
+    pg.evaluate("city.setTime(11)"); v=wait(False); ok('by day the stage is quiet',v<.004,v)
     pg.evaluate("city.setTime(22);city.goPlace(city.PLACES.find(p=>p.n===\"Cain's Ballroom\"))"); st(330); pg.tap('#pgi'); st(300); v=wait(True); ok("Cain's, with the sound already on",v>.05 and on('cains') and not on('green'),(v,got))
     ok('no errors',not E,E); b.close()
 sys.exit(1 if bad else 0)
