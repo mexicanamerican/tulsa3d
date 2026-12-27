@@ -21,7 +21,7 @@ ST={245142481:1,905691916:1,60965490:8,60964203:7,60964204:8,60964207:2,60964208
 NAME={int(i):a or b for i,a,b in re.findall(r'''^ (\d+):\{(?:.*?,)?n:(?:'([^']+)'|"([^"]+)")''',open('src/recipes.js').read(),re.M)}   # n:'Name' in a recipe beats the map's name
 HERO=set(int(m) for m in re.findall(r'^ (\d+):\{',open('src/recipes.js').read(),re.M))
 CUSTOM={60964213,60964211,4127376}            # modelled by hand in the page
-SKIP={60965491*0,210309604}
+SKIP={60965491*0,210309604,239292559}     # the last one is the old outline of a warehouse the map now has as four buildings, the Guthrie and Dylan centers among them
 COL={60965508:0xb9a287,60964203:0xd9d4c8,60965490:0x5b4a3c,905691916:0xece9e2,245142481:0xb9bdc2,60964204:0x9c5f45,60965486:0xcdb591,60965504:0xd8cdb4,10655301:0xa4553f,
      324093534:0xd9ceb5,60965751:0x9a5a44,495944559:0x8d4433,4251986:0xb58a62,60964214:0x7f95a3,250496672:0x9db4c4,60964207:0xc9c4b8,60964208:0xc9c4b8,60965501:0xd6cfc0,250249035:0xcfc4ad}
 B=[];names={};IDS=[]
