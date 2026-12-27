@@ -1,10 +1,10 @@
-// The "Send a photo" form. Photos are redrawn small on the phone before they leave it, which also removes where they were taken.
+// The "Send a photo" form. Photos are redrawn small on the phone before they leave it, which also removes everything the camera hid in them.
 const $ = i => document.getElementById(i), D = $('send'), F = D.querySelector('form');
-let photos = [], osm = '', key, widget, token = '', busy = false;
+let photos = [], osm = '', spot = '', key, widget, token = '', busy = false;
 const say = (t, bad) => { $('smsg').textContent = t; $('smsg').className = bad ? 'bad' : ''; };
 
 export function openSend(where = '', id = '') {
-  F.reset(); photos = []; thumbs(); osm = id; F.where.value = where; say(''); D.classList.remove('done'); D.showModal(); human();
+  F.reset(); photos = []; spot = ''; thumbs(); osm = id; F.where.value = where; say(''); D.classList.remove('done'); D.showModal(); human();
 }
 
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -15,6 +15,19 @@ async function human() { // Cloudflare's check that you're a person, loaded only
     if (widget) return turnstile.reset(widget);
     widget = turnstile.render('#sbot', { sitekey: key, action: 'photo', theme: 'light', size: 'flexible', callback: t => { token = t; }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; } });
   } catch { D.classList.add('mail'); }
+}
+
+// Where the photo was taken and which way the phone pointed, if the phone wrote it down. Used once to find the building, then thrown away.
+export function whereTaken(buf) {
+  try {
+    const d = new DataView(buf); let i = 2; if (d.getUint16(0) !== 0xffd8) return '';
+    while (i < d.byteLength - 10 && !(d.getUint16(i) === 0xffe1 && d.getUint32(i + 4) === 0x45786966)) { if (d.getUint8(i) !== 0xff || d.getUint8(i + 1) === 0xda) return ''; i += 2 + d.getUint16(i + 2); }
+    const t = i + 10, le = d.getUint16(t) === 0x4949, u16 = o => d.getUint16(t + o, le), u32 = o => d.getUint32(t + o, le);
+    const tags = o => { const m = {}; for (let n = u16(o), k = 0; k < n; k++) m[u16(o + 2 + k * 12)] = o + 2 + k * 12; return m; }, g = tags(u32(tags(u32(4))[0x8825] + 8));
+    const num = (e, k = 0) => u32(u32(e + 8) + k * 8) / u32(u32(e + 8) + k * 8 + 4), deg = e => num(e) + num(e, 1) / 60 + num(e, 2) / 3600, letter = e => String.fromCharCode(d.getUint8(t + e + 8));
+    const lat = deg(g[2]) * (letter(g[1]) === 'S' ? -1 : 1), lon = deg(g[4]) * (letter(g[3]) === 'W' ? -1 : 1), dir = g[17] ? num(g[17]) : NaN;
+    return Number.isFinite(lat) && Number.isFinite(lon) ? [lat.toFixed(6), lon.toFixed(6), Number.isFinite(dir) ? Math.round(dir) % 360 : ''].join() : '';
+  } catch { return ''; }
 }
 
 async function shrink(file) {
@@ -32,14 +45,14 @@ function thumbs() {
 }
 F.photo.onchange = async () => {
   const picked = [...F.photo.files].slice(0, 3 - photos.length); F.photo.value = ''; if (!picked.length) return; say('Getting your photo ready');
-  try { for (const f of picked) photos.push(await shrink(f)); say(''); } catch { say("That file isn't a photo we can open. Try another one.", true); } thumbs();
+  try { for (const f of picked) { spot ||= whereTaken(await f.slice(0, 262144).arrayBuffer()); photos.push(await shrink(f)); } say(''); } catch { say("That file isn't a photo we can open. Try another one.", true); } thumbs();
 };
 F.onsubmit = async e => {
   e.preventDefault(); if (busy) return;
   if (!photos.length && !F.note.value.trim()) return say('Add a photo, or tell us what you know.', true);
   if (!token) return say('One moment, still checking that you are a person. Then tap Send again.', true);
   busy = true; $('sgo').disabled = true; say('Sending');
-  const d = new FormData(); for (const k of ['where', 'note', 'name']) d.set(k, F[k].value); d.set('osm', osm); d.set('own', F.own.checked ? 'yes' : ''); d.set('cf-turnstile-response', token); photos.forEach((b, i) => d.append('photo', b, `${i + 1}.jpg`));
+  const d = new FormData(); for (const k of ['where', 'note', 'name']) d.set(k, F[k].value); d.set('osm', osm); d.set('spot', spot); d.set('own', F.own.checked ? 'yes' : ''); d.set('cf-turnstile-response', token); photos.forEach((b, i) => d.append('photo', b, `${i + 1}.jpg`));
   try { const r = await fetch('/api/photo', { method: 'POST', body: d }), m = (await r.json()).message; if (r.ok) { D.classList.add('done'); $('sok').focus(); } else say(m, true); }
   catch { say("That didn't go through. Check your signal and try again.", true); }
   busy = false; $('sgo').disabled = false; token = ''; if (widget) turnstile.reset(widget);

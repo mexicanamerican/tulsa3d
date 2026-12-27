@@ -11,6 +11,7 @@ The photo form stays off, and offers an email address instead, until all of this
 | `TURNSTILE_SITE_KEY`, `SITE_HOSTS` | The Turnstile widget's public key, and the site's host name |
 | `TURNSTILE_SECRET` | Secret. Never in this repository. |
 | `ACCESS_TEAM`, `ACCESS_AUD` | The Cloudflare Access team address and application tag that guard `/review` |
+| `AI` | Optional. Cloudflare Workers AI, which reads the signs. Without it, photos are matched from the words and the phone's location only. |
 | `MAIL`, `REVIEW_EMAIL` | Optional. A once-a-day reminder. `REVIEW_EMAIL` is a secret. |
 
 ## What protects it
@@ -19,6 +20,14 @@ The photo form stays off, and offers an email address instead, until all of this
 - Photos are redrawn on the phone, then checked and stripped again on the server. Only JPEG is accepted.
 - Turnstile, a rate limit, size limits and a cap on how much can wait keep bots from filling the bucket.
 - `npm test` includes [an attack list](../tests/photos.mjs). Add to it when you change `photos.js`.
+
+## Finding the building
+
+Each photo sent in is matched to a building and a wall before anyone looks at it (`finder.js`), from three things: what the sender typed, the signs Workers AI reads in the picture, and where the phone was and which way it pointed, if it saved that. The phone's location is used once and never stored.
+
+On `/review`, the match is on a small map with the reasons under it. Tap another building, type its name or change the side to correct it, then Approve. The photo moves to `kept/`, and `place` in its `info.json` has everything needed to build from: the map ID, the name, the position in our map's metres and in latitude and longitude, the side, and both ends of the wall. `read` has the signs, the wall and the floors as the reader saw them. Check those against the photo. They are a head start, not the truth.
+
+Reading a photo takes about 270 neurons. The first 10,000 a day are free, which is roughly 37 photos. After that it's about a third of a cent each.
 
 ## Visitor counts
 

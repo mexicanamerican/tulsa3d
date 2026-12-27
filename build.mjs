@@ -32,6 +32,20 @@ const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').rep
 const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
 fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...stops, ...land].map(n => [slug(n), n]))));
 
+// every building's ID, name and outline, so photos sent in can be matched to one (finder.js)
+{
+  const B = JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B, IDS = JSON.parse(read('data/ids.json')), one = v => Math.round(v * 10) / 10;
+  const steps = a => { const o = []; let x = 0, y = 0; for (let i = 0; i + 1 < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(one(x / 5), one(y / 5)); } return o; };
+  const open_ = p => p.length > 6 && p[0] === p.at(-2) && p[1] === p.at(-1) ? p.slice(0, -2) : p;
+  const own = { 60964213: 'BOK Center', 60964211: 'Mid-Continent Tower', 4127376: '320 South Boston' }; // modelled by hand, so they aren't in the packed list
+  const spots = B.map((b, i) => [IDS[i], b[5], ...open_(steps(b[3][0]))]).filter(s => Math.hypot(s[2], s[3]) < 1700);
+  for (const [k, i, , g] of JSON.parse(read('data/tulsa.json')).f) if (k === 'a' && own[i]) spots.push([i, own[i], ...open_(g[0][0].map(one))]);
+  // places people know by a name the map doesn't have, each put on the building that stands there
+  const known = { 'The Blue Dome': [314, 359], 'Union Depot': [-19.5, 451] }, mid = s => { let x = 0, y = 0, n = (s.length - 2) / 2; for (let i = 2; i < s.length; i += 2) { x += s[i] / n; y += s[i + 1] / n; } return [x, y]; };
+  for (const n in known) { const s = spots.map(q => [Math.hypot(mid(q)[0] - known[n][0], mid(q)[1] - known[n][1]), q]).sort((a, b) => a[0] - b[0])[0]; if (s[0] < 45) s[1][1] = s[1][1] && s[1][1] !== n ? `${s[1][1]}, ${n}` : n; }
+  fs.writeFileSync('spots.json', JSON.stringify(spots));
+}
+
 // ---- the landing page ----
 const JOBS = [
   ['Photograph a building', 'Straight-on shots of each side, from the sidewalk. One building is plenty.', 'Just your phone', 'photos.yml'],

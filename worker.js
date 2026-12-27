@@ -48,10 +48,10 @@ async function place(request, env, slug) {
 }
 
 export default {
-  fetch(request, env) {
+  fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path === '/api/weather') return weather();
-    if (path === '/api/photo') return receive(request, env);
+    if (path === '/api/photo') return receive(request, env, ctx);
     if (path === '/review' || path.startsWith('/review/')) return review(request, env);
     const to = path.match(/^\/city\/([\w-]+)\/?$/);
     if (to) return place(request, env, to[1].toLowerCase());
