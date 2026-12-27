@@ -9,6 +9,10 @@ const inline = js => js.replace(/<\/script/g, '<\\/script');
 const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife', write: false, legalComments: 'eof', ...o }).outputFiles[0].text);
 const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
 
+// Cloudflare's free visitor count: no cookies, no personal data. Set on to true to start counting. The token is public; it only says which site a visit belongs to.
+const COUNT = { on: false, token: 'de3019a5629e4df6822abb70507ef13f' };
+const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${COUNT.token}"}'></script></body>`) : html;
+
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
 
@@ -18,7 +22,7 @@ const SOUNDS = ['pour', 'roof', 'trees', 'howl', 'gust'];
 const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' }), CITY: b64('src/city.gz'), TEX: b64('src/tex.jpg'),
   SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };
 const city = read('src/index.html').replace(/\/\*(FONT|THREE|CITY|TEX|SND|APP)\*\//g, (m, k) => put[k]);
-fs.writeFileSync(OUT + 'city/index.html', city);
+fs.writeFileSync(OUT + 'city/index.html', counted(city));
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
 const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
@@ -42,12 +46,12 @@ const HEAD = `<meta name="description" content="${about}"><link rel="canonical" 
 // counted from the source, so the page stays true as people finish buildings
 const DONE = read('src/recipes.js').match(/^ \d+:\{/gm).length;
 const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
-fs.writeFileSync(OUT + 'index.html', fill(read('site/index.html'), {
+fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
   TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, DONE, TOTAL, CITY: '/city/', MARK: read('site/mark.txt'),
   FONT: '@font-face{font-family:Archivo;src:url(/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}',
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
   IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg',
-  JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) }));
+  JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) })));
 fs.copyFileSync('src/archivo.woff2', OUT + 'archivo.woff2');
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
 for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg' || f === '404.html') fs.copyFileSync('site/' + f, OUT + f);

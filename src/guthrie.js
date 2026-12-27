@@ -25,9 +25,9 @@ function greenUp(){const S=(c,s=10)=>({s,c:rgb(c),sd:5}),metal=S(0xb4babd),dark=
   // strings of bulbs from the stage canopy out over the lawn
   for(let k=-3;k<=3;k++){const a=gp(k*3,13.6),b=gp(k*9,58);prism([circ(...b,.08,6)],0,6.6,metal);for(let i=1;i<18;i++){const t=i/18;light(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(8.2,6.5,t)-Math.sin(t*3.1416)*1.9,[1,.74,.38],.4)}}
   // five players and the people who came to hear them, once it is dark
-  const put=(s,t,z,back)=>{const p=gp(s,t),d=back?GV:[-GV[0],-GV[1]],j=(h01(s*7+t*3)-.5)*.5,c=Math.cos(j),n=Math.sin(j);walkers.push({a:p,d:[d[0]*c-d[1]*n,d[0]*n+d[1]*c],l:.01,s:0,v:.01,z,nt:1})};
+  const put=(s,t,z,back)=>{const p=gp(s,t),d=back?GV:[-GV[0],-GV[1]],j=(luck()-.5)*.6;walkers.push(person(...p,{h:Math.atan2(d[1],d[0])+j,z,nt:1,amp:back?.18:luck()*.3}))};
   for(const[s,t]of[[-3.4,9.7],[0,9.7],[3.4,9.7],[-5.6,7],[5.6,7]])put(s,t,1.1,1);
-  for(let i=0;i<(touch?52:110);i++){const t=16.5+Math.pow(h01(i*3+1),1.5)*34,s=(h01(i*5+2)-.5)*(20+t*.7);if(Math.abs(s+3)<2.2&&t>24)continue;put(s,t,0,0)}
+  for(let i=0;i<(touch?52:110);i++){const t=16.5+Math.pow(luck(),1.5)*34,s=(luck()-.5)*(20+t*.7);if(Math.abs(s+3)<2.2&&t>24)continue;put(s,t,0,0)}
 }
 // the wash on the canopy, the back wall and the deck, and beams through the air
 function greenGlow(scene){const P=[],A=[],X=[],q=(a,b,c,d,ph,k,dp=.045)=>{const i=P.length/3;[a,b,c,d].forEach((p,n)=>{P.push(p[0],p[2],-p[1]);A.push(ph+(n===1||n===2?dp:0),k)});X.push(i,i+1,i+2,i,i+2,i+3)},f=(s0,s1,t0,t1,z,ph,k)=>q([...gp(s0,t0),z],[...gp(s1,t0),z],[...gp(s1,t1),z],[...gp(s0,t1),z],ph,k),w=(s0,s1,t,z0,z1,ph,k)=>q([...gp(s0,t),z0],[...gp(s1,t),z0],[...gp(s1,t),z1],[...gp(s0,t),z1],ph,k);

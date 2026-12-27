@@ -2,6 +2,8 @@
 const {Vector3:V3,Color}=THREE, $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ease=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10)};
 const touch=matchMedia('(pointer:coarse)').matches;
 let seed=74103;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+// people and cars roll fresh dice on every visit; the city itself stays put. Tests get the same people each time
+const luck=()=>window.__test===1?rnd():Math.random();
 const LMS=3400;                       // metres covered by the street-glow map
 const HR=2560,HRN=2048;                 // the slice of city that glass can reflect: metres, texels
 const U={uT:{value:0},uN:{value:0},uLit:{value:0},uSun:{value:new V3(0,1,0)},uSunC:{value:new Color()},uZen:{value:new Color()},uHor:{value:new Color()},uGlow:{value:new Color()},uFog:{value:.00016},uLM:{value:null},uPx:{value:1},uDay:{value:1},

@@ -1,0 +1,27 @@
+"""People and cars: different on every visit, nobody walks in place or through a wall, and cars wait for you."""
+import sys
+from playwright.sync_api import sync_playwright
+from server import serve,ARGS
+bad=[]
+def ok(n,c,x=''): print('PASS' if c else 'FAIL',n,x); c or bad.append(n)
+U=serve(); seen=[]; E=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS)
+    for run in (1,2):
+        g=b.new_page(viewport={'width':390,'height':720},is_mobile=True,has_touch=True); g.on('pageerror',lambda e:E.append(str(e)))
+        g.add_init_script('window.__test=2'); g.goto(U+'/city/bok-center'); g.wait_for_function('window.city',timeout=120000)   # 2: real dice, as for a visitor
+        g.evaluate("city.setTime(11);for(let i=0;i<330;i++)city.step(.04)")
+        seen.append(g.evaluate("(()=>{const e=city.eye;return[city.walkers.filter(w=>!w.nt&&Math.hypot(w.x-e.x,w.y-e.y)<60).map(w=>[w.x|0,w.y|0]).sort().join(' '),city.cars.map(c=>[c.px|0,c.py|0]).sort().join(' ')]})()"))
+        if run==1: g.close()
+    ok('the people at the BOK Center are not the same ones as last time',seen[0][0]!=seen[1][0] and len(seen[0][0])>20); ok('nor is the traffic',seen[0][1]!=seen[1][1])
+    r=g.evaluate("""()=>{const W=city.walkers.filter(w=>!w.nt),C=city.cars,s0=W.map(w=>[w.x,w.y]);let wall=0,tread=0,slide=0,bump=0;
+      for(let i=0;i<3000;i++){const q=i%10?0:W.map(w=>[w.x,w.y]);city.step(.04);if(!q)continue;W.forEach((w,j)=>{const m=Math.hypot(w.x-q[j][0],w.y-q[j][1]);if(m<1e-4&&w.amp>.95)tread++;if(m>.01&&w.amp<.05)slide++;const f=w.in?city.lobbyFloor:city.openGround;if([[0,0],[.35,0],[-.35,0],[0,.35],[0,-.35]].every(([a,b])=>!f(w.x+a,w.y+b)))wall++});
+        for(const c of C)for(const o of c.r.on)if(o!==c&&o.o===c.o&&o.dir===c.dir&&Math.abs(o.s-c.s)<4)bump++}
+      return{moved:W.filter((w,j)=>Math.hypot(w.x-s0[j][0],w.y-s0[j][1])>3).length/W.length,wall,tread,slide,bump:bump/300,here:W.filter(w=>!w.in).length}}""")
+    ok('nobody walks in place',r['tread']==0 and r['slide']==0,r); ok('nobody walks through a wall',r['wall']==0,r['wall']); ok('nearly everyone gets somewhere in two minutes',r['moved']>.7,r['moved']); ok('cars keep apart',r['bump']<2,r['bump'])
+    # stand in the road in front of a moving car
+    q=g.evaluate("""()=>{const free=c=>(c.dir>0?c.r.L[c.i]-c.s:c.s-c.r.L[c.i-1])>45&&!c.r.z&&c.r.c>0&&c.v>8&&Math.hypot(c.px,c.py)<900&&city.openGround(c.px+c.dx*24,c.py+c.dy*24)&&c.s+c.dir*60>0&&c.s+c.dir*60<c.r.len;let c;for(let i=0;i<4000&&!c;i++){city.step(.04);c=city.cars.find(free)}
+      if(!c)return null;const x=c.px+c.dx*24,y=c.py+c.dy*24;city.setMode('orbit');city.setMode('street',[x,y,0]);Object.assign(city.eg,{x,y,z:0});Object.assign(city.eye,city.eg);let near=99;for(let i=0;i<150;i++){city.step(.04);near=Math.min(near,Math.hypot(c.px-x,c.py-y))}const v=c.v;Object.assign(city.eg,{x:x-c.dy*9,y:y+c.dx*9});Object.assign(city.eye,city.eg);for(let i=0;i<100;i++)city.step(.04);return{near,v,then:c.v}}""")
+    ok('a car stops for you, and drives on when you step out of the way',q and q['near']>2.6 and q['v']<.3 and q['then']>3,q)
+    ok('no errors',not E,E[:3]); b.close()
+sys.exit(1 if bad else 0)

@@ -37,17 +37,40 @@ vec3 face(vec3 o,vec3 c){if(o.x<.03||o.y<1.545||o.y>1.76)return c;float z=abs(o.
  float my=o.y-1.6035-z*z*5.;c=mix(c,c*vec3(.92,.58,.55),smoothstep(.0072,.0030,abs(my))*smoothstep(.026,.019,z));c=mix(c,c*.35,smoothstep(.0014,.0005,abs(my))*smoothstep(.024,.017,z));c*=1.-.16*smoothstep(.010,.002,abs(o.y-1.591))*smoothstep(.022,.010,z);c*=1.-.30*smoothstep(.0052,.0028,length(vec2(z-.0072,o.y-1.6225)));return mix(c,c*vec3(1.10,.88,.84),.35*smoothstep(.024,.006,length(vec2(z-.046,o.y-1.634))));}`;
 const folkSpots=[];let walkIM;const walkers=[];
 // everyone on foot: along the sidewalks, across the plaza, around the lobby
+// each one has a place to be, a pace and a look (id). They walk there, sometimes stop for a moment, then pick somewhere new
+const ENDS=[];   // both ends of every stretch of sidewalk; ENDS[i^1] is the other end of the same stretch
+const person=(x,y,o)=>({x,y,tx:x,ty:y,h:luck()*6.283,v:1.05+luck()*.55,amp:0,rest:luck()*9,id:1+(luck()*900|0),z:0,...o});
+const clearWay=(x,y,X,Y,ok)=>{const n=Math.ceil(Math.hypot(X-x,Y-y)/.4);for(let i=0;i<=n;i++)if(!ok(lerp(x,X,i/(n||1)),lerp(y,Y,i/(n||1))))return false;return true};
+const openGround=(x,y)=>heightAt(x,y)<.6,lobbyFloor=(x,y)=>{const z=footing(x,y,ZL);return typeof z==='number'&&Math.abs(z-ZL)<.1&&bowlD(x,y)>30.5};
+// the corners you could carry on to from the end of a block, counting across the street
+function corners(i){const e=ENDS[i];return e.near||(e.near=ENDS.map((q,k)=>k).filter(k=>{if(k>>1===i>>1)return false;const q=ENDS[k],d=Math.hypot(q[0]-e[0],q[1]-e[1]);return d<28&&clearWay(...e,q[0],q[1],openGround)}))}
+function nextPlace(w){
+  if(w.home){for(let n=0;n<8;n++){const t=luck()*6.283,r=1.5+luck()*w.far,X=w.home[0]+Math.cos(t)*r,Y=w.home[1]+Math.sin(t)*r;if(clearWay(w.x,w.y,X,Y,w.in?lobbyFloor:openGround)){w.tx=X;w.ty=Y;return}}w.rest=3+luck()*5;return}
+  if(!w.cross){const c=corners(w.e);if(c.length&&luck()<.85){w.e=c[luck()*c.length|0];w.cross=true;[w.tx,w.ty]=ENDS[w.e];return}}
+  w.cross=false;w.e^=1;[w.tx,w.ty]=ENDS[w.e]}
 function crowdOnFoot(scene){const g=mergeB(STAND()),W=[];
-  for(const r of roads){if(r.z||r.c<1||r.c>3)continue;for(let i=1;i<r.p.length;i++){let a=r.p[i-1];const b=r.p[i];let l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<40)continue;a=[lerp(a[0],b[0],13/l),lerp(a[1],b[1],13/l)];l-=26;if(Math.hypot(...a)>640)continue;const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;for(const s of[-1,1]){const o=r.w/2+2.1;const k=rnd()<.35?0:rnd()<.5?1:3;for(let q=0;q<k;q++)W.push({a:[a[0]-dy*o*s,a[1]+dx*o*s],d:[dx,dy],l,s:rnd()*l,v:(rnd()<.5?-1:1)*(1.1+rnd()*.5),z:0})}}}
-  const out=W.length;for(let i=0;i<(touch?46:90);i++){const a=-22-rnd()*112,k=7+rnd()*16,p=pol(a,rGl(a)-k);if(bowlD(...p)<31||a<-37&&a>-79&&k<12)continue;const t=rnd()*6.28;W.push({a:p,d:[Math.cos(t),Math.sin(t)],l:rnd()<.4?.01:3+rnd()*4,s:0,v:.9,z:ZL,in:1})}
-  for(let i=0;i<34;i++){const a=-34+rnd()*44,p=pol(a,rGl(a)+3+rnd()*24),t=rnd()*6.28;W.push({a:p,d:[Math.cos(t),Math.sin(t)],l:rnd()<.3?.01:9,s:0,v:1.2,z:0})}
-  walkers.push(...W);const m=mat({color:`diffuseColor.rgb=look(vP,vQ);if(camD<14.){if(abs(vP-1.)<.4)diffuseColor.rgb=face(vO,diffuseColor.rgb);else if(vP<.5||vP>2.5&&vP<3.5||abs(vP-9.)<.4)diffuseColor.rgb=cloth(vO,diffuseColor.rgb,vP);}AOv=vZ>.1?.30:gAO(vW.xz);SHD=1.;glow+=diffuseColor.rgb*(street(vW.xz)*1.2+(vZ>.1?uDay*vec3(.34,.33,.31)+uN*vec3(1.,.87,.70)*.55:vec3(0.)));`,vd:'attribute float aP,aW;varying float vP,vQ,vZ;varying vec3 vO;uniform float uT;',vm:`vO=position;vP=aP;vQ=aW*1.37+.31;vZ=instanceMatrix[3].y;`,fd:'varying float vP,vQ,vZ;varying vec3 vO;const float uFan=0.;'+LOOK+FACE});
+  for(const r of roads){if(r.z||r.c<1||r.c>3)continue;for(let i=1;i<r.p.length;i++){let a=r.p[i-1];const b=r.p[i];let l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<40)continue;a=[lerp(a[0],b[0],13/l),lerp(a[1],b[1],13/l)];if(Math.hypot(...a)>640)continue;const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;l-=26;for(const s of[-1,1]){const o=r.w/2+2.1,p=[a[0]-dy*o*s,a[1]+dx*o*s],q=[p[0]+dx*l,p[1]+dy*l],n=ENDS.length;if(!clearWay(...p,...q,openGround))continue;ENDS.push(p,q);   // some sidewalks run under a building
+
+    const k=luck()<.35?0:luck()<.5?1:3;for(let j=0;j<k;j++){const t=luck(),e=n+(luck()<.5?0:1);W.push(person(lerp(p[0],q[0],t),lerp(p[1],q[1],t),{e,tx:ENDS[e][0],ty:ENDS[e][1],rest:luck()<.12?luck()*6:0,h:Math.atan2(ENDS[e][1]-p[1]-dy*l*t,ENDS[e][0]-p[0]-dx*l*t)}))}}}}
+  for(let i=0;i<(touch?46:90);i++){const a=-22-luck()*112,k=7+luck()*16,p=pol(a,rGl(a)-k);if(bowlD(...p)<31||a<-37&&a>-79&&k<12||!lobbyFloor(...p))continue;W.push(person(...p,{home:p,far:7,v:.8+luck()*.4,z:ZL,in:1}))}
+  for(let i=0;i<34;i++){const a=-34+luck()*44,p=pol(a,rGl(a)+3+luck()*24);if(!openGround(...p))continue;W.push(person(...p,{home:p,far:14}))}
+  for(let i=W.length-1;i>0;i--){const j=luck()*(i+1)|0;[W[i],W[j]]=[W[j],W[i]]}
+  walkers.push(...W);const m=mat({color:`diffuseColor.rgb=look(vP,vQ);if(camD<14.){if(abs(vP-1.)<.4)diffuseColor.rgb=face(vO,diffuseColor.rgb);else if(vP<.5||vP>2.5&&vP<3.5||abs(vP-9.)<.4)diffuseColor.rgb=cloth(vO,diffuseColor.rgb,vP);}AOv=vZ>.1?.30:gAO(vW.xz);SHD=1.;glow+=diffuseColor.rgb*(street(vW.xz)*1.2+(vZ>.1?uDay*vec3(.34,.33,.31)+uN*vec3(1.,.87,.70)*.55:vec3(0.)));`,vd:'attribute float aP,aW;varying float vP,vQ,vZ;varying vec3 vO;uniform float uT;',vm:`vO=position;vP=aP;vQ=floor(aW)*1.37+.31;vZ=instanceMatrix[3].y;`,fd:'varying float vP,vQ,vZ;varying vec3 vO;const float uFan=0.;'+LOOK+FACE});
   const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   {float ph=uT*6.2+aW*2.1,sp=length(instanceMatrix[1].xyz)>1.04?1.:1.;float mv=instanceMatrix[3].w>1.5?0.:1.;float sd=sign(position.z);float am=.42*mv;
+   {float id=floor(aW),mv=min(1.,fract(aW)/.9);float ph=uT*6.2+id*2.1;float sd=sign(position.z);float am=.42*mv;
     if(position.y<.96&&aP>2.5&&aP<8.5){float k=(.96-position.y);transformed.x+=sin(ph+(sd>0.?0.:3.14))*k*am*(position.y<.5?1.05:1.);transformed.y+=max(0.,sin(ph+(sd>0.?1.57:4.71)))*k*.10*mv*step(position.y,.52);}
-    if(aP>10.5&&fract(aW*.377)>.42)transformed=vec3(0.,1.68,0.);if(aP>8.5&&aP<10.5){float k=1.42-position.y;transformed.x-=sin(ph+(sd>0.?0.:3.14))*k*am*.75;}}`)};
+    if(aP>10.5&&fract(id*.377)>.42)transformed=vec3(0.,1.68,0.);if(aP>8.5&&aP<10.5){float k=1.42-position.y;transformed.x-=sin(ph+(sd>0.?0.:3.14))*k*am*.75;}
+    transformed.xz+=vec2(sin(uT*.83+id),sin(uT*.61+id*2.))*.013*position.y*(1.-mv);}`)};
   const key=m.customProgramCacheKey();m.customProgramCacheKey=()=>'walk'+key;g.setAttribute('aW',new THREE.InstancedBufferAttribute(new Float32Array(WALKN),1));walkIM=new THREE.InstancedMesh(g,m,WALKN);walkIM.frustumCulled=false;walkIM.castShadow=true;scene.add(walkIM)}
-const WALKN=touch?80:170;function stroll(dt){const M=_m,p=camera.position,R2=(touch?95:170)**2;let n=0;walkers.forEach((w,i)=>{if(w.nt&&U.uN.value<.35)return;w.s+=w.v*dt;if(w.s>w.l){w.s=w.l;w.v=-Math.abs(w.v)}if(w.s<0){w.s=0;w.v=Math.abs(w.v)}const still=w.l<.1,sg=w.v>0?1:-1,x=w.a[0]+w.d[0]*w.s,y=w.a[1]+w.d[1]*w.s,c=w.d[0]*sg,s=w.d[1]*sg,k=.93+h01(i)*.14;if(n>=WALKN||(x-p.x)**2+(y+p.z)**2+p.y*p.y>R2)return;M.set(c*k,0,s*k,x,0,k,0,w.z,-s*k,0,c*k,-y,0,0,0,still?1:1);walkIM.setMatrixAt(n,M);walkIM.geometry.attributes.aW.array[n++]=i});walkIM.count=n;walkIM.instanceMatrix.needsUpdate=true;walkIM.geometry.attributes.aW.needsUpdate=true}
+const WALKN=touch?80:170,crossing=[];   // crossing: who is in the road near you, so cars can wait
+function stroll(dt){const M=_m,p=camera.position,R2=(touch?95:170)**2,ez=1-Math.exp(-dt*7),you=mode==='street'?eg:null;let n=0;crossing.length=0;
+  for(const w of walkers){if(w.nt&&U.uN.value<.35)continue;let go=0;
+    if(!w.nt){if(w.rest>0)w.rest-=dt;else{const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.08){nextPlace(w);if(w.home)w.rest=1+luck()*9;else if(!w.cross&&luck()<.2)w.rest=1+luck()*4}else{const s=Math.min(d,w.v*dt);w.x+=dx/d*s;w.y+=dy/d*s;go=1;let t=Math.atan2(dy,dx)-w.h;t-=Math.round(t/6.28319)*6.28319;w.h+=t*ez;if(!w.home&&!w.cross&&luck()<dt*.012)w.rest=2+luck()*6}}
+      w.amp+=(go-w.amp)*ez}
+    const X=w.x-p.x,Y=w.y+p.z;if(X*X+Y*Y+p.y*p.y>R2)continue;if(w.cross)crossing.push(w);if(n>=WALKN)continue;
+    let x=w.x,y=w.y;if(you&&Math.abs(p.y-w.z-1.7)<1){const d=Math.hypot(X,Y);if(d<1.3&&d>.01){x+=X/d*(1.3-d);y+=Y/d*(1.3-d)}}   // they step around you
+    const k=.93+h01(w.id)*.14,c=Math.cos(w.h)*k,s=Math.sin(w.h)*k;M.set(c,0,s,x,0,k,0,w.z,-s,0,c,-y,0,0,0,1);walkIM.setMatrixAt(n,M);walkIM.geometry.attributes.aW.array[n++]=w.id+w.amp*.9}
+  walkIM.count=n;walkIM.instanceMatrix.needsUpdate=true;walkIM.geometry.attributes.aW.needsUpdate=true}
 // crowd close to the camera is swapped for the detailed figure
 let nearIM,nearAt=[1e9,0,0];const NEARR=9;
 function crowdNear(){const p=camera.position;if(!nearIM||Math.hypot(p.x-nearAt[0],p.y-nearAt[1],p.z-nearAt[2])<1.2)return;nearAt=[p.x,p.y,p.z];let n=0;const M=new THREE.Matrix4(),e=crowdIM.instanceMatrix.array;for(let i=0;i<crowdIM.count&&n<260;i++){const x=e[i*16+12]-p.x,y=e[i*16+13]-p.y,z=e[i*16+14]-p.z;if(x*x+y*y+z*z<(NEARR+1.5)*(NEARR+1.5)){M.fromArray(e,i*16);nearIM.setMatrixAt(n,M);nearIM.geometry.attributes.aW.array[n]=i;n++}}nearIM.count=n;nearIM.instanceMatrix.needsUpdate=true;nearIM.geometry.attributes.aW.needsUpdate=true}
