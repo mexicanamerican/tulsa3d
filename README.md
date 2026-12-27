@@ -6,12 +6,13 @@ Downtown Tulsa in your browser, running on the city's real time, sun and weather
 
 **[tulsa3d.com](https://tulsa3d.com)** · **[Enter the city](https://tulsa3d.com/city/)** · **[How to help](CONTRIBUTING.md)**
 
-52 of the 1,661 mapped buildings match their real photos so far. The rest are plain blocks. If you know this city, you can fix that.
+55 of the 1,661 mapped buildings match their real photos so far. The rest are plain blocks. If you know this city, you can fix that.
 
 | | |
 | --- | --- |
 | ![The Tulsa skyline at sunset](site/sunset.jpg) | ![Inside the BOK Center lobby](site/lobby.jpg) |
-| ![A band on stage at Cain's Ballroom](site/cains.jpg) | ![The Centennial Clock at 3rd and Boston](site/clock.jpg) |
+| ![The Philtower lobby and its carved vaults](site/philtower.jpg) | ![A band on stage at Cain's Ballroom](site/cains.jpg) |
+| ![The Father's Day storm at night](site/storm.jpg) | ![The Centennial Clock at 3rd and Boston](site/clock.jpg) |
 
 ## Help build it
 

@@ -9,7 +9,7 @@ def ok(n,c,x=''):
     if not c: bad.append(n)
 for page in ('index.html','city/index.html','404.html'):
     html=(ROOT/page).read_text()
-    gone=[f for f in re.findall(r'(?:href|src|content)="(?:https://tulsa3d\.com)?(/[^"#?]*)"',html) if not ((ROOT/f[1:]).is_file() or (ROOT/f[1:]/'index.html').is_file())]
+    gone=[f for f in re.findall(r'(?:href|src|content)="(?:https://tulsa3d\.com)?(/[^"#?]*)"',html) if not (f.startswith('/city/') and f[6:] in __import__('json').load(open('places.json')) or (ROOT/f[1:]).is_file() or (ROOT/f[1:]/'index.html').is_file())]
     ok(page+': every file it points to exists',not gone,gone)
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
@@ -30,7 +30,11 @@ with sync_playwright() as p:
     g.goto(U+'/'); g.wait_for_function('window.site?.C'); g.locator('#hero [data-send]').tap(); g.wait_for_selector('#send[open]')
     ok('the first screen opens the form and asks what is in the picture',g.input_value('[name=where]')=='' and 'looking at' in g.inner_text('#send label'))
     ok('opening it does not put a box around the X',g.evaluate("document.activeElement.id")=='sh2')
-    g.locator('#send .cl').tap(); g.evaluate("site.picked({name:'Test Building',h:20,done:0,osm:123})"); g.tap('#ts'); g.wait_for_selector('#send[open]')
+    g.locator('#send .cl').tap()
+    q=g.evaluate("""()=>{const C=site.C,i=C.info.findIndex(q=>q.name==='Philtower');C.done();C.select(i);site.picked({...C.info[i],i});for(let k=0;k<20;k++)C.step(.03);const p=C.spot(),d=document.querySelector('#ln path').getAttribute('d').slice(1).split(/[ L]/).map(Number),r=document.querySelector('#tag').getBoundingClientRect();return[document.querySelector('#tn').textContent,document.querySelector('#ta').getAttribute('href'),Math.hypot(d[0]-p.x,d[1]-p.y)<1,r.left>=0&&r.right<=innerWidth&&r.bottom<p.y,getComputedStyle(document.querySelector('#ts')).display]}""")
+    ok('choosing a building on the front page: a line from its roof to its name, and a way to go there',q==['Philtower','/city/philtower',True,True,'none'],q)
+    ok('every link in the front page pictures goes to a real place',g.evaluate("[...document.querySelectorAll('figcaption a')].map(a=>a.getAttribute('href').split('/').pop())")and all(k in __import__('json').load(open('places.json')) for k in g.evaluate("[...document.querySelectorAll('figcaption a')].map(a=>a.getAttribute('href').split('/').pop())")))
+    g.evaluate("site.picked({name:'Test Building',h:20,done:0,osm:123})"); g.tap('#ts'); g.wait_for_selector('#send[open]')
     ok('tapping a building fills in its name',g.input_value('[name=where]')=='Test Building')
     ok('the form fits a phone',g.evaluate("document.querySelector('#send').scrollWidth<=innerWidth&&document.querySelector('#send').getBoundingClientRect().right<=innerWidth"))
     g.set_input_files('#sf',{'name':'IMG_1.jpg','mimeType':'image/jpeg','buffer':f.getvalue()}); g.wait_for_selector('#sth button')

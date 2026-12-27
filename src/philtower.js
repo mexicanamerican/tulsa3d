@@ -7,7 +7,8 @@ const PHE=Math.atan2(PHU[0],PHU[1]),PHX=2.4,PB0=5.4,PBW=6,PHH=3,PBC=[0,1,2,3,4].
 const phil={inside:false,near:1e9,street:[]};
 const PSOFA=[[PBC[1],0],[PBC[3],0]],PPOT=[[17.75,2.45],[23.05,2.45]],PBIN=[[16.35,-2.62],[22.3,-2.62]];
 // where feet can be: a level, null for a wall, undefined for outdoors
-function philFoot(x,y){const[u,v]=phL(x,y);if(u<-.2||u>43.4||Math.abs(v)>15.1)return;
+function philFoot(x,y){const[u,v]=phL(x,y);if(u<-.2&&u>-3&&Math.abs(v)<2.25)return 0;   // under the arch: the coarse height map puts a sliver of wall across it
+  if(u<-.2||u>43.4||Math.abs(v)>15.1)return;
   if(u<PHX+.15){if(Math.abs(v)>2.25)return null;return u>PHX-.35&&(v>-.32||v<-1.5)?null:0}
   if(v<-2.6)return Math.abs(u-PBC[2])<1.6&&v>-13.6?PHZ:null;if(v>2.6)return Math.abs(u-PBC[0])<1.75&&v<4.4?PHZ:null;
   if(u>35.9||u<PB0&&Math.abs(v)>2.2)return null;if(u<PHX+1.1&&v<-1.55)return null;

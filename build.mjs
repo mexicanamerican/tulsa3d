@@ -50,7 +50,7 @@ fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
   TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, DONE, TOTAL, CITY: '/city/', MARK: read('site/mark.txt'),
   FONT: '@font-face{font-family:Archivo;src:url(/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}',
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
-  IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg',
+  IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg', IMG_philtower: '/philtower.jpg',
   JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) })));
 fs.copyFileSync('src/archivo.woff2', OUT + 'archivo.woff2');
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
