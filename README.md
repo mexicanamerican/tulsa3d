@@ -2,7 +2,7 @@
 
 # Tulsa3D
 
-Downtown Tulsa in your browser, running on the city's real time, sun and weather. Fly over it, land on a street, and walk into the BOK Center or Cain's Ballroom. It works on a phone.
+Downtown Tulsa in your browser, running on the city's real time, sun and weather. Fly over it, land on a street, and walk into the BOK Center, Cain's Ballroom or the Philtower lobby. It works on a phone.
 
 **[tulsa3d.com](https://tulsa3d.com)** · **[Enter the city](https://tulsa3d.com/city/)** · **[How to help](CONTRIBUTING.md)**
 
@@ -47,7 +47,7 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 | `src/recipes.js` | What each building looks like. Most contributions land here. |
 | `src/history.js` | The story each place tells when you get there, with sources |
 | `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
-| `src/arena.js`, `src/cains.js` | Inside the BOK Center and Cain's Ballroom |
+| `src/arena.js`, `src/cains.js`, `src/philtower.js` | Inside the BOK Center, Cain's Ballroom and the Philtower lobby |
 | `src/live.js`, `src/storm.js`, `src/clock.js` | Real time, sun and weather, the 2023 Father's Day storm, the Centennial Clock |
 | `src/shaders.js` | Windows, reflections, water and sky |
 | `src/app.js` | Camera, controls and the interface |

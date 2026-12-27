@@ -122,6 +122,16 @@ with sync_playwright() as p:
     G2('Guthrie Green'); q=E3(); ok('Guthrie Green: you land on the lawn in front of the stage',q[0]=='street' and q[3]==0 and pg.evaluate("city.green.near<45"),(q,pg.evaluate("city.green.near")))
     G2('BOK Center'); q=E3(); ok('BOK Center: you land on the plaza, facing the main doors',q[0]=='street' and pg.evaluate("Math.hypot(city.eg.x-city.doors[0].p[0],city.eg.y-city.doors[0].p[1])<50&&city.heightAt(city.eg.x,city.eg.y)<.6") and pg.is_visible('#pgi'),q); pg.click('#pgi'); ST(500); ok('and Go inside works from there',pg.evaluate("city.eye.in==='bok'"))
     pg.evaluate("city.outside();city.setMode('orbit')"); ST(60)
+    # the Philtower lobby
+    G2('Philtower'); q=E3(); ok('Philtower: you land on Boston Avenue, facing the brass doors',q[0]=='street' and pg.evaluate("city.phL(city.eg.x,city.eg.y)[0]<-8") and pg.is_visible('#pgi'),q); pg.click('#pgi'); ST(420)
+    q=pg.evaluate("[city.eye.in,...city.phL(city.eg.x,city.eg.y),city.philG.visible,document.querySelector('#where').textContent]"); ok('Philtower: Go inside walks you into the lobby',q[0]=='phil' and q[1]>4 and q[3] and q[4]=='Philtower',q)
+    q=pg.evaluate("""()=>{let out=0,far=0;let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<60;k++){const[u,v]=[3+r()*34,(r()-.5)*(k%3?7:30)];const w=city.phW(u,v);city.pickAt?.(0,0);const n=city.philFoot(...w);for(let i=0;i<40;i++){city.wkf(.35);city.eg.a+=(r()-.5)*.9;city.step(.03);const p=city.philFoot(city.eg.x,city.eg.y);if(city.eye.in==='phil'&&typeof p!=='number')out++;far=Math.max(far,city.phL(city.eg.x,city.eg.y)[0]);if(city.eye.in!=='phil'){city.inside('phall');city.step(.02)}}}return[out,far]}"""); ok('nobody walks through the lobby walls or the settees',q[0]==0,q)
+    pg.evaluate("city.setTime(15.25);city.inside('pclock')"); ST(5); q=pg.evaluate("city.phHands.map(h=>((-h.rotation.z/6.28319)%1+1)%1)"); ok('the lobby clock tells the time',abs(q[0]-15.25%12/12)<.01 and abs(q[1]-.25)<.02,q)
+    for k in ('phall','pvault','pelev','pstair','psouth','pclock'):
+        pg.evaluate("k=>city.inside(k)",k); ST(4)
+        if pg.evaluate("city.eye.in")!='phil' or pg.evaluate("typeof city.philFoot(city.eg.x,city.eg.y)")!='number': ok('lobby spot '+k,False)
+    pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit puts you back outside the brass doors',q[0]=='street' and not pg.evaluate("city.eye.in") and pg.evaluate("city.phL(city.eg.x,city.eg.y)[0]<0"),q)
+    pg.evaluate("city.setMode('orbit')"); ST(60)
     pg.click('#inf'); ok('About opens',pg.is_visible('#abx')); pg.click('#abx'); pg.click('#plb'); pg.click('#pvo button:has-text("Blue Dome")'); ST(150); ok('Places flies to Blue Dome',abs(G()['x']-312)<3); ok('laptop errors',not E,E[:3]); c.close()
     # the untouched page with its own loop running
     c=b.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,device_scale_factor=1); pg=c.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e))); pg.goto(URL); pg.wait_for_function('window.city',timeout=120000); pg.wait_for_timeout(2500); t0=pg.evaluate('city.U.uT.value'); pg.wait_for_timeout(2500); ok('live loop runs',pg.evaluate('city.U.uT.value')>t0,E[:2]); b.close()

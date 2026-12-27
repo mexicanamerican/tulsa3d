@@ -34,7 +34,7 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   arenaShell(scene,S,lit);
   // Mayo Hotel sign, Cain's neon
   prism([rect(-157,-163,9,9,GRID)],72,76.8,S(10,0xb7a07f));sign(scene,'MAYO',-151,-178,81,25,8.5,GRID,[1,.10,.06],2.6);for(const k of[-10,0,10]){const q=rot(k,-.8,GRID);prism([rect(-151+q[0],-178+q[1],.4,.4)],72,85,S(10,0x333333))}
-  cainsFront(scene,S);
+  cainsFront(scene,S);philFront(scene,S);
   // Boston Avenue Church: Art Deco tower of limestone fins ending in glass and copper
   {const x=551,y=-958,c=0xe2d8c2,o=S(BAC,c,120);prism([rect(x,y,17,17)],0,42,o);L_(rect(x,y,17,17),42,.5,.8,c);prism([rect(x,y,13.5,13.5)],41,56,o);prism([rect(x,y,9.5,9.5)],55,62,o);prism([rect(x,y,6,6)],62,66,lit(0xfff0cf,1.3));
     for(let i=0;i<4;i++)for(const k of[-1,-.36,.36,1]){const q=rot(9,k*7.2,i*1.5708);prism([rect(x+q[0],y+q[1],1.5,1.1,i*1.5708)],0,45-Math.abs(k)*4,S(10,c));const p=rot(7,k*5.4,i*1.5708);prism([rect(x+p[0],y+p[1],1.1,.9,i*1.5708)],40,60-Math.abs(k)*3,S(10,c));const g=rot(3.4,k*2.6,i*1.5708);loft(rect(x+g[0],y+g[1],1,.7,i*1.5708),60,rect(x+g[0]*1.12,y+g[1]*1.12,.25,.15,i*1.5708),68.5+(k*k<.2?1:0),S(14,0x7dbba2))}
