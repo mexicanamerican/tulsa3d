@@ -1,5 +1,6 @@
 // npm run build  ->  public/        the landing page at /, the simulator at /city/
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
 
 const REPO = 'https://github.com/mexicanamerican/tulsa3d', SITE = 'https://tulsa3d.com/', OUT = 'public/';
@@ -18,6 +19,10 @@ const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src
   SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };
 const city = read('src/index.html').replace(/\/\*(FONT|THREE|CITY|TEX|SND|APP)\*\//g, (m, k) => put[k]);
 fs.writeFileSync(OUT + 'city/index.html', city);
+// the places people can link to, by the name in the link. worker.js uses it to title the preview
+const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
+const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
+fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...stops, ...land].map(n => [slug(n), n]))));
 
 // ---- the landing page ----
 const JOBS = [

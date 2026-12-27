@@ -65,4 +65,12 @@ ok('another site cannot press your buttons', (await at(`/review/delete/new/${id}
 await worker.scheduled({}, env, { waitUntil: p => { env.p = p; } }); await env.p; ok('one reminder a day, with no details in it', mail.length === 1 && /2 waiting/.test(mail[0].subject));
 await post(`/review/keep/new/${id}`); ok('keep moves it', !box.has(key) && box.has(`kept/${id}/1.jpg`) && box.has(`kept/${id}/info.json`));
 await post(`/review/delete/kept/${id}`); ok('delete deletes it', ![...box.keys()].some(k => k.includes(id)));
+// links to one place
+const cityPage = fs.readFileSync('public/city/index.html'), cut = n => new ReadableStream({ start(c) { for (let i = 0; i < cityPage.length; i += n) c.enqueue(new Uint8Array(cityPage.subarray(i, i + n))); c.close(); } });
+const visit = (p, n = 65536, h = {}) => worker.fetch(new Request('https://tulsa3d.com' + p, { headers: h }), { ...env, ASSETS: { fetch: async r => new URL(r.url).pathname !== '/city/' ? new Response('', { status: 404 }) : r.headers.get('if-none-match') ? new Response(null, { status: 304 }) : new Response(cut(n), { headers: { 'content-type': 'text/html', etag: '"a"' } }) } });
+const enso = await (await visit('/city/enso')).text(), whole = cityPage.toString();
+ok('a link to a place says its name in the preview', enso.includes('<title>Enso in 3D | Tulsa3D</title>') && enso.includes('og:title" content="Enso, downtown Tulsa in 3D"') && enso.includes('og:url" content="https://tulsa3d.com/city/enso"') && enso.includes('canonical" href="https://tulsa3d.com/city/enso"'), enso.slice(0, 900));
+ok('and the rest of the page is untouched', enso.slice(enso.indexOf('<style')) === whole.slice(whole.indexOf('<style')) && await (await visit('/city/enso', 777)).text() === enso);
+ok('a name nobody has gets the normal page', await (await visit('/city/not-a-place')).text() === whole && await (await visit('/city/constructor')).text() === whole);
+ok('capitals and a slash at the end still work', await (await visit('/city/Enso/')).text() === enso); ok('a page you already have is not sent again', (await visit('/city/enso', 9, { 'if-none-match': '"a"' })).status === 304);
 process.exit(bad ? 1 : 0);

@@ -9,7 +9,9 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path=='/api/weather': self.reply('text/plain',REPORT)
         elif self.path=='/api/photo': self.reply('application/json',b'{"key":"test"}')
-        else: super().do_GET()
+        else:
+            if self.path.startswith('/city/'): self.path='/city/'   # a link to one place opens the same page
+            super().do_GET()
     def do_POST(self):
         SENT.append(self.rfile.read(int(self.headers['content-length']))); self.reply('application/json',b'{"message":"Got it."}')
     def reply(self,kind,body): self.send_response(200); self.send_header('content-type',kind); self.end_headers(); self.wfile.write(body)

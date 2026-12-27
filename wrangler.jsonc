@@ -3,7 +3,7 @@
   "name": "tulsa3d",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/review", "/review/*"], "not_found_handling": "404-page" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/review", "/review/*", "/city/*", "!/city/"], "not_found_handling": "404-page" },
   "rules": [{ "type": "Text", "globs": ["review.html"], "fallthrough": true }],
   "observability": { "enabled": true, "traces": { "enabled": true } },
 

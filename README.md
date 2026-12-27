@@ -38,7 +38,7 @@ npm install
 npm start
 ```
 
-Open the address it prints. The simulator is at `/city/`.
+Open the address it prints. The simulator is at `/city/`, and every place has its own link, like `/city/enso`.
 
 ## Where things are
 

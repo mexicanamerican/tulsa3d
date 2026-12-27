@@ -39,5 +39,22 @@ with sync_playwright() as p:
     ok('the photo arrives small, with its location removed',pic.size==(2560,1920) and not pic.getexif() and b'HIDDEN' not in body and len(body)<4e6,(pic.size,len(body)))
     ok('the building and note come with it',b'Test Building' in body and b'Red brick' in body and b'123' in body)
     ok('no errors sending a photo',not E,E[:3])
+    # links to one place, and the Share button
+    import json
+    names=json.loads((ROOT.parent/'places.json').read_text()); st=lambda n:g.evaluate(f"for(let i=0;i<{n};i++)city.step(.04)")
+    def visit(path,phone=True,js=''):
+        global c,g,E
+        c=b.new_context(viewport={'width':390,'height':720} if phone else {'width':1280,'height':760},has_touch=phone,is_mobile=phone,permissions=['clipboard-read','clipboard-write']); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)))
+        g.add_init_script('window.__test=1;'+js); g.goto(U+path); g.wait_for_function('window.city',timeout=120000); return g
+    visit('/city/enso',js="navigator.share=async d=>{window.sent=d}"); st(330)
+    ok('a link opens right at the place, past the opening screen',g.inner_text('#nm')=='Enso' and g.is_visible('#pick') and 'gone' in g.get_attribute('#intro','class'))
+    q=g.evaluate("city.PLACES.map(p=>[city.slug(p.n),p.n])"); ok('every place has its own link, and the preview knows its name',len({s for s,_ in q})==len(q) and all(names.get(s)==n for s,n in q),[x for x in q if names.get(x[0])!=x[1]][:9])
+    g.tap('#psh'); ok('Share sends that link',g.evaluate('window.sent')=={'title':'Enso in Tulsa3D','url':'https://tulsa3d.com/city/enso'},g.evaluate('window.sent'))
+    a,x=g.locator('#psh').bounding_box(),g.locator('#px').bounding_box(); h=g.evaluate("(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#nm'));return r.getBoundingClientRect().right})()"); ok('Share, Close and the name do not overlap',a['x']+a['width']<=x['x']+1 and h<=a['x']+1,(a,x,h))
+    g.tap('#px'); st(5); ok('closing it tells a newcomer how to get around, and clears the address','Drag to look' in g.text_content('#hint') and g.evaluate('location.pathname')=='/city/')
+    g.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Guthrie Green'))"); st(330); ok('the address follows you',g.evaluate('location.pathname')=='/city/guthrie-green'); ok('no errors on a linked visit',not E,E[:3]); c.close()
+    visit('/city/bok-center/',False); st(330); ok('a landmark link works too',g.inner_text('#nm')=='BOK Center' and g.evaluate('city.mode')=='street')
+    g.click('#psh'); g.wait_for_timeout(300); ok('on a computer, Share copies the link',g.evaluate('navigator.clipboard.readText()')=='https://tulsa3d.com/city/bok-center' and 'copied' in g.text_content('#hint')); c.close()
+    visit('/city/not-a-place'); ok('a link to nowhere shows the opening screen',g.is_visible('#go') and not g.is_visible('#pick')); ok('and no errors',not E,E[:3]); c.close()
     b.close()
 sys.exit(1 if bad else 0)
