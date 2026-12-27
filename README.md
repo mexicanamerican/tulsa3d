@@ -60,6 +60,10 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 
 `npm run build` writes everything to `public/`. `npm test` checks both pages at phone and laptop sizes.
 
+## Credits
+
+Created by [Mario Garcia](https://www.linkedin.com/in/mariojgarcia). Built with Claude.
+
 ## License
 
 The code is [MIT](LICENSE). Map data, sound recordings and a few other parts have their own terms, listed in [CREDITS.md](CREDITS.md).

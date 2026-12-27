@@ -16,12 +16,16 @@ const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script type="modul
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
 
+// who made it. Put a link here and the name becomes a link everywhere it appears
+const MAKER = { name: 'Mario Garcia', link: 'https://www.linkedin.com/in/mariojgarcia' };
+const BY = `Created by ${MAKER.link ? `<a href="${MAKER.link}" target="_blank" rel="noopener author">${MAKER.name}</a>` : `<b>${MAKER.name}</b>`}. Built with Claude.`;
+
 // ---- the simulator: one self-contained file ----
 const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'philtower', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'app'];
 const SOUNDS = ['pour', 'roof', 'trees', 'howl', 'gust'];
 const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' }), CITY: b64('src/city.gz'), TEX: b64('src/tex.jpg'),
   SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };
-const city = read('src/index.html').replace(/\/\*(FONT|THREE|CITY|TEX|SND|APP)\*\//g, (m, k) => put[k]);
+const city = read('src/index.html').replace(/\/\*(FONT|THREE|CITY|TEX|SND|APP)\*\//g, (m, k) => put[k]).replace('{{BY}}', BY);
 fs.writeFileSync(OUT + 'city/index.html', counted(city));
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
@@ -42,12 +46,12 @@ const HEAD = `<meta name="description" content="${about}"><link rel="canonical" 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tulsa3D"><meta property="og:title" content="Help us finish Tulsa"><meta property="og:description" content="${about}"><meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Downtown Tulsa in 3D with the Tulsa flag flying over the BOK Tower. Finished buildings are solid, the rest are outlines.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tulsa3D', url: SITE, description: about })}</script>`;
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tulsa3D', url: SITE, description: about, creator: { '@type': 'Person', name: MAKER.name, ...(MAKER.link && { sameAs: MAKER.link }) } })}</script>`;
 // counted from the source, so the page stays true as people finish buildings
 const DONE = read('src/recipes.js').match(/^ \d+:\{/gm).length;
 const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
 fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
-  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, DONE, TOTAL, CITY: '/city/', MARK: read('site/mark.txt'),
+  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, DONE, TOTAL, CITY: '/city/', MARK: read('site/mark.txt'),
   FONT: '@font-face{font-family:Archivo;src:url(/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}',
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
   IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg', IMG_philtower: '/philtower.jpg',
