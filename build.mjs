@@ -21,13 +21,13 @@ fs.writeFileSync(OUT + 'city/index.html', city);
 
 // ---- the landing page ----
 const JOBS = [
-  ['Photograph a building', 'Straight-on shots of each side, from the sidewalk. One building is plenty.', 'No code', 'photos.yml'],
-  ['Fix what we got wrong', 'You know this city. Tell us which sign, color, window or story is off.', 'No code', 'correction.yml'],
+  ['Photograph a building', 'Straight-on shots of each side, from the sidewalk. One building is plenty.', 'Just your phone', 'photos.yml'],
+  ['Fix what we got wrong', 'You know this city. Tell us which sign, color, window or story is off.', 'Just your phone', 'correction.yml'],
   ['Record the real sounds', 'Rain on an awning, a train at the depot, a Friday night crowd. Your own recordings.', 'No code', 'sound.yml'],
   ['Match a facade', 'Turn photos into a few lines that describe windows, base and roofline.', 'Some JavaScript', 'building.yml'],
   ['Open another door', 'Model the inside of a place people love, so visitors can walk in.', 'three.js', 'interior.yml'],
   ['Make it faster on old phones', 'Find what drops frames and trim it without losing the look.', 'three.js and shaders', 'idea.yml'],
-].map(([t, d, skill, form]) => `<li><a href="${REPO}/issues/new?template=${form}"><h3>${t}</h3><p>${d}</p><span>${skill}</span></a></li>`).join('');
+].map(([t, d, skill, form]) => `<li><a href="${REPO}/issues/new?template=${form}"${skill === 'Just your phone' ? ' data-send' : ''}><h3>${t}</h3><p>${d}</p><span>${skill}</span></a></li>`).join('');
 const about = 'Downtown Tulsa in your browser, with the real time, sun and weather. Open source, and looking for people who know the city to help build it.';
 const HEAD = `<meta name="description" content="${about}"><link rel="canonical" href="${SITE}"><meta name="theme-color" content="#11223b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">

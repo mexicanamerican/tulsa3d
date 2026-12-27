@@ -2,9 +2,13 @@
 
 Every contribution makes the city look more like the city. Start small. One building is plenty.
 
+## From your phone
+
+Tap a building on [tulsa3d.com](https://tulsa3d.com), then **Send a photo**. You don't need an account or a computer. The form removes the location from your photos, and only the maintainers see what you send until it's used.
+
 ## Without code
 
-Open one of the [forms](https://github.com/mexicanamerican/tulsa3d/issues/new/choose):
+Have a GitHub account? Open one of the [forms](https://github.com/mexicanamerican/tulsa3d/issues/new/choose):
 
 - **Photos.** Stand across the street and shoot each side straight on, corner to corner, sidewalk to roof. Overcast days are best. Skip faces and license plates.
 - **Corrections.** Tell us what's wrong and how you know.

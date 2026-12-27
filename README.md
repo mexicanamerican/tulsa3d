@@ -15,7 +15,9 @@ Downtown Tulsa in your browser, running on the city's real time, sun and weather
 
 ## Help build it
 
-You don't need to write code.
+You don't need to write code, or own a computer. On your phone, tap a building on [tulsa3d.com](https://tulsa3d.com) and choose **Send a photo**.
+
+With a GitHub account you can also:
 
 - **[Photograph a building](https://github.com/mexicanamerican/tulsa3d/issues/new?template=photos.yml)** from the sidewalk
 - **[Tell us what's wrong](https://github.com/mexicanamerican/tulsa3d/issues/new?template=correction.yml)**: a sign, a color, a missing story
@@ -50,7 +52,7 @@ Open the address it prints. The simulator is at `/city/`.
 | `src/app.js` | Camera, controls and the interface |
 | `site/` | The landing page |
 | `tools/` | Turns OpenStreetMap data into the city |
-| `worker.js` | Serves the site on Cloudflare and fetches the weather |
+| `worker.js`, `photos.js`, `review.html` | Serves the site on Cloudflare, fetches the weather, and takes in photos sent by phone. [How it's set up](docs/hosting.md). |
 
 `npm run build` writes everything to `public/`. `npm test` checks both pages at phone and laptop sizes.
 

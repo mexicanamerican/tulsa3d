@@ -1,5 +1,7 @@
-// Serves the site, plus one small route: the latest airport weather report for Tulsa.
+// Serves the site, plus two small jobs: the latest airport weather report for Tulsa, and photos sent in by phone (photos.js).
 // The weather service does not allow browsers on other sites to call it, so the page asks us and we ask it.
+import { receive, review, remind } from './photos.js';
+
 const REPORT = 'https://aviationweather.gov/api/data/metar?ids=KTUL&format=raw';
 
 async function weather() {
@@ -20,6 +22,11 @@ async function weather() {
 
 export default {
   fetch(request, env) {
-    return new URL(request.url).pathname === '/api/weather' ? weather() : env.ASSETS.fetch(request);
+    const path = new URL(request.url).pathname;
+    if (path === '/api/weather') return weather();
+    if (path === '/api/photo') return receive(request, env);
+    if (path === '/review' || path.startsWith('/review/')) return review(request, env);
+    return env.ASSETS.fetch(request);
   },
+  scheduled(event, env, ctx) { ctx.waitUntil(remind(env)); },
 };
