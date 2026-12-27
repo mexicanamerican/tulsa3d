@@ -29,7 +29,7 @@ export function city(cv,opt={}){
   mark('Boston Avenue Church',77,548,-957,[[rect(556,-985,70,44,0),0,14,0xd8ceb8],[rect(551,-957,20,20,0),0,48,0xd8ceb8],[rect(551,-957,14,14,0),48,66,0xd8ceb8],[rect(551,-957,9,9,0),66,77,0x6ba38f,rect(551,-957,3,3,0)]]);
   {const a=oval(-500,0,78,64,40,.4);mark('BOK Center',32,-500,0,[[a,0,9,0xc9ced2,oval(-500,0,84,69,40,.4)],[oval(-500,0,84,69,40,.4),9,30,0xbfd0d4,oval(-500,0,90,73,40,.4)],[oval(-500,0,86,70,40,.4),30,34,0xd6dadd,oval(-500,0,60,48,40,.4)]])}
   mark('The Blue Dome',14,314,359,[[oval(314,359,6.4),0,7,0xf4efe2],[oval(314,359,5.6),7,13,0x1f5fd0,oval(314,359,1.4)]]);
-  mark('University Club Tower',119,-62,-1390,[[oval(-62,-1390,17,17,32),0,115,0xd2ccbf]]);
+  mark('University Club Tower',119,-62,-1682,[[oval(-62,-1682,17,17,32),0,115,0xd2ccbf]]);
   const geo=new BufferGeometry();const at=(g,n,a,k)=>g.setAttribute(n,new BufferAttribute(new Float32Array(a),k));at(geo,'position',P,3);at(geo,'normal',N,3);at(geo,'a',A,3);at(geo,'color',K,3);geo.setIndex(I);
   const lg=new BufferGeometry();at(lg,'position',LP,3);at(lg,'a',LA,3);
   const U={rise:{value:calm?1:0},hot:{value:-1},t:{value:0},bg:{value:new Color()},solid:{value:new Color()},wire:{value:new Color()},accent:{value:new Color()},sun:{value:new Vector3(.55,.62,.42)},fog:{value:new Vector2(1500,3600)}};

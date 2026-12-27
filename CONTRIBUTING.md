@@ -55,6 +55,19 @@ Only send photos and recordings you made yourself. Please don't send screenshots
 
 5. **Send a pull request** with your photo next to a screenshot of your version. Include `src/city.gz`, `site/city.json` and `data/ids.json` if they changed.
 
+## Tell a building's story
+
+When you reach a place, a card tells a little of its history. They live in `src/history.js`, and adding one takes four lines:
+
+```js
+ 'Philtower':{s:'1928, for oilman Waite Phillips',x:'Two to four short sentences.',
+  from:['https://where-you-learned-it']},
+```
+
+Use the name on the building's tag. Write it in your own words, keep it under 60 words, and list where each fact comes from. Watch for legends: Cain's dance floor doesn't sit on truck springs, however many times you've heard it.
+
+No GitHub? Tap the building on [tulsa3d.com](https://tulsa3d.com), choose **Send a photo**, and tell us the story in the note.
+
 ## Other changes
 
 Open an [idea](https://github.com/mexicanamerican/tulsa3d/issues/new?template=idea.yml) before a big one, so nobody builds something twice. A few things we hold to:

@@ -45,6 +45,7 @@ Open the address it prints. The simulator is at `/city/`.
 | | |
 | --- | --- |
 | `src/recipes.js` | What each building looks like. Most contributions land here. |
+| `src/history.js` | The story each place tells when you get there, with sources |
 | `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
 | `src/arena.js`, `src/cains.js` | Inside the BOK Center and Cain's Ballroom |
 | `src/live.js`, `src/storm.js`, `src/clock.js` | Real time, sun and weather, the 2023 derecho, the Centennial Clock |
