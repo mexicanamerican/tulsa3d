@@ -57,7 +57,6 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   for(const[x,y,c]of[[290,392,[1,.2,.45]],[250,410,[.3,.8,1]],[215,425,[1,.35,.2]],[345,372,[1,.6,.2]],[395,372,[1,.25,.3]],[310,520,[.3,1,.55]],[-250,650,[1,.3,.5]],[-215,690,[.4,.7,1]],[-280,700,[1,.6,.2]],[-105,672,[1,.45,.3]],[-370,900,[.4,.6,1]],[385,980,[1,.72,.4]]])flood(x,y,c,21,.95);
   // Greenwood Avenue: warm bulbs along the brick storefronts north of Archer
   for(let i=0;i<9;i++)for(const k of[-1,1]){const x=402-4.9*i+k*9.2,y=800+11.5*i+k*3.9;flood(x,y,[1,.70,.38],15,1.1);light(x,y,4.4,[1,.72,.38],.8)}
-  for(let i=0;i<34;i++)light(-205+(i%17)*5.4,752+(i/17|0)*32+Math.sin(i*1.3)*2,4.2,[1,.72,.36],.5);
   // University Club Tower, the round one south of downtown
   {const x=-62,y=-1682;prism([circ(x,y,17,48)],0,115,S(UCT,0xd2ccbf,66));prism([circ(x,y,9,20)],115,119,S(10,0x8d8a84));mark(circ(x,y,17),115,'University Club Tower');red(x,y,121)}
 }

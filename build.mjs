@@ -12,7 +12,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
 
 // ---- the simulator: one self-contained file ----
-const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'landmarks', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'app'];
+const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'app'];
 const SOUNDS = ['pour', 'roof', 'trees', 'howl', 'gust'];
 const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' }), CITY: b64('src/city.gz'), TEX: b64('src/tex.jpg'),
   SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };
@@ -44,5 +44,6 @@ fs.writeFileSync(OUT + 'index.html', fill(read('site/index.html'), {
   IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg',
   JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) }));
 fs.copyFileSync('src/archivo.woff2', OUT + 'archivo.woff2');
+fs.cpSync('site/music', OUT + 'music', { recursive: true });
 for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg' || f === '404.html') fs.copyFileSync('site/' + f, OUT + f);
 console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);
