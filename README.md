@@ -53,6 +53,7 @@ Open the address it prints. The simulator is at `/city/`.
 | `src/app.js` | Camera, controls and the interface |
 | `site/` | The landing page |
 | `tools/` | Turns OpenStreetMap data into the city |
+| `src/guthrie.js`, `site/music/` | Guthrie Green's stage and light show, and the [real recordings](docs/music.md) you hear there and at Cain's |
 | `worker.js`, `photos.js`, `review.html` | Serves the site on Cloudflare, fetches the weather, and takes in photos sent by phone. [How it's set up](docs/hosting.md). |
 
 `npm run build` writes everything to `public/`. `npm test` checks both pages at phone and laptop sizes.
