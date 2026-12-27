@@ -8,6 +8,9 @@
   "observability": { "enabled": true, "traces": { "enabled": true } },
 
   // Photos sent in by phone. See docs/hosting.md. None of these values are secret; the two that are (TURNSTILE_SECRET, REVIEW_EMAIL) live only in Cloudflare.
+  // Every branch gets its own copy of the city to look at before merging. It gets no photo storage, email or keys, so its photo form stays off.
+  "previews": { "vars": {} },
+
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "tulsa3d-photos" }],
   "ratelimits": [{ "name": "SEND_LIMIT", "namespace_id": "33301", "simple": { "limit": 5, "period": 60 } }],
   "send_email": [{ "name": "MAIL" }],
