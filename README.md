@@ -15,7 +15,7 @@ Downtown Tulsa in your browser, running on the city's real time, sun and weather
 
 ## Help build it
 
-You don't need to write code, or own a computer. On your phone, tap a building on [tulsa3d.com](https://tulsa3d.com) and choose **Send a photo**.
+You don't need to write code, or own a computer. On your phone, open [tulsa3d.com](https://tulsa3d.com), tap **Send a photo**, and send any picture you took of Tulsa with the address it shows.
 
 With a GitHub account you can also:
 

@@ -58,7 +58,7 @@ export async function receive(request, env) {
   if (!(await human(f.get('cf-turnstile-response'), ip, env))) return say(403, "We couldn't confirm you're a person. Please try again.");
 
   const files = f.getAll('photo').filter(p => typeof p === 'object' && p.size), info = { where: line(f.get('where'), 120), osm: line(f.get('osm'), 12).replace(/\D/g, ''), note: line(f.get('note'), 1000), name: line(f.get('name'), 40) };
-  if (!info.where) return say(400, 'Which building is it?');
+  if (!info.where) return say(400, 'Where was it taken? An address or the nearest corner is enough.');
   if (!files.length && !info.note) return say(400, 'Add a photo or a note.');
   if (f.get('own') !== 'yes') return say(400, 'Please check the box so we can use it.');
   if (files.length > MAX_PHOTOS || files.some(p => p.size > MAX_PHOTO)) return say(413, `Up to ${MAX_PHOTOS} photos at a time, please.`);
