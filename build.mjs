@@ -1,0 +1,48 @@
+// npm run build  ->  public/        the landing page at /, the simulator at /city/
+import fs from 'node:fs';
+import { buildSync } from 'esbuild';
+
+const REPO = 'https://github.com/mexicanamerican/tulsa3d', SITE = 'https://tulsa3d.com/', OUT = 'public/';
+const read = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
+const inline = js => js.replace(/<\/script/g, '<\\/script');
+const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife', write: false, legalComments: 'eof', ...o }).outputFiles[0].text);
+const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT + 'city', { recursive: true });
+
+// ---- the simulator: one self-contained file ----
+const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'landmarks', 'storm', 'live', 'clock', 'sound', 'app'];
+const SOUNDS = ['pour', 'roof', 'trees', 'howl', 'gust'];
+const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' }), CITY: b64('src/city.gz'), TEX: b64('src/tex.jpg'),
+  SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };
+const city = read('src/index.html').replace(/\/\*(FONT|THREE|CITY|TEX|SND|APP)\*\//g, (m, k) => put[k]);
+fs.writeFileSync(OUT + 'city/index.html', city);
+
+// ---- the landing page ----
+const JOBS = [
+  ['Photograph a building', 'Straight-on shots of each side, from the sidewalk. One building is plenty.', 'No code', 'photos.yml'],
+  ['Fix what we got wrong', 'You know this city. Tell us which sign, color, window or story is off.', 'No code', 'correction.yml'],
+  ['Record the real sounds', 'Rain on an awning, a train at the depot, a Friday night crowd. Your own recordings.', 'No code', 'sound.yml'],
+  ['Match a facade', 'Turn photos into a few lines that describe windows, base and roofline.', 'Some JavaScript', 'building.yml'],
+  ['Open another door', 'Model the inside of a place people love, so visitors can walk in.', 'three.js', 'interior.yml'],
+  ['Make it faster on old phones', 'Find what drops frames and trim it without losing the look.', 'three.js and shaders', 'idea.yml'],
+].map(([t, d, skill, form]) => `<li><a href="${REPO}/issues/new?template=${form}"><h3>${t}</h3><p>${d}</p><span>${skill}</span></a></li>`).join('');
+const about = 'Downtown Tulsa in your browser, with the real time, sun and weather. Open source, and looking for people who know the city to help build it.';
+const HEAD = `<meta name="description" content="${about}"><link rel="canonical" href="${SITE}"><meta name="theme-color" content="#11223b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tulsa3D"><meta property="og:title" content="Help us finish Tulsa"><meta property="og:description" content="${about}"><meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Downtown Tulsa in 3D with the Tulsa flag flying over the BOK Tower. Finished buildings are solid, the rest are outlines.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tulsa3D', url: SITE, description: about })}</script>`;
+// counted from the source, so the page stays true as people finish buildings
+const DONE = read('src/recipes.js').match(/^ \d+:\{/gm).length;
+const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
+fs.writeFileSync(OUT + 'index.html', fill(read('site/index.html'), {
+  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, DONE, TOTAL, CITY: '/city/', MARK: read('site/mark.txt'),
+  FONT: '@font-face{font-family:Archivo;src:url(/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}',
+  GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
+  IMG_sunset: '/sunset.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg',
+  JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) }));
+fs.copyFileSync('src/archivo.woff2', OUT + 'archivo.woff2');
+for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg' || f === '404.html') fs.copyFileSync('site/' + f, OUT + f);
+console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);

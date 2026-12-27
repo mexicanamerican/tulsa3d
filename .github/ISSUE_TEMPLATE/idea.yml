@@ -1,0 +1,19 @@
+name: Idea or bug
+description: Speed, features, or something broken
+labels: ["idea"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "What is on your mind?"
+      description: "For a bug, say what you did and what happened."
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "Phone or computer, and browser"
+      description: "Helps us with bugs and slow spots"
+      placeholder: "iPhone 15, Safari"
+    validations:
+      required: false

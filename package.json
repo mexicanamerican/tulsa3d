@@ -1,0 +1,25 @@
+{
+  "name": "tulsa3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Downtown Tulsa in your browser, built together.",
+  "homepage": "https://tulsa3d.com",
+  "repository": "github:mexicanamerican/tulsa3d",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "map": "python3 tools/pack.py && python3 tools/landing.py",
+    "test": "npm run build && python3 tests/smoke.py",
+    "test:full": "npm run build && python3 tests/drive.py"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.177.0"
+  }
+}

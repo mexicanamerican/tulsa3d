@@ -1,0 +1,27 @@
+name: Send a sound
+description: Rain, trains, crowds, the city at night
+title: "Sound: "
+labels: ["sound"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: "What and where?"
+      description: "What we are hearing, and where you recorded it"
+      placeholder: "Rain on an awning at 2nd and Main"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: "Recording"
+      description: "Drag in a short video or a zipped audio file, or paste a link."
+    validations:
+      required: true
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Yours to share
+      options:
+        - label: "I recorded this myself, there is no music or private conversation in it, and I release it under CC0 (public domain)."
+          required: true

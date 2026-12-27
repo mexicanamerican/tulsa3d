@@ -1,0 +1,61 @@
+<p align="center"><a href="https://tulsa3d.com"><img src="docs/social-preview.jpg" alt="Tulsa3D: downtown Tulsa in 3D, with the Tulsa flag flying over the BOK Tower. Finished buildings are solid, the rest are outlines."></a></p>
+
+# Tulsa3D
+
+Downtown Tulsa in your browser, running on the city's real time, sun and weather. Fly over it, land on a street, and walk into the BOK Center or Cain's Ballroom. It works on a phone.
+
+**[tulsa3d.com](https://tulsa3d.com)** · **[Enter the city](https://tulsa3d.com/city/)** · **[How to help](CONTRIBUTING.md)**
+
+52 of the 1,661 mapped buildings match their real photos so far. The rest are plain blocks. If you know this city, you can fix that.
+
+| | |
+| --- | --- |
+| ![The Tulsa skyline at sunset](site/sunset.jpg) | ![Inside the BOK Center lobby](site/lobby.jpg) |
+| ![A band on stage at Cain's Ballroom](site/cains.jpg) | ![The Centennial Clock at 3rd and Boston](site/clock.jpg) |
+
+## Help build it
+
+You don't need to write code.
+
+- **[Photograph a building](https://github.com/mexicanamerican/tulsa3d/issues/new?template=photos.yml)** from the sidewalk
+- **[Tell us what's wrong](https://github.com/mexicanamerican/tulsa3d/issues/new?template=correction.yml)**: a sign, a color, a missing story
+- **[Record a real sound](https://github.com/mexicanamerican/tulsa3d/issues/new?template=sound.yml)**: rain, a train, a crowd
+- **[Claim a building](https://github.com/mexicanamerican/tulsa3d/issues/new?template=building.yml)** and match its facade. It's a few lines of JavaScript.
+- **[Open another door](https://github.com/mexicanamerican/tulsa3d/issues/new?template=interior.yml)** and model a place people love
+
+The [contributing guide](CONTRIBUTING.md) walks through a building from start to finish.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```sh
+git clone https://github.com/mexicanamerican/tulsa3d
+cd tulsa3d
+npm install
+npm start
+```
+
+Open the address it prints. The simulator is at `/city/`.
+
+## Where things are
+
+| | |
+| --- | --- |
+| `src/recipes.js` | What each building looks like. Most contributions land here. |
+| `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
+| `src/arena.js`, `src/cains.js` | Inside the BOK Center and Cain's Ballroom |
+| `src/live.js`, `src/storm.js`, `src/clock.js` | Real time, sun and weather, the 2023 derecho, the Centennial Clock |
+| `src/shaders.js` | Windows, reflections, water and sky |
+| `src/app.js` | Camera, controls and the interface |
+| `site/` | The landing page |
+| `tools/` | Turns OpenStreetMap data into the city |
+| `worker.js` | Serves the site on Cloudflare and fetches the weather |
+
+`npm run build` writes everything to `public/`. `npm test` checks both pages at phone and laptop sizes.
+
+## License
+
+The code is [MIT](LICENSE). Map data, sound recordings and a few other parts have their own terms, listed in [CREDITS.md](CREDITS.md).
+
+An independent community project, not affiliated with or endorsed by the City of Tulsa or any place shown here.

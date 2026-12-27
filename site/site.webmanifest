@@ -1,0 +1,14 @@
+{
+  "name": "Tulsa3D",
+  "short_name": "Tulsa3D",
+  "description": "Downtown Tulsa in your browser, built together.",
+  "start_url": "/city/",
+  "display": "standalone",
+  "background_color": "#162b49",
+  "theme_color": "#162b49",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
