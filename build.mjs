@@ -12,7 +12,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
 
 // ---- the simulator: one self-contained file ----
-const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'landmarks', 'storm', 'live', 'clock', 'sound', 'app'];
+const PARTS = ['shaders', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'landmarks', 'history', 'storm', 'live', 'clock', 'sound', 'app'];
 const SOUNDS = ['pour', 'roof', 'trees', 'howl', 'gust'];
 const put = { FONT: b64('src/archivo.woff2'), THREE: bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' }), CITY: b64('src/city.gz'), TEX: b64('src/tex.jpg'),
   SND: SOUNDS.map(n => `<script id="snd-${n}" type="text/plain">${b64(`src/${n}.mp3`)}</script>`).join('\n'), APP: inline(PARTS.map(f => read(`src/${f}.js`)).join('\n')) };

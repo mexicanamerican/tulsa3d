@@ -63,6 +63,7 @@ for x0,y0,x1,y1,x2,y2,lv,ar in D['far']:
     w=math.hypot(x1-x0,y1-y0); d=math.hypot(x2-x1,y2-y1)
     if w<3 or d<3: continue
     n=num(lv); h=n*3.5+1 if n else (4+rnd(x0*7+y0)*2.5 if ar<330 else 6+rnd(x0*7+y0)*4)
+    if math.hypot((x0+x2)/2+62,(y0+y2)/2+1682)<17: continue   # University Club Tower is modelled by hand, and it is round
     f=min(1,math.sqrt(ar/(w*d)))
     far.append([round((x0+x2)/2),round((y0+y2)/2),round(w*f),round(d*f),round(math.degrees(math.atan2(y1-y0,x1-x0))),round(h)])
 # roads with heights: bridges lifted, ramps fall away along the network
