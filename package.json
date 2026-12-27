@@ -12,10 +12,11 @@
     "start": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "map": "python3 tools/pack.py && python3 tools/landing.py",
-    "test": "npm run build && python3 tests/smoke.py",
+    "test": "npm run build && node tests/photos.mjs && python3 tests/smoke.py",
     "test:full": "npm run build && python3 tests/drive.py"
   },
   "dependencies": {
+    "jose": "^6.3.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci
-      - run: pip install shapely playwright && playwright install --with-deps chromium
+      - run: pip install shapely playwright pillow && playwright install --with-deps chromium
       - name: The map matches the recipes
         run: python3 tests/map.py
       - run: npm test
