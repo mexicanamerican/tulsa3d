@@ -6,8 +6,8 @@ body:
   - type: input
     id: where
     attributes:
-      label: "Address in the picture"
-      description: "What the photo shows. The nearest corner or the place's name is fine too."
+      label: "What are we looking at?"
+      description: "A sign, a business, a street, a corner. Whatever you know. No address needed."
     validations:
       required: true
   - type: textarea
