@@ -5,5 +5,17 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/review", "/review/*"], "not_found_handling": "404-page" },
   "rules": [{ "type": "Text", "globs": ["review.html"], "fallthrough": true }],
-  "observability": { "enabled": true, "traces": { "enabled": true } }
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+
+  // Photos sent in by phone. See docs/hosting.md. None of these values are secret; the two that are (TURNSTILE_SECRET, REVIEW_EMAIL) live only in Cloudflare.
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "tulsa3d-photos" }],
+  "ratelimits": [{ "name": "SEND_LIMIT", "namespace_id": "33301", "simple": { "limit": 5, "period": 60 } }],
+  "send_email": [{ "name": "MAIL" }],
+  "triggers": { "crons": ["0 15 * * *"] },
+  "vars": {
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHDjd0MeFNf1Fs3i",
+    "SITE_HOSTS": "tulsa3d.com",
+    "ACCESS_TEAM": "https://vedic.cloudflareaccess.com",
+    "ACCESS_AUD": "a09da1611a0b8f1bbdcd347f5b60417e62fa4f48fda08ad0f2795db1d929bd75"
+  }
 }
