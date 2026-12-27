@@ -23,11 +23,14 @@ const snd={c:null,on:false,b:{},th:[],want(){if(!this.on&&!this.asked){this.aske
 const tunes={sets:{   // file, seconds to the first beat, beats a minute
   cains:[['black-eyed-susie',1.02,123.05],['sailors-hornpipe',.77,103.36],['change-my-mind',.81,136],['going-down-the-road',.49,117.45]],
   green:[['change-my-mind',.81,136],['going-down-the-road',.49,117.45]]},on:{},files:{},
- hush:'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=',
- // phones only let a page play music after a tap, so each player is woken, silently, by the tap that turns the sound on
- wake(c,out){for(const k in this.sets){const a=new Audio(this.hush),g=c.createGain(),f=c.createBiquadFilter(),o={k,a,g,f,i:0,song:-1};g.gain.value=0;f.type='lowpass';f.frequency.value=16000;c.createMediaElementSource(a).connect(f);f.connect(g);g.connect(out);const p=a.play();if(p)p.catch(()=>{});a.onended=()=>{if(o.song<0)return;o.i=(o.i+1)%this.sets[k].length;this.load(o)};this.on[k]=o}},
- load(o){const n=this.sets[o.k][o.i][0],i=o.i;if(o.busy===n)return;o.busy=n;(this.files[n]||(this.files[n]=fetch('/music/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)))).then(u=>{o.busy=0;o.song=i;o.a.src=u;if(o.want)o.a.play().catch(()=>{})}).catch(()=>{delete this.files[n];setTimeout(()=>{o.busy=0},8000)})},
- play(k,v,cut){const o=this.on[k];if(!o)return;const t=snd.c.currentTime;v=snd.on?v:0;o.g.gain.setTargetAtTime(v,t,.25);o.f.frequency.setTargetAtTime(clamp(cut,200,18000),t,.15);o.want=v>.004;
-  if(o.want){o.still=0;if(o.song<0)this.load(o);else if(o.a.paused&&!o.busy&&t>(o.next||0)){o.next=t+1.5;o.a.play().catch(()=>{})}}else if(o.song>=0&&!o.a.paused&&++o.still>90)o.a.pause()},
+ // the songs go through the same player as the storm, which phones allow once a tap has turned the sound on. A song is unpacked when you come near and let go when you leave
+ wake(c,out){for(const k in this.sets){const g=c.createGain(),f=c.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=16000;f.connect(g);g.connect(out);this.on[k]={k,g,f,i:0,at:0,buf:null,src:null}}
+  addEventListener('pointerup',()=>{if(snd.on&&c.state!=='running')c.resume()})},   // a call or a locked screen can stop the sound
+ async unpack(data){try{return await new OfflineAudioContext(2,1,32000).decodeAudioData(data.slice(0))}catch{return snd.c.decodeAudioData(data)}},   // 32 kHz keeps a song small in memory
+ load(o){const n=this.sets[o.k][o.i][0];o.busy=true;fetch('/music/'+n+'.mp3').then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.arrayBuffer()}).then(d=>this.unpack(d)).then(b=>{o.buf=b;o.busy=false}).catch(e=>{console.warn('music',e);setTimeout(()=>{o.busy=false},8000)})},
+ go(o){const c=snd.c,s=c.createBufferSource();s.buffer=o.buf;s.connect(o.f);s.onended=()=>{if(o.src!==s)return;o.src=o.buf=null;o.at=0;o.i=(o.i+1)%this.sets[o.k].length};s.start(0,o.at);o.src=s;o.t0=c.currentTime-o.at},
+ rest(o){o.at=snd.c.currentTime-o.t0;const s=o.src;o.src=null;s.stop()},
+ play(k,v,cut){const o=this.on[k];if(!o)return;const t=snd.c.currentTime;v=snd.on?v:0;o.g.gain.setTargetAtTime(v*2,t,.25);o.f.frequency.setTargetAtTime(clamp(cut,200,18000),t,.15);o.want=v>.004;
+  if(o.want){o.still=0;if(!o.buf){if(!o.busy)this.load(o)}else if(!o.src)this.go(o)}else if(++o.still>90){if(o.src)this.rest(o);else if(o.still>1800)o.buf=null}},
  // where the players are in the song, in beats, so hands, lights and dancers keep time with what you hear
- beat(k){const o=this.on[k],s=this.sets[k][o&&o.song>0?o.song:0];return o&&o.want&&o.song>=0&&!o.a.paused?Math.max(0,(o.a.currentTime-s[1])*s[2]/60):U.uT.value*s[2]/60}};
+ beat(k){const o=this.on[k],s=this.sets[k][o?o.i:0];return o&&o.src?Math.max(0,(snd.c.currentTime-o.t0-s[1])*s[2]/60):U.uT.value*s[2]/60}};
