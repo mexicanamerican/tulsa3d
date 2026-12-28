@@ -108,7 +108,7 @@ const keys={},wv=[0,0],fling=[0,0,0];let go=null,dragT=0;
 function move(dt){const run_=keys.ShiftLeft||keys.ShiftRight?2.2:1;let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),v=(keys.KeyE?1:0)-(keys.KeyQ?1:0);
   if(f||s||v)user();
   if(mode==='street'){const top=eye.in?4.2:7.2;const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}if(l)go=null;const k=1-Math.exp(-dt*(l?9:13));wv[0]+=(f*top*run_-wv[0])*k;wv[1]+=(s*top*run_-wv[1])*k;const x0=eg.x,y0=eg.y;
-    if(Math.hypot(...wv)>.03)walk(wv[0]*dt,wv[1]*dt);if(go)goStep(dt);const d=Math.hypot(eg.x-x0,eg.y-y0);bobP+=d*3.1;bobY+=((calm?0:Math.sin(bobP)*.028*Math.min(1,d/dt/2)*clamp(1-(d/dt-6)/4,0,1))-bobY)*Math.min(1,dt*14);
+    if(Math.hypot(...wv)>.03)walk(wv[0]*dt,wv[1]*dt);if(go)goStep(dt);const d=Math.hypot(eg.x-x0,eg.y-y0),sp=dt>0?d/dt:0;bobP+=d*3.1;bobY+=((calm?0:Math.sin(bobP)*.028*Math.min(1,sp/2)*clamp(1-(sp-6)/4,0,1))-bobY)*Math.min(1,dt*14);
     if(v)eg.h=clamp(eg.h+v*9*dt,1.6,eye.in?2.2:60);dragT=Math.max(0,dragT-dt)}
   else{if(f||s){pan(s*goal.d*.75*run_*dt,f*goal.d*.75*run_*dt)}if(v)goal.d=clamp(goal.d*Math.exp(v*1.1*dt),30,4200)}}
 function walk(f,s){walkW(Math.sin(eg.a)*f+Math.cos(eg.a)*s,Math.cos(eg.a)*f-Math.sin(eg.a)*s)}
@@ -303,7 +303,7 @@ function step(dt){U.uT.value+=dt;liveStep(dt);if(playing)setTime(hour+dt/4.5);el
   if(glide){const q=glide;q.t=Math.min(1,q.t+dt/1.6);const e=ease(q.t);for(const k of['x','y','z','h','a','p'])eg[k]=lerp(q.f[k],q.to[k],e);if(q.t>=1)glide=null}
   const k=1-Math.exp(-dt*13);for(const q of['x','y','z','h','a','p'])eye[q]+=(eg[q]-eye[q])*k;if(blend){blend.t+=dt/blend.sec;if(blend.t>=1){blend=null;const l=arrive;arrive=null;l&&l()}}
   place();if(eye.in!==wasIn&&mode==='street'){wasIn=eye.in;insideUI()}if(mode!=='street'&&wasIn){wasIn=false;eye.in=false;insideUI()}arenaStep(dt);cainsStep(dt);philStep(dt);greenStep();ringStep(dt);clockStep();if(++uiN%9===0)actUI();if(!arena.bowl&&!roomIn()){drive(dt,camera.position);carsNear();treesNear()}shadows();labels()}
-function loop(t){requestAnimationFrame(loop);if(document.hidden)return;const ms=t-lastT;lastT=t;if(ms>400)return;step(Math.min(.05,ms/1000));draw();
+function loop(t){requestAnimationFrame(loop);if(document.hidden)return;const ms=t-lastT;lastT=t;if(ms>400||!(ms>0))return;step(Math.min(.05,ms/1000));draw();
   acc.push(ms);if(acc.length>=45){const a=acc.sort((x,y)=>x-y)[22];acc=[];if(a>27&&scaleQ>.5){scaleQ=Math.max(.5,scaleQ*.86);still=0;resize()}else if(a>30&&U.uRQ.value){U.uRQ.value=0}else if(!flight&&!blend&&a<13.5&&scaleQ<1&&++still>5){scaleQ=Math.min(1,scaleQ*1.1);still=0;resize()}}}
 const say=(t,p)=>new Promise(r=>{$('lt').textContent=t;$('lbar').style.transform=`scaleX(${p})`;setTimeout(r,TEST?0:30)});
 async function start(){try{

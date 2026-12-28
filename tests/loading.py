@@ -1,5 +1,6 @@
 """Rooms and storm sounds arrive after the city does. This checks what happens in between, on slow and broken connections too."""
-import sys,time
+import io,sys,time
+from PIL import Image
 from playwright.sync_api import sync_playwright
 from server import serve,ARGS,ROOT
 bad=[]
@@ -48,6 +49,11 @@ with sync_playwright() as p:
     slow.clear(); g.evaluate("city.enterBy(city.doors.find(d=>d.in==='phil'))"); done('phil'); st(300); ok('trying again works',g.evaluate('city.eye.in')=='phil'); g.context.close()
     # a link to one place
     g=visit('/city/philtower'); f=[x.split('.')[0] for x in got if x.split('.')[0] in ROOMS]; done('phil'); f=[x.split('.')[0] for x in got if x.split('.')[0] in ROOMS]; ok('a link to the Philtower loads the Philtower first',f[0]=='phil',f); g.context.close()
+    # the way a visitor really arrives: no test switches, the page's own clock, first frame included
+    for path in ('/city/','/city/bok-center','/city/philtower','/city/mayo-hotel'):
+        c=b.new_context(viewport={'width':300,'height':520},is_mobile=True,has_touch=True); g=c.new_page(); g.on('pageerror',lambda e:E.append(str(e))); g.goto(U+path); g.wait_for_function('window.city',timeout=120000); g.wait_for_timeout(6000)
+        cam=g.evaluate('city.cam3()'); im=Image.open(io.BytesIO(g.screenshot())).convert('L').crop((0,90,300,300)); lo,hi=im.getextrema()
+        ok(f'{path} opened for real shows the city, not a black screen',all(isinstance(v,(int,float)) and v==v for v in cam) and hi-lo>60,(cam,lo,hi)); c.close()
     # storm sounds
     g=visit(); done(*ROOMS); g.tap('#go'); st(60); g.tap('#snd'); st(60); g.wait_for_timeout(600); ok('sound on, on a calm day: no storm recordings are fetched',not any(x in got for x in ('pour.mp3','roof.mp3','howl.mp3')),[x for x in got if 'mp3' in x])
     g.evaluate('city.stormOn(true)'); L="()=>{const s=city.snd;if(!s.an){s.an=s.c.createAnalyser();s.an.fftSize=16384;s.last.connect(s.an)}const f=new Float32Array(16384);s.an.getFloatTimeDomainData(f);return Math.sqrt(f.reduce((a,v)=>a+v*v,0)/16384)}"; v=0
