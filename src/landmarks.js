@@ -44,8 +44,8 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   seat(250495291);for(const[l,z]of[[10.7,6.9],[8.4,7.5]])prism([rect(183.9,398.15,.5,l,GRID)],5.4,z,S(10,0xe4e4e0));
   LIFT=null;arenaShell(scene,S,lit);
   // Mayo Hotel sign, Cain's neon
-  seat(60965486);sign(scene,'MAYO',-151,-178,78,25,8.5,GRID,[1,.10,.06],2.6);for(const k of[-10,0,10]){const q=rot(k,-.8,GRID);prism([rect(-151+q[0],-178+q[1],.4,.4)],68,82,S(10,0x333333))}
-  LIFT=null;cainsFront(scene,S);philFront(scene,S);
+  mayoTop(scene,S);
+  LIFT=null;mayoFront(scene);cainsFront(scene,S);philFront(scene,S);
   // Boston Avenue Church
   rnd();churchOut(scene);   // same as the dome below: the old one rolled the dice once here
   // Spires

@@ -31,6 +31,10 @@ def philtower(P):
     ring=lambda g:[v for x,y in list(shapely.geometry.polygon.orient(g).exterior.coords)[:-1] for v in(x*5,y*5)]
     parts=lambda g:[w for w in getattr(g,'geoms',[g]) if w.area>4]
     return [[83.2,0,ring(tower)]]+[[57.6,0,ring(w)] for w in parts(sh.difference(tower))]+[[43,0,ring(w)] for w in parts(base.difference(sh))]+[[10.2,0,ring(P.intersection(court))]]
+# the Mayo Hotel the same way: a U around a light court that is open to the north, low wings behind, a penthouse and the lift house. The scan puts its front 3 metres closer to 5th Street than the map does
+def mayo():
+    L=local((-146.23,-183.35)); ring=lambda g:[v for x,y in list(shapely.geometry.polygon.orient(g).exterior.coords)[:-1] for v in(x*5,y*5)]
+    return [[h,u,ring(g)] for h,u,g in((67.4,0,shapely.unary_union([L(-21.9,21.9,0,28.7),L(-21.9,-4.4,28.6,48.8)])),(76.7,66.6,L(4.4,17,13,28.5)),(70.3,66.6,L(-6.8,4.3,8,28.5)),(24.3,0,L(5.5,21.9,28.7,38.7)),(18.5,0,L(5.5,21.9,38.7,48.6)),(14.4,0,L(-4.4,5.5,28.7,48.6)))]
 # a roof sunk behind its own outer wall, or a pitched one the scan saw as steps, is one plain box: everything above the first number, at the second
 BOX={250492415:(40,52.3),60964202:(12.5,13.2)}
 def box_(i,rf):
@@ -50,7 +54,7 @@ for k,i,t,g in F:
         if P.area<18: continue
         cx,cy=P.centroid.x,P.centroid.y; core=abs(cx)<650 and -900<cy<900
         garage=b in('parking','garages') and P.area>700 or am=='parking'
-        rf=ROOF.get(f'{i}.{j}' if j else str(i)); pc=None; rf=philtower(P) if i==60965508 else box_(i,rf) if i in BOX else rf; how['measured' if rf and i not in H else 'known' if i in H or 'height' in t else 'floors' if lv else 'guess']+=1
+        rf=ROOF.get(f'{i}.{j}' if j else str(i)); pc=None; rf=philtower(P) if i==60965508 else mayo() if i==60965486 else box_(i,rf) if i in BOX else rf; how['measured' if rf and i not in H else 'known' if i in H or 'height' in t else 'floors' if lv else 'guess']+=1
         if i in H: h=H[i]
         elif rf: h=rf if not isinstance(rf,list) else max(p[0] for p in rf if p[1]==0 and Polygon(pts(p[2])).area/25>.12*P.area)
         elif 'height' in t: h=num(t['height'])
