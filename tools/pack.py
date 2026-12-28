@@ -182,7 +182,13 @@ for k,i,t,g in F:
             if o.geom_type=='Polygon' and o.area>50: G[c].append([enc(o.exterior.coords[:-1])]+[enc(r.coords[:-1]) for r in o.interiors if Polygon(r).area>40])
 nodes=lambda f:[v for k,i,t,g in F if k=='n' and f(t) for v in (q(g[0]),q(g[1]))]
 plaza=[g for k,i,t,g in F if i==97318420 and k=='a'][0][0][0]
-out=dict(J=J,B=B,far=[v for f in far for v in f],R=R,T=T,G=G,tree=nodes(lambda t:t.get('natural')=='tree'),lamp=nodes(lambda t:t.get('highway')=='street_lamp'),sig=nodes(lambda t:t.get('highway')=='traffic_signals'),plaza=enc(pts(plaza)),names=NM)
+# the lay of the land (tools/ground.py), each number as the step from what its neighbours to the west and south suggest
+def slope():
+    g=json.load(open('data/ground.json')); o=[]
+    for a in(g['near'],g['far']):
+        n=round(len(a)**.5); o.append([a[k]-(a[k-1] if k%n else 0)-(a[k-n] if k>=n else 0)+(a[k-n-1] if k%n and k>=n else 0) for k in range(n*n)])
+    return o
+out=dict(E=slope(),J=J,B=B,far=[v for f in far for v in f],R=R,T=T,G=G,tree=nodes(lambda t:t.get('natural')=='tree'),lamp=nodes(lambda t:t.get('highway')=='street_lamp'),sig=nodes(lambda t:t.get('highway')=='traffic_signals'),plaza=enc(pts(plaza)),names=NM)
 s=json.dumps(out,separators=(',',':')); z=gzip.compress(s.encode(),9,mtime=0); open('src/city.gz','wb').write(z)
 json.dump(names,open('data/names.json','w'),indent=0); assert len(IDS)==len(B); json.dump(IDS,open('data/ids.json','w'))
 print({k:len(v) for k,v in out.items()},{k:len(v) for k,v in G.items()},'json',len(s),'gz',len(z)); print('heights',dict(how)); print('elevated',sum(1 for r in R if r[5]),'of',len(R),'maxz',max(max(r[5] or [0]) for r in R))

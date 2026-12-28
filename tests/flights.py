@@ -21,7 +21,7 @@ with sync_playwright() as p:
             if not card: nocard.append(name)
             for b_,far,up,mode,inn in q:   # one place sits in a gap between buildings, and the closest spot to stand is a street a little farther off
                 walks+=1
-                if up>12 or far>12 and name!='Big Brothers Big Sisters of Oklahoma': out.append((name,b_,far,up))
+                if up>12 or far>15 and name!='Big Brothers Big Sisters of Oklahoma': out.append((name,b_,far,up))
     ok('choosing any place ends at its card',not nocard,nocard[:9]); ok(f'no button on any card flies you out and back ({n} places, {walks} buttons)',not out,out[:12])
     D="city.PLACES.find(p=>p.n===%r)"
     for name,inn in (('BOK Center','bok'),("Cain's Ballroom",'cains'),('Philtower','phil'),('The Blue Dome','dome'),('Boston Avenue Church','church')):

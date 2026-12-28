@@ -4,7 +4,7 @@ The code is under the [MIT License](LICENSE). These parts have their own terms.
 
 | What | Files | Terms |
 | --- | --- | --- |
-| Building heights and roof steps | `data/roofs.json`, `src/city.gz`, `site/city.json` | U.S. Geological Survey, 3D Elevation Program, lidar collected January to March 2017 (OK_Woodward_UTM15_B6_2016). Public domain |
+| Building heights, roof steps and the slope of the ground | `data/roofs.json`, `data/ground.json`, `src/city.gz`, `site/city.json` | U.S. Geological Survey, 3D Elevation Program, lidar collected January to March 2017 (OK_Woodward_UTM15_B6_2016). Public domain |
 | Map data | `data/*.json`, `src/city.gz`, `site/city.json` | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Open Database License](https://opendatacommons.org/licenses/odbl/). If you share a changed copy of the map data, share it under the same license. |
 | Rain, wind and tree recordings | `src/*.mp3` | Edited from recordings collected by [Moodist](https://github.com/remvze/moodist), which lists its sounds under the [Pixabay Content License](https://pixabay.com/service/license-summary/) or CC0. **Not covered by the MIT License.** Don't pull them out and redistribute them on their own. We'd like to replace them with our own recordings. |
 | Brick, concrete and asphalt | `src/tex.jpg` | [ambientCG](https://ambientcg.com), CC0 |

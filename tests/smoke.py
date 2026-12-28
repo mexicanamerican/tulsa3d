@@ -54,6 +54,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':390,'height':720} if phone else {'width':1280,'height':760},has_touch=phone,is_mobile=phone,permissions=['clipboard-read','clipboard-write']); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)))
         g.add_init_script('window.__test=1;'+js); g.goto(U+path); g.wait_for_function('window.city',timeout=120000); return g
     visit('/city/enso',js="navigator.share=async d=>{window.sent=d}"); st(330)
+    q=g.evaluate("[city.land(0,0)-city.land(-420,-50),city.land(100,0)-city.land(-1500,-1300),Math.max(...Object.values(city.PADS).map(p=>Math.abs(p.z-city.U.uLc.value))),city.U.uLc.value-city.land(city.cam3()[0],-city.cam3()[2])]"); ok('downtown stands on its real hill: 10 m above the BOK Center, 25 m or more above the river, and the camera rides on it',8<q[0]<14 and q[1]>25 and abs(q[3])<.01,[round(v,2) for v in q])
     ok('a link opens right at the place, past the opening screen',g.inner_text('#nm')=='Enso' and g.is_visible('#pick') and 'gone' in g.get_attribute('#intro','class'))
     q=g.evaluate("city.PLACES.map(p=>[city.slug(p.n),p.n])"); ok('every place has its own link, and the preview knows its name',len({s for s,_ in q})==len(q) and all(names.get(s)==n for s,n in q),[x for x in q if names.get(x[0])!=x[1]][:9])
     g.tap('#psh'); ok('Share sends that link',g.evaluate('window.sent')=={'title':'Enso in Tulsa3D','url':'https://tulsa3d.com/city/enso'},g.evaluate('window.sent'))

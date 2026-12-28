@@ -6,7 +6,7 @@ let seed=74103;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/429
 const luck=()=>window.__test===1?rnd():Math.random();
 const LMS=3400;                       // metres covered by the street-glow map
 const HR=2560,HRN=2048;                 // the slice of city that glass can reflect: metres, texels
-const U={uT:{value:0},uN:{value:0},uLit:{value:0},uSun:{value:new V3(0,1,0)},uSunC:{value:new Color()},uZen:{value:new Color()},uHor:{value:new Color()},uGlow:{value:new Color()},uFog:{value:.00016},uLM:{value:null},uPx:{value:1},uDay:{value:1},
+const U={uGd:{value:null},uLc:{value:0},uLs:{value:0},uT:{value:0},uN:{value:0},uLit:{value:0},uSun:{value:new V3(0,1,0)},uSunC:{value:new Color()},uZen:{value:new Color()},uHor:{value:new Color()},uGlow:{value:new Color()},uFog:{value:.00016},uLM:{value:null},uPx:{value:1},uDay:{value:1},
  uHT:{value:null},uHC:{value:null},uAO:{value:null},uTX:{value:null},uRC:{value:null},uSky:{value:null},uRQ:{value:1},uIn:{value:0},uSt:{value:0},uFr:{value:1e4},uWet:{value:0},uPw:{value:1},uRain:{value:0},uWind:{value:new THREE.Vector2()},uWd:{value:new THREE.Vector2()},uFlA:{value:new Color(0)},uAnti:{value:new Color()},uStC:{value:new Color(0)},uSet:{value:0},uRed:{value:0},uBo:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))},uHL:{value:0},uCl:{value:0},uTwr:{value:1},uSnG:{value:0}};
 const COMMON=`
 uniform float uT,uN,uLit,uFog,uDay,uRQ,uIn,uSt,uFr,uWet,uPw,uRain,uSet,uRed,uHL,uCl,uTwr,uSnG;uniform vec2 uWind,uWd;uniform vec4 uBo[3];uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uFlA,uAnti,uStC;uniform sampler2D uLM,uSky,uHT,uHC,uAO;uniform sampler2D uRC;uniform mediump sampler2DArray uTX;varying vec3 vW;
@@ -54,15 +54,19 @@ const SATIN=`vec3 satin(vec3 n,vec3 V,float o){vec3 R=reflect(-V,n);vec2 a=norma
 // the colour the glass wall is lit tonight; the real lamps drift through a thousand of them
 vec3 tone(float d){return mix(vec3(.30,.16,1.),.5+.5*cos(6.2832*(uT/96.+d+vec3(.80,.40,-.04))),.58);}`;
 // Lambert material with our colour, glow and haze spliced in. Shadows come free from three.js.
-function mat({vd='',vm='',fd='',color='',emis='',post='',...p}){
+function mat({vd='',vm='',vp='',fd='',color='',emis='',post='',...p}){
   const m=new THREE.MeshLambertMaterial(p);
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-    s.vertexShader='varying vec3 vW;varying vec3 vN;'+vd+'\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    s.vertexShader=GLAND+'varying vec3 vW;varying vec3 vN;'+vd+'\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec4 wp=vec4(transformed,1.);vec3 wn=objectNormal;
       #ifdef USE_INSTANCING
       wp=instanceMatrix*wp;wn=mat3(instanceMatrix)*wn;
       #endif
-      vW=(modelMatrix*wp).xyz;vN=normalize(wn);${vm}`);
+      vW=(modelMatrix*wp).xyz;vN=normalize(wn);${vm}
+      wp=onLand(modelMatrix*wp);mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;${vp}/*placed*/`).replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+      #ifdef USE_SHADOWMAP
+      worldPosition.y+=land(worldPosition.xz)-uLs;
+      #endif`);
     s.fragmentShader=COMMON+'varying vec3 vN;'+fd+'\n'+s.fragmentShader
       .replace('#include <map_fragment>',`vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float camD=length(cameraPosition-vW);vec3 glow=vec3(0.),NN=N;float AOv=1.,SHD=1.,SPC=0.;vec3 SPN=N;${color}
  if(uSnG>.01){float sq=smoothstep(.5,.92,N.y)*uSnG*smoothstep(.12,.62,vn(vW.xz*.21)*.6+vn(vW.xz*1.3)*.4+.12);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.84),sq);}`)
@@ -76,7 +80,7 @@ function mat({vd='',vm='',fd='',color='',emis='',post='',...p}){
       #include <opaque_fragment>`)
       .replace('#include <fog_fragment>','').replace('#include <tonemapping_fragment>','');
   };
-  m.customProgramCacheKey=()=>vd+vm+color+emis+post;return m;
+  m.customProgramCacheKey=()=>vd+vm+vp+color+emis+post;return m;
 }
 // ---------- facades: one shader draws every wall downtown, each building from its own recipe (see recipes.js) ----------
 const FACADE={vd:'attribute vec4 aF;attribute vec4 aC;attribute vec2 aG;varying vec4 vF;varying vec4 vC;varying vec2 vG;',vm:'vF=aF;vC=aC;vG=aG;',fd:SATIN+`varying vec4 vF;varying vec4 vC;varying vec2 vG;
@@ -137,7 +141,7 @@ color:`
   }
   float y=v-y0;vec2 c=vec2(floor(u/bw),floor(y/fh));vec2 f=vec2(fract(u/bw),fract(y/fh));vec2 fw=vec2(max(fwidth(u),.004),max(fwidth(v),.004));
   vec2 half_=vec2(ww*bw,wh*fh)*.5;vec2 X=vec2((f.x-.5)*bw,(f.y-yc)*fh);float cm=max(r6.a,0.);
-  float side=min(u,L-u);if(side<cm*.5)blank=1.;                                                                       // solid corner piers
+  float side=min(u,L-u);if(side<cm*.5||v<0.)blank=1.;                                                                       // solid corner piers
   float lodw=smoothstep(.35,1.1,fw.x/max(bw*min(ww,1.-ww)*1.4,.2)),lodh=smoothstep(.35,1.1,fw.y/max(fh*.45,.2)),lod=max(lodw,lodh);
   // the opening, then the same opening seen at depth: what lies between is the reveal
   float hy=half_.y;if(arch>.5){float a=clamp(1.-X.x*X.x/(half_.x*half_.x),0.,1.);hy=half_.y-half_.x*(1.-sqrt(a))*.95;}
@@ -192,10 +196,13 @@ void wetG(inout vec3 c,inout vec3 gl,vec3 V,float D,float pud){if(uWet<.01)retur
  g+=(vec2(vn(p*1.4+uT*1.3),vn(p*1.4-uT*1.1))-.5)*.055*(1.-.55*pd)*(1.+min(length(uWind)/30.,1.))/(1.+D*.022);RB=1.;vec3 n=normalize(vec3(g.x,1.,g.y));vec3 R=reflect(-V,n);R.y=abs(R.y);float F=.03+.90*pow(1.-max(dot(V,n),0.),4.2);
  c*=1.-.52*film;vec3 rf=cityR(vW+vec3(0.,.25,0.),normalize(R+vec3(0.,.012,0.)));vec2 aw=normalize(-V.xz);
  vec3 st=(streetL(p+aw*7.,1.)+streetL(p+aw*15.,2.)*.8+streetL(p+aw*28.,2.)*.55)*.34;gl+=(rf*F*mix(.34*smoothstep(.35,1.,uWet),1.,pd)*smoothstep(.02,.5,uWet)+st*(.10+.9*F)*mix(.5,1.,pd)*1.5+uFlA*F*1.2)*film;}`;
-const GROUND={fd:ROT+WET,color:`float d=length(vW.xz);float a=vn(vW.xz*.021),b=vn(vW.xz*.35),e=vn(vW.xz*2.7);float t=smoothstep(900.,1900.,d+260.*vn(vW.xz*.004));
+// the ice at the BOK Center is below the street, so from inside it the ground over it is left out
+const SUNK='if(uIn>.5&&dot(vW.xz-vec2(-531.,-19.),vW.xz-vec2(-531.,-19.))<4600.)discard;';
+// for depth, the bare ground counts as a foot lower than it is drawn. Streets, lots and lawns are cut up differently from it, and this way it never shows through them
+const GROUND={vp:'{vec4 q=projectionMatrix*vec4(mvPosition.xy,mvPosition.z*(1.+.3/max(1.2,cameraPosition.y-wp.y)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}',fd:ROT+WET,color:SUNK+`float d=length(vW.xz);float a=vn(vW.xz*.021),b=vn(vW.xz*.35),e=vn(vW.xz*2.7);float t=smoothstep(900.,1900.,d+260.*vn(vW.xz*.004));
  vec3 c=mix(vec3(.30,.29,.275),mix(vec3(.115,.145,.07),vec3(.19,.20,.105),a),t)*(.82+.26*b+.10*e*(1.-smoothstep(60.,300.,camD)));float ct=1.-smoothstep(700.,1000.,d);if(ct>0.){vec3 tx=TX(2.,rg(vW.xz)/5.)*mix(vec3(1.),TX(2.,rg(vW.xz)/1.7),.4*(1.-smoothstep(20.,90.,camD)));c=mix(c,vec3(.27,.262,.25)*tx,ct*(1.-t));}AOv=gAO(vW.xz);diffuseColor.rgb=c;
  glow+=c*street(vW.xz)*1.3+c*uN*mix(vec3(.034,.034,.044),vec3(.035,.027,.026),smoothstep(1300.,1900.,d));if(d<1100.)wetG(diffuseColor.rgb,glow,V,camD,.8);`};
-const layer=(col,ex='',w=.5)=>({fd:ROT+WET,color:`vec3 c=${col};float b=vn(vW.xz*.3),e=vn(vW.xz*2.4),nr=1.-smoothstep(80.,330.,camD);c*=.84+.22*b+.12*e*nr;${ex}AOv=gAO(vW.xz);diffuseColor.rgb=c;glow+=c*street(vW.xz)*1.3+c*uN*vec3(.035,.035,.045);if(camD<700.)wetG(diffuseColor.rgb,glow,V,camD,${w.toFixed(2)});`});
+const layer=(col,ex='',w=.5)=>({fd:ROT+WET,color:SUNK+`vec3 c=${col};float b=vn(vW.xz*.3),e=vn(vW.xz*2.4),nr=1.-smoothstep(80.,330.,camD);c*=.84+.22*b+.12*e*nr;${ex}AOv=gAO(vW.xz);diffuseColor.rgb=c;glow+=c*street(vW.xz)*1.3+c*uN*vec3(.035,.035,.045);if(camD<700.)wetG(diffuseColor.rgb,glow,V,camD,${w.toFixed(2)});`});
 const LAYERS={res:layer('vec3(.125,.160,.070)'),lot:layer('vec3(.125,.125,.13)*TX(3.,rg(vW.xz)/9.)','vec2 q=rg(vW.xz);float row=abs(fract(q.y/17.)-.5)*17.;float ln=step(3.1,row)*(1.-smoothstep(.07,.16,abs(fract(q.x/2.75)-.5)*2.75))*nr;c=mix(c,vec3(.6),ln*.55);',1),park:layer('mix(vec3(.070,.100,.035),vec3(.135,.155,.060),vn(vW.xz*.05))','float bl=vn(vW.xz*vec2(31.,37.))*.6+vn(vW.zx*vec2(83.,71.))*.4;c*=mix(1.,.55+.95*bl,1.-smoothstep(8.,60.,camD));c=mix(c,vec3(.17,.15,.07),.22*smoothstep(.55,.85,vn(vW.xz*.4)));'),pitch:layer('vec3(.09,.21,.055)','c*=.88+.24*step(.5,fract((vW.x+vW.z)*.11));'),sand:layer('vec3(.5,.42,.29)')};
 const WATER={color:`vec2 p=vW.xz;float t=uT*.35;vec2 g=vec2(vn(p*.21+t)-vn(p*.21-vec2(t,3.)),vn(p*.27+vec2(9.,t))-vn(p*.24-t))*.16+vec2(vn(p*.9+t*2.)-.5,vn(p*.8-t*2.)-.5)*.05*(1.-smoothstep(200.,900.,camD));g/=1.+camD/260.;
  vec3 n=normalize(vec3(g.x,1.,g.y));vec3 R=reflect(-V,n);float fr=.06+.94*pow(1.-max(dot(V,n),0.),4.);diffuseColor.rgb=vec3(.035,.045,.04);glow+=skyc(vec3(R.x,abs(R.y),R.z))*fr+uGlow*.35*fr;`};

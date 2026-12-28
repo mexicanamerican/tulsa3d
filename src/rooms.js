@@ -21,7 +21,7 @@ async function openRoom(k){const r=ROOMS[k];if(!r.here){await fetchRoom(k);r.her
   if(!r.built){for(const f of r.up()){await freeMoment();f();for(const g of r.what())if(g)g.visible=false}r.built=true}
   // its materials are prepared by the graphics chip on the side, then each piece is drawn once, very small
   const groups=r.what(),t=tiny();R.setRenderTarget(t);const made=groups.map(g=>R.compileAsync(g,camera,scene));R.setRenderTarget(null);await Promise.all(made);
-  const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o)});
+  const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o);if(o.castShadow)o.customDepthMaterial=landShadow()});
   for(const o of parts){await freeMoment();drawOnce(t,q=>q===o,groups)}
   t.dispose();r.ok=true;if(k==='bok')shadowAt=null}
 async function openRooms(){if(roomBusy)return;roomBusy=true;while(roomLine.length){const k=roomLine.shift();try{await openRoom(k)}catch(e){console.warn('room',k,e);ROOMS[k].lost=true}}roomBusy=false}

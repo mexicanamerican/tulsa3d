@@ -1,6 +1,6 @@
 name: Measure heights
 # Measures every building from the U.S. Geological Survey's 2017 laser scan (see tools/heights.py) and leaves the numbers on the laser-scan branch.
-# Run it by hand from the Actions tab. Then: python3 tools/roofs.py FOLDER, python3 tools/pack.py, python3 tools/landing.py.
+# Run it by hand from the Actions tab. Then: python3 tools/roofs.py FOLDER, python3 tools/ground.py FOLDER, python3 tools/pack.py, python3 tools/landing.py.
 on:
   workflow_dispatch:
 permissions:

@@ -6,15 +6,15 @@ const area=p=>{let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i]
 const ring=a=>{const p=dec(a),n=p.length-1;if(p.length>3&&p[0][0]===p[n][0]&&p[0][1]===p[n][1])p.pop();return p};
 const mid=p=>{let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return[x/p.length,y/p.length]};
 // ---------- one big mesh for everything built ----------
-const P=[],N=[],F=[],C=[],Q=[],I=[];              // position, normal, facade data, colour+seed, bay width+wall length, index
+const P=[],N=[],F=[],C=[],Q=[],LF=[];let I=[];              // position, normal, facade data, colour+seed, bay width+wall length, 1 if it sits on LIFT, index
 const rgb=h=>{const c=[(h>>16&255),(h>>8&255),h&255].map(v=>Math.pow(v/255,2.2)*255),l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>lerp(l,v,.74))};
 const OLD={0:()=>pick_('mid',1,0x8f5a43),4:()=>SHOP[0],6:()=>CIV,7:()=>DECO,8:()=>pick_('band',0,0)},sid=s=>s>9?s:OLD[s]?OLD[s]():10;
-function vert(p,n,u,v,H,s,c,sd,b,l){P.push(p[0],p[2],-p[1]);N.push(n[0],n[2],-n[1]);F.push(u,v,H,s);C.push(c[0],c[1],c[2],sd);Q.push(b??1,l??1);return P.length/3-1}
+function vert(p,n,u,v,H,s,c,sd,b,l){P.push(p[0],LIFT===null?p[2]:p[2]+LIFT-land(p[0],p[1]),-p[1]);LF.push(LIFT===null?0:1);N.push(n[0],n[2],-n[1]);F.push(u,v,H,s);C.push(c[0],c[1],c[2],sd);Q.push(b??1,l??1);return P.length/3-1}
 function quad(a,b,c,d,o){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];
   let l=Math.hypot(...n);if(l<1e-6){const g=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];l=Math.hypot(...n)||1}n=n.map(v=>v/l);
   const w=Math.hypot(...e),h=Math.hypot(...f),k=o.u||0,z=o.v??a[2],q=[[k,z],[k+w,z],[k+w,z+h],[k,z+h]];const i=[a,b,c,d].map((p,j)=>vert(p,n,q[j][0],q[j][1],o.H??0,sid(o.s),o.c,o.sd||0,o.bw,o.L));I.push(i[0],i[1],i[2],i[0],i[2],i[3])}
 // walls + roof from a footprint. o: s surface or recipe, c colour, sd seed, H total height for the facade, top:false to skip the roof, para: parapet
-function prism(rings,z0,z1,o){const R=rings.map((r,i)=>{r=r.slice();if((area(r)>0)!==(i===0))r.reverse();return r});o={H:z1,...o};const s=sid(o.s),d=s>15?RC[s].d:null;
+function prism(rings,z0,z1,o){const R=rings.map((r,i)=>{r=r.slice();if((area(r)>0)!==(i===0))r.reverse();return r});o={H:z1,...o};if(LIFT!==null&&z0===0)z0=footOf(R);const s=sid(o.s),d=s>15?RC[s].d:null;
   for(const r of R){const n=r.length,A=[],dir=[];for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n];A.push(Math.hypot(b[0]-a[0],b[1]-a[1]));dir.push(Math.atan2(b[1]-a[1],b[0]-a[0]))}
     // a wall runs until the footprint really turns a corner; windows are fitted to whole walls
     const turn=i=>{let t=Math.abs(dir[i]-dir[(i+n-1)%n]);if(t>Math.PI)t=2*Math.PI-t;return t>.36};let st=0;for(let i=0;i<n;i++)if(turn(i)){st=i;break}
@@ -44,9 +44,9 @@ const HM=new Uint8Array(HRN*HRN*4),hcell=HR/HRN;     // colour + height, for ref
 function fill(rings,cell,org,n,f){let y0=1e9,y1=-1e9;for(const r of rings)for(const q of r){y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
   const j0=Math.max(0,Math.ceil((y0+org)/cell-.5)),j1=Math.min(n-1,Math.floor((y1+org)/cell-.5));for(let j=j0;j<=j1;j++){const y=(j+.5)*cell-org,X=[];for(const p of rings)for(let i=0,k=p.length-1;i<p.length;k=i++){const a=p[i],b=p[k];if((a[1]>y)!==(b[1]>y))X.push((b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])}
     X.sort((a,b)=>a-b);for(let k=0;k+1<X.length;k+=2){const i0=Math.max(0,Math.ceil((X[k]+org)/cell-.5)),i1=Math.min(n-1,Math.floor((X[k+1]+org)/cell-.5));for(let i=i0;i<=i1;i++)f(j*n+i,i,j)}}}
-function mark(p,h,name,col,holes){let id=0;if(name){info.push({name,h,c:mid(p)});id=info.length-1}
-  fill([p],HG,HO,HN,k=>{if(h>=hmap[k]){hmap[k]=h;if(id)imap[k]=id}});const c=(col||[150,140,125]).map(v=>Math.sqrt(clamp(v/255,0,1))*255|0),hh=clamp(Math.round(h),0,255);
-  fill(holes?[p,...holes]:[p],hcell,HR/2,HRN,(k,i,j)=>{const q=((HRN-1-j)*HRN+i)*4;if(hh>=HM[q+3]){HM[q]=c[0];HM[q+1]=c[1];HM[q+2]=c[2];HM[q+3]=hh}});return id}
+function mark(p,h,name,col,holes){let id=0;const L=LIFT,up=(i,j,c,o,f)=>L===null?h:h+L-land((i+.5)*c-o,(f?HRN-1-j+.5:j+.5)*c-o);if(name){info.push({name,h,c:mid(p)});id=info.length-1}
+  fill([p],HG,HO,HN,(k,i,j)=>{const z=up(i,j,HG,HO);if(z>=hmap[k]){hmap[k]=z;if(id)imap[k]=id}});const c=(col||[150,140,125]).map(v=>Math.sqrt(clamp(v/255,0,1))*255|0);
+  fill(holes?[p,...holes]:[p],hcell,HR/2,HRN,(k,i,j)=>{const q=((HRN-1-j)*HRN+i)*4,hh=clamp(Math.round(up(i,j,hcell,HR/2)),0,255);if(hh>=HM[q+3]){HM[q]=c[0];HM[q+1]=c[1];HM[q+2]=c[2];HM[q+3]=hh}});return id}
 // textures made from the height map once everything is standing
 function heightTextures(){const tex=(d,n,f,mip,lf)=>{const t=new THREE.DataTexture(d,n,n,f);t.magFilter=lf?THREE.LinearFilter:THREE.NearestFilter;t.minFilter=mip?THREE.LinearMipmapLinearFilter:t.magFilter;t.generateMipmaps=!!mip;t.needsUpdate=true;return t};
   U.uHT.value=tex(HM,HRN,THREE.RGBAFormat,true);const n=256,k=HRN/n,a=new Uint8Array(n*n),m=new Uint8Array(n*n);for(let j=0;j<HRN;j++)for(let i=0,p=j*HRN*4+3,b=(j/k|0)*n;i<HRN;i++,p+=4){const q=b+(i/k|0),v=HM[p];if(v>a[q])a[q]=v}
@@ -65,29 +65,31 @@ function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];
   if(s===8)return[pick_('band',sd,0),K('conc')];if(s===7)return sd%2?[pick_('mid',sd,K('stone')),K('stone')]:[DECO,K('stone')];
   if(H>14&&sd%5===0)return[pick_('apt',sd,K('brick')),K('brick')];const c=sd%4===1?K('stone'):K('brick');return[H<13?pick_('brickLow',sd,c):pick_('mid',sd,c),c]}
 const heroRing={},heroTop={};       // the outline of a building with a recipe, and its pieces, tallest first
+// build on top of one of those, at heights counted from where its measured height is
+const seat=id=>{const t=heroTop[id]?.[0];LIFT=t?t.L-t.sh:null};
 function buildings(D){const kit=[];
   for(const[h,s,c,rs,sd,name,oid,pc]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
     if(name===BDWING){const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false});continue}   // drawn by hand in bluedome.js
     if(name==="Boston Avenue United Methodist Church")continue;                                                   // and in church.js
-    const he=HERO[oid],H=h/5,A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
+    const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],H=Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
     if(he){id=he.id??(he.id=RX(he.r));k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
     // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
-    const all=pc?pc.map(([z,u,...r])=>({z:z/5,u:u/5,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}],pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
-    for(const{z,u,r}of all){const a=Math.abs(area(r[0]));
-      if(!z){mark(r[0],.6);continue}
+    const all=pc?pc.map(([z,u,...r])=>({z:z&&Math.max(2.3,z/5-sh),u:u&&u/5-sh,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}],pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
+    LIFT=ft.L;for(const{z,u,r}of all){const a=Math.abs(area(r[0]));
+      if(!z){LIFT=null;mark(r[0],.6);LIFT=ft.L;continue}
       if(u){prism(r,u-1.5,z,{s:10,c:rgb(d0(RC[id].d,k)).map(v=>v*.9),sd});mark(r[0],z,name,col);ledge(r[0],z,.12,.4,rgb(0xb3ada1),sd);continue}
       const i=he||z===H||z>13||s===3||s===5?id:recipeFor(z<9.5&&s!==2&&s!==6?4:s,sd,z,a,core)[0],d=RC[i].d,para=core&&s!==5&&a>120?(z>25?1.3:.85):0;
       prism(r,0,z,{s:i,c:col,sd,para,pc:rgb(d0(d,k))});
       const g=d.ww*d.wh*(d.chan?1:1);mark(r[0],z,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,r.slice(1));
       const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!he?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
-      if(he){(heroTop[oid]??=[]).push({r:r[0],H:z});if(name&&z===H)info[info.length-1].tag=1}
-      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
+      if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh});if(name&&z===H)info[info.length-1].tag=1}
+      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
       if(he?.cn)he.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
       else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
       if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
-      else if(core&&a>200&&s!==3)kit.push([r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([r[0],z-para,a,sd,z,pent]);
-      if(s===3&&core)deckCars.push([r[0],z-para])}}
-  for(const k of kit)roofKit(...k)}
+      else if(core&&a>200&&s!==3)kit.push([ft.L,r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([ft.L,r[0],z-para,a,sd,z,pent]);
+      if(s===3&&core)deckCars.push([r[0],z-para,ft.L])}LIFT=null}
+  for(const[l,...k]of kit){LIFT=l;roofKit(...k)}LIFT=null}
 const d0=(d,k)=>d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k;
 const deckCars=[];
 // lift houses, air handlers, fans, ducts and vents, placed where the roof really is
@@ -107,20 +109,26 @@ function ribbon(p,z,w,kls,T){const n=p.length;let s=0;const base=T.p.length/3;fo
 const geo=(T,r='aR')=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(T.p),3));const n=new Float32Array(T.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));if(T.r)g.setAttribute(r,new THREE.BufferAttribute(new Float32Array(T.r),4));g.setIndex(T.i);return g};
 function streets(D,scene){const flat={p:[],r:[],i:[]},up={p:[],r:[],i:[]};
   roads=D.R.map(([c,w,o,b,p,z])=>({c,w:w/10,o,b,p:dec(p),z:z.length?z.map(v=>v/10):null}));
+  for(const r of roads)[r.q,r.y]=dense(r.p,r.z);
   const near=r=>Math.min(...r.p.map(q=>Math.max(Math.abs(q[0]),Math.abs(q[1]))))<1450;
-  for(const r of roads)if(!r.z&&r.c>0&&r.c<4&&near(r))ribbon(r.p,null,r.w+6,8,flat);
-  for(const c of[5,3,4,2,1,0,7])for(const r of roads)if(!r.z&&r.c===c)ribbon(r.p,null,r.w,c+(r.o?10:0),flat);
+  for(const r of roads)if(!r.z&&r.c>0&&r.c<4&&near(r))ribbon(r.q,null,r.w+6,8,flat);
+  for(const c of[5,3,4,2,1,0,7])for(const r of roads)if(!r.z&&r.c===c)ribbon(r.q,null,r.w,c+(r.o?10:0),flat);
   for(const j of D.J){const[x,y]=[j[0]/5,j[1]/5],r=j[2]/10,b=flat.p.length/3;for(const q of circ(x,y,r*1.06,14)){flat.p.push(q[0],0,-q[1]);flat.r.push(0,q[1],0,3.4)}for(let i=1;i<13;i++)flat.i.push(b,b+i,b+i+1);
     if(Math.hypot(x,y)<1250)for(let i=3;i<j.length;i+=3){const a=j[i]*Math.PI/180,w=j[i+1]/10,c=[x+Math.cos(a)*(r+2.6),y+Math.sin(a)*(r+2.6)],d=[x+Math.cos(a)*(r+5.4),y+Math.sin(a)*(r+5.4)];if(w>8)ribbon([c,d],null,w-1.2,9,flat)}}
+  flat.i=bend(flat.i,flat.p,[[flat.r,4]]);
   const conc=rgb(0xa39c90),o={s:10,c:conc,sd:40};
-  for(const r of roads)if(r.z){ribbon(r.p,r.z,r.w,r.c+(r.o?10:0),up);const n=r.p.length;for(let i=1;i<n;i++){const a=r.p[i-1],b=r.p[i],za=r.z[i-1],zb=r.z[i];if(za+zb<.3)continue;const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*r.w/2,ny=(b[0]-a[0])/l*r.w/2,t=r.b?1.5:99,la=Math.max(0,za-t),lb=Math.max(0,zb-t);
+  for(const r of roads)if(r.z){ribbon(r.q,r.y,r.w,r.c+(r.o?10:0),up);const n=r.p.length;for(let i=1;i<n;i++){const a=r.p[i-1],b=r.p[i],za=r.z[i-1],zb=r.z[i];if(za+zb<.3)continue;const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*r.w/2,ny=(b[0]-a[0])/l*r.w/2,t=r.b?1.5:99,la=Math.max(0,za-t),lb=Math.max(0,zb-t);
       quad([a[0]-nx,a[1]-ny,la],[b[0]-nx,b[1]-ny,lb],[b[0]-nx,b[1]-ny,zb],[a[0]-nx,a[1]-ny,za],o);quad([b[0]+nx,b[1]+ny,lb],[a[0]+nx,a[1]+ny,la],[a[0]+nx,a[1]+ny,za],[b[0]+nx,b[1]+ny,zb],o);
       if(r.b){quad([a[0]+nx,a[1]+ny,la],[b[0]+nx,b[1]+ny,lb],[b[0]-nx,b[1]-ny,lb],[a[0]-nx,a[1]-ny,la],o);if(za>4&&i%2&&r.c!==7)for(const k of r.w>9?[-.55,.55]:[0])prism([circ(a[0]+nx*k,a[1]+ny*k,.75,8)],0,la,{...o,top:false})}}}
-  const fl=new THREE.Mesh(geo(flat),mat({...ROAD,depthTest:false,depthWrite:false}));fl.renderOrder=-5;const el=new THREE.Mesh(geo(up),mat({...ROAD,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));for(const m of[fl,el]){m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
+  const fl=new THREE.Mesh(geo(flat),mat({...ROAD,depthWrite:false}));fl.renderOrder=-5;const el=new THREE.Mesh(geo(up),mat({...ROAD,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));for(const m of[fl,el]){m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
   routes=D.T.map(([c,o,w,p,z])=>{p=dec(p);const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{c,o,w:w/10,p,z:z.length?z.map(v=>v/10):null,L,len:L[L.length-1]}})}
-function ground(D,scene){const g=new THREE.Mesh(new THREE.PlaneGeometry(26000,26000).rotateX(-Math.PI/2),mat({...GROUND,depthTest:false,depthWrite:false}));g.renderOrder=-10;g.receiveShadow=true;g.frustumCulled=false;scene.add(g);let ord=-9.5;
+// the ground itself: a net, fine downtown and wider toward the horizon
+function groundMesh(){const X=[];let v=0;while(v<13000){X.push(v);v+=v<1050?LNC:v<1560?LNC*3:v<6100?200:1400}X.push(13000);const L=[...X.slice(1).reverse().map(v=>-v),...X],n=L.length,p=new Float32Array(n*n*3),m=new Float32Array(n*n*3),I=new Uint32Array((n-1)*(n-1)*6);let k=0;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=(j*n+i)*3;p[q]=L[i];p[q+2]=L[j];m[q+1]=1;if(i<n-1&&j<n-1){const a=j*n+i;I[k++]=a;I[k++]=a+n;I[k++]=a+1;I[k++]=a+1;I[k++]=a+n;I[k++]=a+n+1}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(m,3));g.setIndex(new THREE.BufferAttribute(I,1));return g}
+function ground(D,scene){const g=new THREE.Mesh(groundMesh(),mat(GROUND));g.renderOrder=-10;g.receiveShadow=true;g.frustumCulled=false;scene.add(g);let ord=-9.5;
   for(const k of['res','park','lot','pitch','sand','water']){const T={p:[],i:[]};for(const poly of D.G[k]||[]){const R=poly.map(ring).filter(r=>r.length>2);if(!R.length)continue;if(area(R[0])<0)R[0].reverse();for(const h of R.slice(1))if(area(h)>0)h.reverse();const b=T.p.length/3,v=R.map(r=>r.map(p=>new THREE.Vector2(...p)));for(const q of R.flat())T.p.push(q[0],0,-q[1]);for(const t of THREE.ShapeUtils.triangulateShape(v[0],v.slice(1)))T.i.push(b+t[0],b+t[1],b+t[2])}
-    const m=new THREE.Mesh(geo(T),mat({...(k==='water'?WATER:LAYERS[k]),depthTest:false,depthWrite:false}));m.renderOrder=ord+=.5;m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}}
+    T.i=bend(T.i,T.p,[]);const m=new THREE.Mesh(geo(T),mat({...(k==='water'?WATER:LAYERS[k]),depthWrite:false}));m.renderOrder=ord+=.5;m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}}
 // ---------- the rest of Tulsa, as simple blocks out to the horizon ----------
 function suburbs(D,scene){const n=D.far.length/6,g=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),m=mat({color:`float sd=h1(floor(vI.xy*3.1));vec3 c=N.y>.5?mix(vec3(.15,.125,.11),vec3(.33,.30,.27),h1(vI.xy)):mix(vec3(.48,.43,.36),vec3(.30,.20,.15),sd);
     vec2 q=vec2(dot(vW.xz,vec2(N.z,-N.x)),vW.y);if(N.y<.5){vec2 g=q/vec2(3.4,3.3),f=fract(g);float w=max(fwidth(g.x),fwidth(g.y)),l=smoothstep(.4,1.2,w);float k=mix(step(.3,f.x)*step(f.x,.7)*step(.35,f.y)*step(f.y,.8),.2,l);float on=mix(step(h1(floor(g)+vI.xy),.34*uLit),.10*uLit,l)*pw(vI.xy);c=mix(c,vec3(.05),k*.8);glow+=k*on*mix(vec3(1.,.6,.28),vec3(1.,.85,.65),sd)*1.1;}
@@ -128,7 +136,7 @@ function suburbs(D,scene){const n=D.far.length/6,g=new THREE.BoxGeometry(1,1,1).
   for(let i=0;i<n;i++){const[x,y,w,d,a,h]=D.far.slice(i*6,i*6+6);M.makeRotationY(a*Math.PI/180);R.makeScale(w,h,d);M.multiply(R);M.setPosition(x,0,-y);im.setMatrixAt(i,M)}im.frustumCulled=false;scene.add(im)}
 // ---------- lights: every glow in the scene is a point here, plus a painted map of the pools on the ground ----------
 const L={p:[],c:[],d:[]};const spots=[];             // position, colour, [size, kind, phase, 0]
-const light=(x,y,z,c,size=1,kind=0,ph=rnd())=>{L.p.push(x,z,-y);L.c.push(...c);L.d.push(size,kind,ph)};
+const light=(x,y,z,c,size=1,kind=0,ph=rnd())=>{L.p.push(x,LIFT===null?z:z+LIFT-land(x,y),-y);L.c.push(...c);L.d.push(size,kind,ph)};
 const WARM=[1,.60,.27],LED=[1,.84,.62],WHITE=[.85,.93,1];
 function lamps(D,scene){const poles=[],put=(x,y,z,c,k=1,pole=true,ac=false,an=0)=>{light(x+(ac?0:Math.cos(an)*2.3),y+(ac?0:Math.sin(an)*2.3),z+(ac?4.2:8.6),c,(ac?1.0:1.5)*k);if(z<1)spots.push([x,y,c,17*k,.62]);if(pole&&Math.hypot(x,y)<1250)(ac?lampA:lampC).push([x,y,an,z])};
   for(let i=0;i<D.lamp.length;i+=2)put(D.lamp[i]/5,D.lamp[i+1]/5,0,LED,1,true,true);
@@ -140,8 +148,8 @@ function lamps(D,scene){const poles=[],put=(x,y,z,c,k=1,pole=true,ac=false,an=0)
 function lightmap(){const S=2048,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),k=S/LMS;x.fillStyle='#000';x.fillRect(0,0,S,S);x.globalCompositeOperation='lighter';const cache={};
   for(const[px,py,col,r,a]of spots){const u=(px+LMS/2)*k,v=(LMS/2-py)*k,R=r*k*1.5;if(u<-R||v<-R||u>S+R||v>S+R)continue;const key=col+'|'+a;let s=cache[key];if(!s){s=cache[key]=document.createElement('canvas');s.width=s.height=64;const y=s.getContext('2d'),g=y.createRadialGradient(32,32,0,32,32,32),q=f=>`rgba(${col.map(v=>v*255|0)},${f*a})`;g.addColorStop(0,q(1));g.addColorStop(.3,q(.62));g.addColorStop(.65,q(.2));g.addColorStop(1,q(0));y.fillStyle=g;y.fillRect(0,0,64,64)}x.drawImage(s,u-R,v-R,R*2,R*2)}
   const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=true;return t}
-const PV=`uniform float uT,uN,uPx,uFog,uPw;attribute vec3 aC;attribute vec3 aD;varying vec3 vC;varying float vA;
-void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z;gl_Position=projectionMatrix*m;float s=aD.x*uPx*820./max(d,1.);float mn=1.5*min(uPx,2.);float a=min(1.,pow(s/mn,.62));gl_PointSize=clamp(s,mn,46.*uPx);vec3 c=aC;float k=aD.y;
+const PV=GLAND+`uniform float uT,uN,uPx,uFog,uPw;attribute vec3 aC;attribute vec3 aD;varying vec3 vC;varying float vA;
+void main(){vec4 m=viewMatrix*onLand(vec4(position,1.));float d=-m.z;gl_Position=projectionMatrix*m;float s=aD.x*uPx*820./max(d,1.);float mn=1.5*min(uPx,2.);float a=min(1.,pow(s/mn,.62));gl_PointSize=clamp(s,mn,46.*uPx);vec3 c=aC;float k=aD.y;
  if(k==1.){float p=fract(uT/38.+aD.z*.5);c=p<.45?vec3(.1,1.,.45):p<.52?vec3(1.,.65,.1):vec3(1.,.08,.04);}
  if(k==2.)a*=pow(.5+.5*sin(uT*2.1+aD.z*6.28),3.)*1.4;
  vA=a*(k==3.?1.:uN*step(fract(sin(dot(floor(position.xz/118.),vec2(12.99,78.23)))*4375.5),uPw+.02))*exp(-pow(d*uFog*.8,1.3));vC=c;}`;
