@@ -15,7 +15,7 @@ num=lambda s:float((re.findall(r'[\d.]+',str(s or '')) or [0])[0])
 # facade styles: 0 brick 1 pinstripe steel 2 glass 3 garage 4 shop 5 house 6 stone,few windows 7 deco piers 8 bands 9 industrial
 # heights measured from the 2017 laser scan (tools/heights.py, then tools/roofs.py). H is for what the scan can't tell: BOK Tower's crown, which is modelled to the published 667 feet,
 # buildings that went up later, and Cain's and three shops, built from photos to within half a metre of the scan. A height the map gives comes next, then its floors, and a guess comes last
-ROOF=json.load(open('data/roofs.json')); H={245142481:203.3,1324007434:47,1117263306:18,60965751:5.4,250495287:6,250495291:6.3,250495288:5.6}; how=defaultdict(int)
+ROOF=json.load(open('data/roofs.json')); H={245142481:203.3,1324007434:47,1093697769:24,1117263306:18,60965751:5.4,250495287:6,250495291:6.3,250495288:5.6}; how=defaultdict(int)
 ST={245142481:1,60965501:1,60965490:8,60964203:7,60964204:8,60964207:2,60964208:2,60964214:2,250496672:2,256986585:8,60965508:7,905691916:7,
     60964215:6,60965504:6,10655301:6,324093534:6,109335269:6,60964209:6,60965491:6,60965751:4,60964202:6,250492418:2,316001561:8,60965497:6,107780802:7,244095390:7,250493809:8}
 NAME={int(i):a or b for i,a,b in re.findall(r'''^ (\d+):\{(?:.*?,)?n:(?:'([^']+)'|"([^"]+)")''',open('src/recipes.js').read(),re.M)}   # n:'Name' in a recipe beats the map's name

@@ -49,7 +49,9 @@ Only send photos and recordings you made yourself. Please don't send screenshots
    sg:[{t:['INHERITANCE',['JUICERY',.45]],side:'e',u:.5,z:5.6,w:6.6,h:2.1,c:0x1b1c1e,bg:0xf2f1ec,edge:0x1b1c1e,f:'condensed'}]
    ```
 
-   `t` is the words, a line at a time, `side` the wall it's on (`e` `n` `w` `s`), `u` how far along from the left, `z` the height of its middle, and `w` and `h` its size in meters. `src/signs.js` explains the rest. Copy the words and colors, not the logo artwork.
+   `t` is the words, a line at a time, `side` the wall it's on (`e` `n` `w` `s`), `u` how far along from the left, `z` the height of its middle, and `w` and `h` its size in meters. Add `blade:1` for a sign that sticks out over the sidewalk and `post:1` for one on posts above the roof. `src/signs.js` explains the rest. Copy the words and colors, not the logo artwork.
+
+   **The storefront.** Awnings are `aw:[['w',.06,.94,3.15,.95,1.45,0x1d1e1f,0xeeeae0,30]]`: the side, from and to along the wall, the height of the front edge, the rise, how far out, two colors and how many stripes. There are also round window heads, stepped parapets and more, listed at the top of `src/recipes.js`.
 
    If one side looks different, add `face:{n:{…}}` with only what changes there (`e`, `n`, `w` and `s` are the sides of the street grid). If lower wings look different, add `low:[[14,{k:…,r:{…}}]]` for the parts under 14 meters. The rest are explained at the top of the file. The quickest way to start is to copy the recipe of a finished building that looks like yours. Count the floors and bays in your photo instead of guessing.
 
