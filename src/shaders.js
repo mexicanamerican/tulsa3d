@@ -47,6 +47,12 @@ vec3 cityR(vec3 o,vec3 d){
   c=mix(c,mix(sk*.28+.01,vec3(1.,.76,.48)*1.05,on),m);c+=al*streetL(P.xz+n*3.,2.)*exp(-P.y/8.)*.9+al*uN*.018;}
  return mix(c,skyc(vec3(d.x,.03,d.z)),1.-exp(-pow(t*uFog,1.35)));}
 `;
+// "angel hair" stainless: it never mirrors, it only carries the light around a curve. o: how much sky it can see
+const SATIN=`vec3 satin(vec3 n,vec3 V,float o){vec3 R=reflect(-V,n);vec2 a=normalize(R.xz+1e-5);float y=clamp(R.y,-1.,1.),e=clamp(y*.55+.30,.10,.9);vec3 s=vec3(0.);for(int i=-1;i<2;i++){float t=float(i)*.62,c=cos(t),d=sin(t);vec2 q=vec2(a.x*c-a.y*d,a.x*d+a.y*c);s+=skyR(normalize(vec3(q.x,e*1.2,q.y)));}s/=3.;
+ vec3 g=vec3(.185,.18,.17)*(uHor*.40+uZen*.42+uSunC*max(uSun.y,0.)*.42*uDay);vec3 c=mix(g,s*o,smoothstep(-.75,.22,y));c=mix(vec3(dot(c,vec3(.34,.5,.16))),c,.42);
+ vec2 z=normalize(uSun.xz+1e-5);float k=max(dot(a,z),0.);return c+uSunC*(pow(k,4.)*.055+pow(k,22.)*.17)*(1.-.55*abs(y-.25))*uDay*(1.-uSt)*o;}
+// the colour the glass wall is lit tonight; the real lamps drift through a thousand of them
+vec3 tone(float d){return mix(vec3(.30,.16,1.),.5+.5*cos(6.2832*(uT/96.+d+vec3(.80,.40,-.04))),.58);}`;
 // Lambert material with our colour, glow and haze spliced in. Shadows come free from three.js.
 function mat({vd='',vm='',fd='',color='',emis='',post='',...p}){
   const m=new THREE.MeshLambertMaterial(p);
@@ -73,7 +79,7 @@ function mat({vd='',vm='',fd='',color='',emis='',post='',...p}){
   m.customProgramCacheKey=()=>vd+vm+color+emis+post;return m;
 }
 // ---------- facades: one shader draws every wall downtown, each building from its own recipe (see recipes.js) ----------
-const FACADE={vd:'attribute vec4 aF;attribute vec4 aC;attribute vec2 aG;varying vec4 vF;varying vec4 vC;varying vec2 vG;',vm:'vF=aF;vC=aC;vG=aG;',fd:`varying vec4 vF;varying vec4 vC;varying vec2 vG;
+const FACADE={vd:'attribute vec4 aF;attribute vec4 aC;attribute vec2 aG;varying vec4 vF;varying vec4 vC;varying vec2 vG;',vm:'vF=aF;vC=aC;vG=aG;',fd:SATIN+`varying vec4 vF;varying vec4 vC;varying vec2 vG;
 float bx(float f,float lo,float hi,float w){return clamp((f-lo)/w+.5,0.,1.)*clamp((hi-f)/w+.5,0.,1.);}
 vec3 TX(float l,vec2 u){return texture(uTX,vec3(u,l)).rgb/.4;}
 // a room behind the glass: p is where the eye enters, dv the direction inward
@@ -92,13 +98,15 @@ color:`
  {vec2 p=vW.xz;float y=vW.y,o=0.;vec2 n=N.xz;if(roof<.5){for(int i=0;i<3;i++){float d=i==0?7.:i==1?19.:46.;float h=hAt(p+n*d,float(i)+1.);o=max(o,atan(max(h-y,0.)/d)*.6366);}AOv=(1.-.72*o)*(.62+.38*smoothstep(0.,5.,y));}
   else{float h=max(max(hAt(p+vec2(9.,0.),2.),hAt(p-vec2(9.,0.),2.)),max(hAt(p+vec2(0.,9.),2.),hAt(p-vec2(0.,9.),2.)));AOv=1.-.55*clamp((h-y)/26.,0.,1.);}}
  if(id<16){float st=float(id);
-  if(st<10.5){vec3 tx=TX(2.,vec2(u,v)/3.2);wall=base*mix(vec3(1.),tx,near*.75)*(.94+.1*vn(vec2(u,v)*.4));glow+=base*street(vW.xz)*exp(-vW.y/9.)*.9;}
-  else if(st<11.5){wall=base*.12;glow+=base*vF.z*(uN*.98*pw(vW.xz)+.02);}
-  else if(st<12.5){                                 // stainless steel shingles, each tilted a hair differently
-   vec2 g=vec2(u/2.9+.5*step(1.,mod(v/.62,2.)),v/.62);vec2 c=floor(g),f=fract(g),w=max(fwidth(g),vec2(.001));float r=h1(c+sd);
-   float seam=1.-(1.-bx(f.x,.006,.994,w.x)*bx(f.y,.03,.97,w.y))*(1.-smoothstep(.25,.9,max(w.x,w.y)))*.5;float fl=1.-smoothstep(.4,1.6,w.y);
-   vec3 n=normalize(N+(vec3(r,h1(c+sd+7.),h1(c+sd+3.))-.5)*mix(.03,.075,fl));vec3 R=reflect(-V,n);RB=1.;vec3 rf=cityR(vW+N*2.4,R);rf=mix(rf,skyR(vec3(R.x,abs(R.y)*.6+.2,R.z)),.38);rf=mix(vec3(dot(rf,vec3(.35,.5,.15))),rf,.42);
-   wall=base*.34*seam*(.93+.14*r*fl);glow+=base*(rf*.62*seam*(.94+.12*r*fl)+street(vW.xz)*exp(-vW.y/16.)*.55+vec3(.42,.5,.62)*uN*.045*exp(-vW.y/30.)*seam);SPC=.05;SPN=n;}
+  if(st<10.5){vec3 tx=TX(2.,vec2(u,v)/3.2);wall=base*mix(vec3(1.),tx,near*.75)*(.94+.1*vn(vec2(u,v)*.4));glow+=base*street(vW.xz)*exp(-vW.y/9.)*.9+base*smoothstep(.3,.9,-N.y)*(uHor*.12+uZen*.08+uSunC*max(uSun.y,0.)*.13)*uDay*exp(-vW.y/14.);}
+  else if(st<11.5){wall=base*.12;float k=vF.z>9.?vF.z-10.:vF.z;glow+=base*k*(uN*.98*pw(vW.xz)+(vF.z>9.?.34:.02));}
+  else if(st<12.5){                                 // stainless shingles, 5 by 2 feet, each course lapping the one below. H: the height its floodlights shine up from
+   vec2 g=vec2(u/1.524+.5*step(1.,mod(v/.61,2.)),v/.61);vec2 c=floor(g),f=fract(g),w=max(fwidth(g),vec2(.001));float r=h1(c+sd),fl=1.-smoothstep(.22,.75,max(w.x*.6,w.y));
+   float lap=(1.-bx(f.y,.055,2.,w.y))*.24+(1.-bx(f.x,.010,.990,w.x))*.13,lit_=bx(f.y,.90,.97,w.y)*.05;float seam=1.-lap*fl+lit_*fl-.05*(1.-fl);
+   vec3 T=vec3(N.z,0.,-N.x);vec2 dn=(vec2(r,h1(c+sd+7.))-.5)*.022*fl+(vec2(vn(vec2(u*.9,v*1.1)+sd),vn(vec2(v*.9,u*1.3)-sd))-.5)*.030*(1.-smoothstep(40.,190.,camD));vec3 n=normalize(N+T*dn.x+vec3(0.,dn.y,0.));
+   float o=AOv;vec3 rf=satin(n,V,.55+.45*o);float up=vW.y-vF.z;wall=base*.15*seam*(1.+(r-.5)*.06*fl);
+   float hi=step(9.,vF.z),wash=step(0.,up)*exp(-up/mix(14.,7.5,hi))*(1.-mix(.14,.34,hi)*(1.-cos(u*mix(.62,1.4,hi)))*exp(-up*.16))*(1.-exp(-up*1.2))*mix(.62,1.,hi);
+   glow+=base*seam*(1.+(r-.5)*.07*fl)*(rf*.60+street(vW.xz)*exp(-vW.y/16.)*.34+vec3(.42,.5,.66)*uN*.030)+base*seam*wash*uN*pw(vW.xz)*vec3(.92,.95,1.)*.62;SPC=.02;SPN=n;}
   else if(st<13.5){float z=fract((v+abs(fract(u/5.)-.5)*5.)/3.2);vec2 tl=fract(vec2(u/.42,v/.36));wall=z<.34?vec3(.42,.11,.07):z<.67?vec3(.12,.27,.17):vec3(.62,.50,.27);wall*=mix(1.,.75+.35*step(.12,tl.y)*step(.1,tl.x),near);glow+=wall*uN*vec3(1.,.86,.62)*.62;}
   else if(st<14.5){float r=abs(fract(u/.62)-.5);wall=base*(.78+.3*smoothstep(.0,.10,r))*(.82+.32*vn(vec2(u*.9,v*.22)));glow+=wall*uN*vec3(.95,1.,.80)*.42;}
   else{vec2 g=vec2(u/2.4,v/3.4);vec2 f=fract(g),w=max(fwidth(g),vec2(.001));float m=mix(bx(f.x,.05,.95,w.x)*bx(f.y,.05,.95,w.y),.8,smoothstep(.3,.9,w.x));
