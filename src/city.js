@@ -14,11 +14,12 @@ function quad(a,b,c,d,o){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[
   let l=Math.hypot(...n);if(l<1e-6){const g=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];l=Math.hypot(...n)||1}n=n.map(v=>v/l);
   const w=Math.hypot(...e),h=Math.hypot(...f),k=o.u||0,z=o.v??a[2],q=[[k,z],[k+w,z],[k+w,z+h],[k,z+h]];const i=[a,b,c,d].map((p,j)=>vert(p,n,q[j][0],q[j][1],o.H??0,sid(o.s),o.c,o.sd||0,o.bw,o.L));I.push(i[0],i[1],i[2],i[0],i[2],i[3])}
 // walls + roof from a footprint. o: s surface or recipe, c colour, sd seed, H total height for the facade, top:false to skip the roof, para: parapet
+const facing=a=>'enws'[((Math.round((a-Math.PI/2-GRID)/(Math.PI/2))%4)+4)%4];   // which side of the street grid a wall faces
 function prism(rings,z0,z1,o){const R=rings.map((r,i)=>{r=r.slice();if((area(r)>0)!==(i===0))r.reverse();return r});o={H:z1,...o};if(LIFT!==null&&z0===0)z0=footOf(R);const s=sid(o.s),d=s>15?RC[s].d:null;
   for(const r of R){const n=r.length,A=[],dir=[];for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n];A.push(Math.hypot(b[0]-a[0],b[1]-a[1]));dir.push(Math.atan2(b[1]-a[1],b[0]-a[0]))}
     // a wall runs until the footprint really turns a corner; windows are fitted to whole walls
     const turn=i=>{let t=Math.abs(dir[i]-dir[(i+n-1)%n]);if(t>Math.PI)t=2*Math.PI-t;return t>.36};let st=0;for(let i=0;i<n;i++)if(turn(i)){st=i;break}
-    for(let k=0;k<n;){let e=k+1;while(e<n&&!turn((st+e)%n))e++;let L=0;for(let j=k;j<e;j++)L+=A[(st+j)%n];const bw=d?L/Math.max(1,Math.round(L/d.bw)):1;let u=0;for(let j=k;j<e;j++){const i=(st+j)%n;if(A[i]>.05)quad([...r[i],z0],[...r[(i+1)%n],z0],[...r[(i+1)%n],z1],[...r[i],z1],{...o,s,u,v:z0-(o.base||0),bw,L});u+=A[i]}k=e}}
+    for(let k=0;k<n;){let e=k+1;while(e<n&&!turn((st+e)%n))e++;let L=0;for(let j=k;j<e;j++)L+=A[(st+j)%n];const W=o.face?.[facing(dir[(st+k)%n])]||[s,o.c],D=W[0]>15?RC[W[0]].d:null,bw=D?L/Math.max(1,Math.round(L/D.bw)):1;let u=0;for(let j=k;j<e;j++){const i=(st+j)%n;if(A[i]>.05)quad([...r[i],z0],[...r[(i+1)%n],z0],[...r[(i+1)%n],z1],[...r[i],z1],{...o,s:W[0],c:W[1],u,v:z0-(o.base||0),bw,L});u+=A[i]}k=e}}
   if(o.top===false)return;let top=R,zt=z1;
   if(o.para){const inn=R.map(r=>offset(r,-.32));zt=z1-o.para;R.forEach((r,j)=>{const q=inn[j],n=r.length,cc=o.pc||o.c;for(let i=0;i<n;i++){const k=(i+1)%n;quad([...r[i],z1],[...r[k],z1],[...q[k],z1],[...q[i],z1],{s:10,c:cc,sd:o.sd});quad([...q[k],zt],[...q[i],zt],[...q[i],z1],[...q[k],z1],{s:10,c:cc,sd:o.sd})}});top=inn}
   const v2=top.map(r=>r.map(p=>new THREE.Vector2(p[0],p[1]))),all=top.flat(),b=P.length/3;const rs=o.rs??(s>15?s:10),rc=o.rc||o.c;
@@ -67,24 +68,26 @@ function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];
 const heroRing={},heroTop={};       // the outline of a building with a recipe, and its pieces, tallest first
 // build on top of one of those, at heights counted from where its measured height is
 const seat=id=>{const t=heroTop[id]?.[0];LIFT=t?t.L-t.sh:null};
+// a recipe, and those of the sides that look different: face:{n:{ww:.3}} changes only what it names
+const wallOf=h=>{if(h.id===undefined){h.id=RX(h.r);if(h.face){h.faces={};for(const q in h.face){const{k,...r}=h.face[q];h.faces[q]=[RX({...h.r,...r}),rgb(k??h.k)]}}}return h};
 function buildings(D){const kit=[];
   for(const[h,s,c,rs,sd,name,oid,pc]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
     if(name===BDWING){const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false});continue}   // drawn by hand in bluedome.js
     if(name==="Boston Avenue United Methodist Church")continue;                                                   // and in church.js
     const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],H=Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
-    if(he){id=he.id??(he.id=RX(he.r));k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
+    if(he){id=wallOf(he).id;k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
     // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
     const all=pc?pc.map(([z,u,...r])=>({z:z&&Math.max(2.3,z/5-sh),u:u&&u/5-sh,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}],pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
-    LIFT=ft.L;for(const{z,u,r}of all){const a=Math.abs(area(r[0]));
+    LIFT=ft.L;for(const{z,u,r}of all){const a=Math.abs(area(r[0])),lo=he?.low?.find(q=>z<q[0])?.[1]||he;
       if(!z){LIFT=null;mark(r[0],.6);LIFT=ft.L;continue}
       if(u){prism(r,u-1.5,z,{s:10,c:rgb(d0(RC[id].d,k)).map(v=>v*.9),sd});mark(r[0],z,name,col);ledge(r[0],z,.12,.4,rgb(0xb3ada1),sd);continue}
-      const i=he||z===H||z>13||s===3||s===5?id:recipeFor(z<9.5&&s!==2&&s!==6?4:s,sd,z,a,core)[0],d=RC[i].d,para=core&&s!==5&&a>120?(z>25?1.3:.85):0;
-      prism(r,0,z,{s:i,c:col,sd,para,pc:rgb(d0(d,k))});
-      const g=d.ww*d.wh*(d.chan?1:1);mark(r[0],z,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,r.slice(1));
-      const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!he?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
+      const i=lo?wallOf(lo).id:z===H||z>13||s===3||s===5?id:recipeFor(z<9.5&&s!==2&&s!==6?4:s,sd,z,a,core)[0],d=RC[i].d,cl=lo?rgb(lo.k):col,para=core&&s!==5&&a>120?(z>25?1.3:.85):0;
+      prism(r,0,z,{s:i,c:cl,sd,para,pc:rgb(d0(d,lo?lo.k:k)),face:lo?.faces});
+      const g=d.ww*d.wh;mark(r[0],z,name,d.bw&&s!==5?cl.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):cl,r.slice(1));
+      const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!lo?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
       if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh});if(name&&z===H)info[info.length-1].tag=1}
       if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
-      if(he?.cn)he.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
+      if(lo?.cn)lo.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
       else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
       if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
       else if(core&&a>200&&s!==3)kit.push([ft.L,r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([ft.L,r[0],z-para,a,sd,z,pent]);

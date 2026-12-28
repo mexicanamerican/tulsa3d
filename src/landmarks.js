@@ -30,6 +30,14 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
     f.forEach(p=>tip(p,83.4));ccw(heroRing[60965508]).forEach(p=>tip(p,43.6));mark(k,92,'Philtower',rgb(0xa9855e).map(v=>v*.7))}
   // zigzag terracotta crests on the Deco buildings
   for(const id in HERO)for(const{r,H:z,L}of HERO[id].cr&&heroTop[id]||[]){if(z<heroTop[id][0].H*.7)continue;LIFT=L;const g=ccw(r),o=S(10,HERO[id].cr);for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.round(l/3.2),an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(m<2)continue;for(let k=0;k<=m;k++){const x=lerp(a[0],b[0],k/m),y=lerp(a[1],b[1],k/m);loft(rect(x,y,1.1,.7,an),z-2.4,rect(x,y,.5,.4,an),z+(k%2?1.3:2.1),o)}}}
+  // what a recipe adds to its tallest part: slabs on a wall, a folded roof edge, a gable
+  for(const id in HERO){const he=HERO[id],t=heroTop[id]?.[0];if(!t||!(he.ad||he.zz||he.gb))continue;LIFT=t.L;const g=ccw(t.r),W=g.map((a,i)=>{const b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return{a,b,l,d,n:[d[1],-d[0]],q:facing(Math.atan2(d[1],d[0]))}});
+    for(const[q,u,v,out,z,x]of he.ad||[]){const w=W.filter(w=>w.q===q).sort((a,b)=>b.l-a.l)[0];if(!w)continue;const P=(t,o)=>[w.a[0]+w.d[0]*w.l*t+w.n[0]*o,w.a[1]+w.d[1]*w.l*t+w.n[1]*o],k=x.k??he.k;prism([[P(u,-.6),P(u,out),P(v,out),P(v,-.6)]],0,z,{s:RX(x.r),c:rgb(k),sd:+id%97})}
+    if(he.zz){const[z0,z1,out,p,c]=he.zz,o={s:10,c:rgb(c),sd:5};for(const w of W){const m=Math.round(w.l/p);if(m<2)continue;const P=(t,k,z)=>[w.a[0]+w.d[0]*w.l*t/m+w.n[0]*k,w.a[1]+w.d[1]*w.l*t/m+w.n[1]*k,z];for(let i=0;i<m;i++){const A=P(i,out,z1),B=P(i+1,out,z1),C=P(i+.5,out*.6,z0),D=P(i+.5,0,z0);quad(A,C,B,B,o);quad(P(i,0,z1),D,C,A,o);quad(D,P(i+1,0,z1),B,C,o)}}}
+    if(he.gb){const[top,c]=he.gb,n=W.filter(w=>w.q==='n'||w.q==='s'),cs=Math.cos(GRID),sn=Math.sin(GRID),U=g.map(p=>[p[0]*cs+p[1]*sn,p[1]*cs-p[0]*sn]),u0=Math.min(...U.map(p=>p[0])),u1=Math.max(...U.map(p=>p[0])),v0=Math.min(...U.map(p=>p[1])),v1=Math.max(...U.map(p=>p[1])),um=(u0+u1)/2,X=(u,v,z)=>[u*cs-v*sn,u*sn+v*cs,z],r=o=>({s:10,c:rgb(o),sd:3}),z=t.H;
+      quad(X(u0-.4,v1+.3,z-.1),X(u0-.4,v0-.3,z-.1),X(um,v0-.3,top),X(um,v1+.3,top),r(c));quad(X(u1+.4,v0-.3,z-.1),X(u1+.4,v1+.3,z-.1),X(um,v1+.3,top),X(um,v0-.3,top),r(c));
+      quad(X(u0,v0,z),X(u1,v0,z),X(um,v0,top-.2),X(um,v0,top-.2),r(he.k));quad(X(u1,v1,z),X(u0,v1,z),X(um,v1,top-.2),X(um,v1,top-.2),r(he.k))}
+    LIFT=null}
   // First Place, Arvest, 110 West 7th: rooftop plant and beacons
   for(const[id,c]of[[60965501,0xe6e0d2],[60964203,0xe8e4da],[60965490,0xeeebe3]])for(const[n,{r,H,L}]of(heroTop[id]||[]).entries()){if(H<60)continue;LIFT=L;L_(r,H,.5,1,c);if(!n)red(...mid(r),H+3,1.7)}
   // Inheritance Juicery: the white brick front steps up twice over the sign

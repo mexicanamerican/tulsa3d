@@ -145,7 +145,8 @@ color:`
   float lodw=smoothstep(.35,1.1,fw.x/max(bw*min(ww,1.-ww)*1.4,.2)),lodh=smoothstep(.35,1.1,fw.y/max(fh*.45,.2)),lod=max(lodw,lodh);
   // the opening, then the same opening seen at depth: what lies between is the reveal
   float hy=half_.y;if(arch>.5){float a=clamp(1.-X.x*X.x/(half_.x*half_.x),0.,1.);hy=half_.y-half_.x*(1.-sqrt(a))*.95;}
-  #define OPEN(q,hh) (bx(q.x,-half_.x,half_.x,fw.x)*(chan?1.:bx(q.y,-half_.y,hh,fw.y)))
+  bool rib=ww>.98;if(rib)lodw=0.,lod=lodh;                                                                                   // glass that runs on without a pier
+  #define OPEN(q,hh) ((rib?1.:bx(q.x,-half_.x,half_.x,fw.x))*(chan?1.:bx(q.y,-half_.y,hh,fw.y)))
   float in0=OPEN(X,hy);vec3 T=vec3(N.z,0.,-N.x);float vn_=max(dot(V,N),.12);vec2 vt=vec2(dot(V,T),V.y);float dp=rec*(1.-smoothstep(120.,520.,camD));vec2 q=X-vt/vn_*dp;
   float hq=half_.y;if(arch>.5){float a=clamp(1.-q.x*q.x/(half_.x*half_.x),0.,1.);hq=half_.y-half_.x*(1.-sqrt(a))*.95;}
   float in1=OPEN(q,hq);in0*=1.-blank;in1*=in0;
@@ -177,8 +178,9 @@ color:`
    if(shop>.5&&r5.y<1.5){float z=h1(c+sd*3.);lc=mix(lc,z>.86?vec3(1.,.30,.36):z>.76?vec3(.3,.75,1.):lc,.6);}
    float k=(shop>.5?1.45:1.)*(.55+.75*h1(c*1.3+sd));on*=mix(1.,uN*1.0+uDay*.20,1.);
    vec3 inn;float rn=1.-smoothstep(110.,230.,camD);vec3 avg=vec3(.30)*lc*on*1.25+amb*.030+lc*on*.45;
-   if(rn>.01){float rw=max(bw*max(1.,floor(5.5/bw+.5)),2.4);vec2 rp=vec2(mod(q.x+(c.x+.5)*bw,rw),clamp(q.y+yc*fh,.02,fh-.02));vec3 dv=normalize(vec3(-vt.x,-vt.y,vn_));float ri=h1(vec2(floor(((c.x+.5)*bw+q.x)/rw),c.y*7.+sd));
-     inn=room(rp,dv,rw,min(fh,shop>.5?fh:3.9),on,lc,ri*91.,amb*uDay,shop>.5?9.:6.5)*mix(1.,k,.6)*1.25;
+   if(rn>.01){float rw=max(bw*max(1.,floor(5.5/bw+.5)),2.4);float rh=shop>.5?fh:fh/max(1.,floor(fh/3.9+.5));vec2 rp=vec2(mod(q.x+(c.x+.5)*bw,rw),clamp(mod(q.y+yc*fh,rh),.02,rh-.02));   // a tall window looks into rooms one above the other
+    vec3 dv=normalize(vec3(-vt.x,-vt.y,vn_));float ri=h1(vec2(floor(((c.x+.5)*bw+q.x)/rw),c.y*7.+sd));
+     inn=room(rp,dv,rw,rh,on,lc,ri*91.,amb*uDay,shop>.5?9.:6.5)*mix(1.,k,.6)*1.25;
      float b=h1(cc*1.7+sd+5.);if(shop<.5&&b<r9.x){float cv=half_.y-2.*half_.y*(.12+.80*fract(b*37.7));if(q.y>cv){float sl=.82+.18*step(.35,fract(q.y*14.));vec3 bc=vec3(.60,.57,.50)*sl;inn=mix(inn,bc*(amb*.42*uDay+uSunC*max(sn,0.)*.16*ins*uDay+lc*on*.42),1.);}}
      inn=mix(avg,inn,rn);}else inn=avg;
    vec3 n=normalize(N+(vec3(h1(cc+sd),h1(cc+sd+5.),h1(cc+sd+9.))-.5)*.022+vec3(vn(vec2(u,v)*.55+sd)-.5,vn(vec2(v,u)*.55-sd)-.5,0.)*.012);vec3 R=reflect(-V,n);float F=F0+(1.-F0)*pow(1.-max(dot(V,n),0.),5.);

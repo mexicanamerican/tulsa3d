@@ -51,7 +51,7 @@ Only send photos and recordings you made yourself. Please don't send screenshots
 
    `t` is the words, a line at a time, `side` the wall it's on (`e` `n` `w` `s`), `u` how far along from the left, `z` the height of its middle, and `w` and `h` its size in meters. `src/signs.js` explains the rest. Copy the words and colors, not the logo artwork.
 
-   The rest are explained at the top of the file. The quickest way to start is to copy the recipe of a finished building that looks like yours. Count the floors and bays in your photo instead of guessing.
+   If one side looks different, add `face:{n:{…}}` with only what changes there (`e`, `n`, `w` and `s` are the sides of the street grid). If lower wings look different, add `low:[[14,{k:…,r:{…}}]]` for the parts under 14 meters. The rest are explained at the top of the file. The quickest way to start is to copy the recipe of a finished building that looks like yours. Count the floors and bays in your photo instead of guessing.
 
 4. **Rebuild the map and look.** The map needs to know the building has a recipe now:
 
