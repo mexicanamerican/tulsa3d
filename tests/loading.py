@@ -62,13 +62,18 @@ with sync_playwright() as p:
         if v>.02 and 'pour.mp3' in got and g.evaluate('city.snd.th.length'): break
     ok('a storm: the real rain is fetched, and you hear it',v>.02 and 'pour.mp3' in got,(round(v,3),[x for x in got if 'mp3' in x])); ok('and there is thunder ready',g.evaluate('city.snd.th.length')>0); g.context.close()
     # the visitor count: only on the real site, and never the owner
-    def counted(path,mine):
+    def counted(path,mine,then=None):
         c=b.new_context(); g=c.new_page(); hits=[]
         def answer(r):
             u=r.request.url
             if 'cloudflareinsights' in u: hits.append(u); return r.fulfill(content_type='text/javascript',body='window.beaconSaw=document.currentScript.dataset.cfBeacon')
-            f=ROOT/u.split('tulsa3d.com/')[1].split('?')[0]; f=f/'index.html' if f.is_dir() else f; r.fulfill(path=f) if f.is_file() else r.fulfill(status=404)
-        g.route('**/*',answer); g.add_init_script('window.__test=1;'+("localStorage.setItem('mine','1')" if mine else '')); g.goto('https://tulsa3d.com'+path,wait_until='load'); g.wait_for_timeout(300); s=g.evaluate('window.beaconSaw||""'); c.close(); return len(hits),'token' in s
+            f=ROOT/u.split('tulsa3d.com/')[1].split('?')[0]; f=ROOT/'city' if f.parent==ROOT/'city' and not f.suffix else f; f=f/'index.html' if f.is_dir() else f; r.fulfill(path=f) if f.is_file() else r.fulfill(status=404)
+        g.route('**/*',answer); g.add_init_script('window.__test=1;'+("localStorage.setItem('mine','1')" if mine else '')); g.goto('https://tulsa3d.com'+path,wait_until='load'); g.wait_for_timeout(300)
+        if then: g.goto('https://tulsa3d.com'+then,wait_until='load'); g.wait_for_timeout(300)
+        s=g.evaluate('window.beaconSaw||""'); c.close(); return len(hits),'token' in s
     for path in ('/','/city/'): ok(f'{path}: a visitor is counted once',counted(path,False)==(1,True)); ok(f'{path}: the owner is not',counted(path,True)==(0,False))
+    # the owner's own link: never counted, and that browser is remembered afterwards. Other question marks change nothing
+    for path in ('/?me','/city/?me','/city/bok-center?me'): ok(f'{path}: not counted',counted(path,False)==(0,False))
+    ok('/city/?menu=1: counted like anyone',counted('/city/?menu=1',False)==(1,True)); ok('the owner link, then the plain address: still not counted',counted('/?me',False,'/city/')==(0,False))
     ok('and not on a copy running somewhere else',not any('beacon.min' in x for x in got)); ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)

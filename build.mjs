@@ -11,9 +11,10 @@ const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife
 const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
 
 // Cloudflare's free visitor count: no cookies, no personal data. The token is public; it only says which site a visit belongs to.
-// It counts on tulsa3d.com only, and skips any phone or computer that has opened /review, which only the owner can.
+// It counts on tulsa3d.com only, and skips any phone or computer that has opened /review, or any address that ends in ?me.
+// ?me also marks that browser as the owner's, so later visits without it are skipped too.
 const COUNT = { on: true, token: 'de3019a5629e4df6822abb70507ef13f' };
-const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script>try{if(location.hostname==='tulsa3d.com'&&!localStorage.getItem('mine')){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"${COUNT.token}"}';document.body.append(s)}}catch{}</script></body>`) : html;
+const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script>try{const me=/[?&]me\\b/.test(location.search);if(me)localStorage.setItem('mine','1');if(location.hostname==='tulsa3d.com'&&!me&&!localStorage.getItem('mine')){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"${COUNT.token}"}';document.body.append(s)}}catch{}</script></body>`) : html;
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
