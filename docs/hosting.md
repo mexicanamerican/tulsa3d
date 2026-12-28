@@ -2,6 +2,8 @@
 
 The site is one Cloudflare Worker. The landing page, the simulator and the weather work with no setup beyond `npm run deploy`.
 
+After every push to `main`, the "Live site" check on GitHub waits for Cloudflare, then makes sure tulsa3d.com is serving that version. It can also be run by hand from the Actions tab.
+
 The photo form stays off, and offers an email address instead, until all of this exists:
 
 | Setting | What it is |

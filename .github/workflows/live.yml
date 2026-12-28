@@ -1,0 +1,25 @@
+name: Live site
+# After every push to main: wait for Cloudflare to finish, then make sure tulsa3d.com serves what is on main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: tulsa3d.com serves this version
+        run: node tests/live.mjs
