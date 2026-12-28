@@ -5,6 +5,7 @@ Needs: pip install numpy scipy shapely pyproj 'laspy[lazrs]' requests
 Writes, into the folder given:
   heights.json   for each building outline: points, ground (low, middle, high), roof heights at several percentiles, and the levels its roof has
   ground.json    ground height every 20 metres
+  far.json       ground height every 100 metres out to 6 kilometres, from the coarse levels of the scan
   surface.npz    the top of everything, every metre, in centimetres above sea level, for a closer look at stepped roofs"""
 import json,sys,os,io
 import numpy as np, shapely
@@ -24,7 +25,7 @@ def outlines():
             P=shapely.make_valid(Polygon(pts(rings[0]),[pts(r) for r in rings[1:] if len(r)>=8]))
             if P.area>=18 and max(abs(P.centroid.x),abs(P.centroid.y))<R-20: o.append((f'{i}.{j}' if j else str(i),P))
     return o
-def tiles():
+def tiles(R=R,deep=99):
     # the scan is cut into cubes, coarse to fine; take every cube that touches the area
     import requests
     from concurrent.futures import ThreadPoolExecutor
@@ -38,12 +39,20 @@ def tiles():
             if x>x1 or x+c<x0 or y>y1 or y+c<y0: continue
             if n==-1:
                 if k2!=k: page(k2)
-            elif n>0: want.append((k2,n))
+            elif n>0 and d<=deep: want.append((k2,n))
     page('0-0-0-0'); want=sorted(set(want)); print(len(want),'cubes over the area,',sum(n for _,n in want),'points',flush=True)
     with ThreadPoolExecutor(12) as ex:
         for i in range(0,len(want),48):
             for r in ex.map(lambda w:get(f'ept-data/{w[0]}.laz').content,want[i:i+48]): yield io.BytesIO(r)
             print(min(i+48,len(want)),'of',len(want),flush=True)
+def far(F=6000,step=100):
+    import laspy
+    n=2*F//step; T=Transformer.from_crs('EPSG:3857','EPSG:4326',always_xy=True); cell=[[] for _ in range(n*n)]
+    for f in tiles(F,6):
+        p=laspy.read(f); lon,lat=T.transform(np.asarray(p.x),np.asarray(p.y)); x=(lon-LON)*KX+F; y=(lat-LAT)*KY+F; z=np.asarray(p.z); k=(np.asarray(p.classification)==2)&(x>=0)&(y>=0)&(x<2*F)&(y<2*F); c=(y[k]//step).astype(int)*n+(x[k]//step).astype(int); o=np.argsort(c,kind='stable'); c=c[o]; z=z[k][o]
+        for q,v in zip(np.unique(c),np.split(z,np.unique(c,return_index=True)[1][1:])): cell[q].append(v)
+    g=np.array([np.median(np.concatenate(c)) if c else np.nan for c in cell]).reshape(n,n); print('far cells empty',np.isnan(g).mean()); w=np.isfinite(g); g=g[tuple(ndimage.distance_transform_edt(~w,return_distances=False,return_indices=True))]
+    json.dump(dict(first=-F+step//2,step=step,n=n,dm=[int(round(v*10)) for v in g.ravel()]),open(OUT+'/far.json','w'),separators=(',',':'))
 def main():
     import laspy
     B=outlines(); print(len(B),'outlines'); C=.5; N=int(2*R/C)
@@ -86,4 +95,5 @@ def main():
     json.dump(res,open(OUT+'/heights.json','w'),separators=(',',':'))
     v=np.arange(-R+10,R,20.); X,Y=np.meshgrid(v,v); json.dump(dict(first=-R+10,step=20,n=len(v),dm=[int(round(q*10)) for q in at(X.ravel(),Y.ravel())]),open(OUT+'/ground.json','w'),separators=(',',':'))
     np.savez_compressed(OUT+'/surface.npz',top=top.astype(np.int32)); print('measured',sum('z' in r for r in res.values()),'of',len(res))
-main()
+if not LOCAL: far()
+if not os.environ.get('FAR'): main()
