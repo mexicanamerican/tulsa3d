@@ -82,11 +82,14 @@ const HEAD = `<meta name="description" content="${about}"><link rel="canonical" 
 // counted from the source, so the page stays true as people finish buildings
 const DONE = read('src/recipes.js').match(/^ \d+:\{/gm).length;
 const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
+// the photo album. To add a picture: put NAME.jpg in site/, run `npm run album` for its small copy, and add an entry to site/album.json. `at` is the building it stands over, or [east, north, height]
+const ALBUM = JSON.parse(read('site/album.json')), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+for (const p of ALBUM) for (const f of [`site/${p.img}.jpg`, `site/${p.img}-s.jpg`]) if (!fs.existsSync(f)) throw Error(`The album needs ${f}. For a small copy, run: npm run album`);
 fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
   TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, DONE, TOTAL, CITY: '/city/', NEXT: JSON.stringify([three, app, FILES.map, FILES.tex]), MARK: read('site/mark.txt'),
   FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}`,
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
-  IMG_sunset: '/sunset.jpg', IMG_bok: '/bok.jpg', IMG_lobby: '/lobby.jpg', IMG_cains: '/cains.jpg', IMG_storm: '/storm.jpg', IMG_clock: '/clock.jpg', IMG_philtower: '/philtower.jpg', IMG_mayo: '/mayo.jpg', IMG_dome: '/dome.jpg', IMG_church: '/church.jpg',
+  ALBUM: ALBUM.map(p => `<figure><img loading="lazy" src="/${p.img}.jpg" alt="${esc(p.alt)}" width="${p.size[0]}" height="${p.size[1]}"><figcaption><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.link ? `<a href="${p.link}">${esc(p.go)}</a>` : ''}</figcaption></figure>`).join('\n'),
   JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) })));
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
 for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg') fs.copyFileSync('site/' + f, OUT + f);

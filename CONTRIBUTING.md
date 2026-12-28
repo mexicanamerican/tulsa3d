@@ -79,6 +79,14 @@ Use the name on the building's tag. Write it in your own words, keep it under 60
 
 No GitHub? Tap the building on [tulsa3d.com](https://tulsa3d.com), choose **Send a photo**, and tell us the story in the note.
 
+## Add a picture to the front page
+
+The album on [tulsa3d.com](https://tulsa3d.com) stands each picture over its building, so the page stays one screen however many there are. To add one:
+
+1. Put a screenshot of the simulator in `site/`, like `site/mayo.jpg` (1200 to 1600 pixels wide).
+2. Copy a line in `site/album.json` and change it. `at` is the building's name on the map, or `[east, north, height]` in meters.
+3. Run `npm run album`, which makes the small copy, then `npm run build`.
+
 ## Other changes
 
 Open an [idea](https://github.com/mexicanamerican/tulsa3d/issues/new?template=idea.yml) before a big one, so nobody builds something twice. A few things we hold to:

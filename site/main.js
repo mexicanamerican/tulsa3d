@@ -1,5 +1,6 @@
 import {city} from './city3d.js';
 import {openSend} from './send.js';
+import {album} from './album.js';
 const $=i=>document.getElementById(i),tag=$('tag'),ln=$('ln'),say=document.querySelector('.say');
 let C,at=null,size=null;$('tip').textContent=matchMedia('(pointer:coarse)').matches?'Tap any building':'Click any building';
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/gi,' ').trim().toLowerCase().replace(/ /g,'-');
@@ -18,7 +19,7 @@ let to=null,now=null,from=0;function follow(p){if(!at||!p)return;if(!size){size=
   const[w,h]=size,[x,y]=now;tag.style.opacity=ln.style.opacity=p.on&&p.x>-8&&p.x<p.W+8?'':0;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   ln.firstElementChild.setAttribute('d','M'+line(p,x,y,w,h).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'));ln.lastElementChild.setAttribute('cx',p.x);ln.lastElementChild.setAttribute('cy',p.y)}
 try{C=city($('c'),{onPick:picked,onFrame:follow,test:!!window.__test})}catch(e){document.body.classList.add('flat');$('tip').hidden=true}
-tag.onclick=e=>{if(!e.target.closest('a,button')&&!$('ta').hidden)$('ta').click()};window.site={C,picked};addEventListener('resize',()=>size=null);
+tag.onclick=e=>{if(!e.target.closest('a,button')&&!$('ta').hidden)$('ta').click()};window.site={C,picked};if(C)site.album=album();addEventListener('resize',()=>size=null);
 const flash=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1800)},copy=async(b,s)=>{try{await navigator.clipboard.writeText(s);flash(b,'Copied')}catch(e){flash(b,'Press and hold to copy it')}};
 $('cp').onclick=e=>copy(e.target,$('cmd').innerText.split('\n').slice(1).join('\n'));
 $('sh').onclick=async e=>{const u=document.querySelector('link[rel=canonical]')?.href||location.href,d={title:'Tulsa3D',text:'Downtown Tulsa in your browser, with the real time and weather. It\u2019s open source and needs builders.',url:u};if(navigator.share){try{await navigator.share(d);return}catch(x){if(x.name==='AbortError')return}}copy(e.target,u)};
