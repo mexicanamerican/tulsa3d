@@ -67,8 +67,9 @@ const BLUED={vd:'attribute vec2 aB;attribute vec2 aU;varying vec2 vB;varying vec
 
 // ---------- putting it together ----------
 let domeG=null,domePane,domeGlass;
-function bdKit(){const G={p:[],n:[],b:[],u:[],i:[]};let n0=0;
-  const vt=(q,m,u,v,k,o)=>{const w=bdW(q[0],q[1]);G.p.push(w[0],q[2],-w[1]);const e=m[0]*BDE[0]+m[1]*BDN[0],f=m[0]*BDE[1]+m[1]*BDN[1];G.n.push(e,m[2],-f);G.b.push(k,o);G.u.push(u,v);return n0++};
+// at: turns a building's own metres into the city's. E, N_: which way its two axes point
+function bdKit(at_=bdW,E_=BDE,N_=BDN){const G={p:[],n:[],b:[],u:[],i:[]};let n0=0;
+  const vt=(q,m,u,v,k,o)=>{const w=at_(q[0],q[1]);G.p.push(w[0],q[2],-w[1]);const e=m[0]*E_[0]+m[1]*N_[0],f=m[0]*E_[1]+m[1]*N_[1];G.n.push(e,m[2],-f);G.b.push(k,o);G.u.push(u,v);return n0++};
   // four corners counterclockwise as you look at it. uv: their pattern coordinates, else metres along and up from the first
   const qd=(a,b,c,d,k,o=1,uv,ns)=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],g=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],X=(e,f)=>[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];let m=X(e,f),h=X(f,g);m=m.map((v,i)=>v+h[i]);const l=Math.hypot(...m);if(l<1e-9)return;m=m.map(v=>v/l);
     const w=Math.hypot(...e),t=Math.hypot(...g),U_=uv||[[0,a[2]],[w,a[2]],[w,a[2]+t],[0,a[2]+t]],O=Array.isArray(o)?o:[o,o,o,o],i=[a,b,c,d].map((p,j)=>vt(p,ns?ns[j]:m,U_[j][0],U_[j][1],k,O[j]));G.i.push(i[0],i[1],i[2],i[0],i[2],i[3])};
@@ -147,7 +148,7 @@ function domeOut(scene){const K=bdKit(),{G,qd,fr,bx,lathe}=K,k=BK;
   mark(circ(...BD0,4.05),9.1,'The Blue Dome',[92,160,205]);flood(...bdDW(6.2),[1,.60,.27],11,.42);flood(...bdW(5,-4),[1,.58,.25],9,.22);flood(...bdW(-1,6.5),[1,.58,.25],8,.18)}
 // every frame: how close you are, whether the room shows, and the ride up and down the stair
 function domeStep(dt){const p=camera.position,[a,b]=bdL(p.x,-p.z),d=Math.hypot(a,b,p.y*.7);dm.near=d;dm.inside=mode==='street'&&eye.in==='dome';const on=ROOMS.dome.ok&&(dm.inside||d<36);domePane.visible=!on;domeGlass.visible=on;if(domeG)domeG.visible=on;if(on)domeRoomStep(a,p.y,b);
-  {const w=W/Hh<.8,f=(w?56:42)+(dm.inside?13:0);if((dm.inside||dm.wide)&&Math.abs(camera.fov-f)>.02){camera.fov+=(f-camera.fov)*Math.min(1,dt*(dm.inside?4:9));dm.wide=dm.inside||Math.abs(camera.fov-f)>.05;if(!dm.wide)camera.fov=f;camera.updateProjectionMatrix()}}   // a small room needs a wider look
+  {const w=W/Hh<.8,big=dm.inside||ch.inside,f=(w?56:42)+(dm.inside?13:ch.inside?14:0);if((big||dm.wide)&&Math.abs(camera.fov-f)>.02){camera.fov+=(f-camera.fov)*Math.min(1,dt*(big?4:9));dm.wide=big||Math.abs(camera.fov-f)>.05;if(!dm.wide)camera.fov=f;camera.updateProjectionMatrix()}}   // a small room, or a very tall one, needs a wider look
   dm.bump=Math.max(0,dm.bump-1);if(dm.inside&&!dm.up&&dm.bump>14&&!go&&!glide)bdClimb();if(dm.up&&!dm.inside)dm.up=null;const c=dm.up;if(!c)return;c.t=Math.min(1,c.t+dt/(calm?.01:c.s));let k=c.t*c.P[c.P.length-1][4],i=1;while(i<c.P.length-1&&c.P[i][4]<k)i++;const A=c.P[i-1],B=c.P[i],f=clamp((k-A[4])/(B[4]-A[4]||1),0,1),w=bdW(lerp(A[0],B[0],f),lerp(A[1],B[1],f));eg.x=w[0];eg.y=w[1];eg.z=lerp(A[2],B[2],f);
   if(!dragT){const t=near2(eg.a,lerp(A[3],near2(A[3],B[3]),f));eg.a+=(t-eg.a)*Math.min(1,dt*3.2);eg.p+=((c.up?.10:-.16)*(1-c.t)-eg.p)*Math.min(1,dt*2)}if(c.t>=1){dm.up=null;dm.bump=0;eg.z=c.up?BF2:BF1}}
 // walk around the stair, one step after another. The bottom and top steps both open toward the middle of the room

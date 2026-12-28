@@ -27,7 +27,7 @@ const HISTORY={
  'BOK Center':{s:'2008, by C\u00e9sar Pelli',x:'County voters approved the sales tax behind it in 2003. Garth Brooks and Hanson helped open it on August 30, 2008, and the Eagles played the first big concert a week later. That show sold out in 35 minutes.',
   from:['https://en.wikipedia.org/wiki/BOK_Center','https://web1.travelok.com/music-trail/venue/bok-center']},
  'Boston Avenue Church':{s:'1929, a National Historic Landmark',x:'Art teacher Adah Robinson and her former student Bruce Goff both get credit for it, and people still argue over who did more. The tower is 225 feet tall. Look for the praying hands: there are about a hundred sets of them along the rooflines.',
-  from:['https://www.okhistory.org/publications/enc/entry?entry=BO021','https://en.wikipedia.org/wiki/Boston_Avenue_Methodist_Church']},
+  from:['https://www.okhistory.org/publications/enc/entry?entry=BO021','https://en.wikipedia.org/wiki/Boston_Avenue_Methodist_Church','https://www.bostonavenue.org/our-building/','https://npgallery.nps.gov/NRHP/GetAsset/NHLS/78002270_text']},
  'First Place Tower':{s:'1973, 41 stories',x:'First National, Tulsa\u2019s oldest bank, built this tower right up against its 1950 headquarters. At 516 feet it was the tallest building in the city, but only briefly. BOK Tower was already on the way.',
   from:['https://gtrnews.com/author-s-family-shares-fifth-and-boston-history/','https://en.wikipedia.org/wiki/First_Place_Tower']},
  'Mayo Hotel':{s:'1925, 600 rooms when it opened',x:'Brothers Cass and John Mayo gave it ceiling fans and Tulsa\u2019s first running ice water, and it became the place to be seen. President Kennedy was one of its guests. It closed in 1981 and did not open again as a hotel until 2009, after a restoration of about $40 million.',
@@ -72,5 +72,5 @@ const HISTORY={
   from:['https://en.wikipedia.org/wiki/Ambassador_Hotel_(Tulsa,_Oklahoma)','https://historictulsa.blogspot.com/2009/11/ambassador-hotel-tulsa-1929-2009.html']},
 };
 // names the map uses for the same places
-const ALSO={'Tulsa Union Station':'Union Depot','Hillcrest Building':'110 West 7th'};
+const ALSO={'Boston Avenue United Methodist Church':'Boston Avenue Church','Tulsa Union Station':'Union Depot','Hillcrest Building':'110 West 7th'};
 const historyOf=n=>HISTORY[n]||HISTORY[ALSO[n]];

@@ -7,7 +7,6 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   const TERRA=RX({bw:3.05,fh:3.65,ww:.62,wh:.56,n:2,gap:.32,chan:1,rec:.38,my:2,sp:0xd2c8b0,fr:0x55534c,tx:1,t:DK,F:.12,b:[13,2,0xe2d9c4,1],c:[9,3,0xeae2cf],cor:1.7,cool:.4,fl:1}),
    BOSTON=RX({bw:3.5,fh:3.65,ww:.62,wh:.54,n:2,gap:.3,chan:1,rec:.34,my:2,sp:0xdacdb2,fr:0x5e5a52,tx:0,b:[13.4,3,0xddd1b8,1],c:[7.4,1,0xe2d7bf],cor:1.7,fl:.7}),
    TEMPLE=RX({bw:2.5,fh:5,ww:.52,wh:.74,rec:.5,my:3,mx:2,tx:1,c:[1.4,0,0xe6dcc6],b:[0,0,0,1],fl:1,lit:.6}),
-   BAC=RX({bw:2.3,fh:7,ww:.34,wh:.86,chan:1,rec:.6,my:6,sp:0xc9bfa9,tx:1,c:[3,0,0xe4dac6],cor:2,fl:1,lit:.5}),
    GOTH=RX({bw:3.2,fh:9,ww:.34,wh:.74,rec:.5,my:4,tx:1,c:[2.4,3,0xcdbf9f],cor:1.2,fl:.5,lit:.6}),UCT=RX({bw:3.3,fh:3.45,ww:.86,wh:.46,rec:.9,mx:2,my:1,tx:2,b:[5,4,0x9c968b,2],c:[2,0,0xd2ccbf],lit:.42,cool:.05,bl:.6}),
    G10=(c,sd)=>S(10,c,sd),L_=(r,z,o,h,c,d)=>ledge(r,z,o,h,rgb(c),0,d);
   // BOK Tower: the crown, its beacons and the roof plant
@@ -35,10 +34,8 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   // Mayo Hotel sign, Cain's neon
   prism([rect(-157,-163,9,9,GRID)],72,76.8,S(10,0xb7a07f));sign(scene,'MAYO',-151,-178,81,25,8.5,GRID,[1,.10,.06],2.6);for(const k of[-10,0,10]){const q=rot(k,-.8,GRID);prism([rect(-151+q[0],-178+q[1],.4,.4)],72,85,S(10,0x333333))}
   cainsFront(scene,S);philFront(scene,S);
-  // Boston Avenue Church: Art Deco tower of limestone fins ending in glass and copper
-  {const x=551,y=-958,c=0xe2d8c2,o=S(BAC,c,120);prism([rect(x,y,17,17)],0,42,o);L_(rect(x,y,17,17),42,.5,.8,c);prism([rect(x,y,13.5,13.5)],41,56,o);prism([rect(x,y,9.5,9.5)],55,62,o);prism([rect(x,y,6,6)],62,66,lit(0xfff0cf,1.3));
-    for(let i=0;i<4;i++)for(const k of[-1,-.36,.36,1]){const q=rot(9,k*7.2,i*1.5708);prism([rect(x+q[0],y+q[1],1.5,1.1,i*1.5708)],0,45-Math.abs(k)*4,S(10,c));const p=rot(7,k*5.4,i*1.5708);prism([rect(x+p[0],y+p[1],1.1,.9,i*1.5708)],40,60-Math.abs(k)*3,S(10,c));const g=rot(3.4,k*2.6,i*1.5708);loft(rect(x+g[0],y+g[1],1,.7,i*1.5708),60,rect(x+g[0]*1.12,y+g[1]*1.12,.25,.15,i*1.5708),68.5+(k*k<.2?1:0),S(14,0x7dbba2))}
-    prism([circ(509,-958,17,36)],0,17,S(BAC,c,121));dome(509,-958,15,17,5,S(14,0x86a596),24,3);mark(rect(x,y,17,17),68,'Boston Avenue Church');mark(circ(509,-958,17),20,'Boston Avenue Church');light(x,y,68,[1,.86,.6],6,3.4);for(const[a,b]of[[530,-925],[575,-925],[495,-940],[550,-990],[610,-958]])flood(a,b,[1,.78,.5],26,.8)}
+  // Boston Avenue Church
+  rnd();churchOut(scene);   // same as the dome below: the old one rolled the dice once here
   // Spires
   const spire=(x,y,w,h0,h1,c,a=GRID,sc=0x4f6f62)=>{prism([rect(x,y,w,w,a)],0,h0,S(GOTH,c,60));L_(rect(x,y,w,w,a),h0,.4,.7,c);for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const q=rot(i*w*.44,j*w*.44,a);loft(rect(x+q[0],y+q[1],1.3,1.3,a),h0,rect(x+q[0],y+q[1],.1,.1,a),h0+w*.7,S(14,sc),false)};loft(rect(x,y,w*.95,w*.95,a),h0,rect(x,y,.2,.2,a),h1,S(14,sc),false);mark(rect(x,y,w,w,a),h1);flood(x,y,[1,.75,.45],18,.5)};
   spire(-7,-541,8.5,44,76.5,0xc7b08a,GRID,0x3d4346);spire(2,-524,7,34,51,0xc7b08a,GRID,0x3d4346);spire(13,-554,7,34,51,0xc7b08a,GRID,0x3d4346);spire(316,-318,8,34,52,0xc9b48f);spire(214,-800,8,36,56,0xcdbf9f);spire(396,1003,5.5,15,17,0x8d4433,0);
@@ -78,5 +75,5 @@ const STOPS=[
  {n:'BOK Center',s:'2008, by C\u00e9sar Pelli',t:[-500,2,17],d:215,a:104,p:12,x:'About 33,000 stainless steel panels climb around the arena in a spiral. The glass wall is 103 feet tall and leans out five degrees.'},
  {n:'Inside: the lobby',s:'BOK Center',eye:()=>SPOTS.lobby(),pan:.035,x:'The street wall opens into one tall room behind the glass. The grand stair follows the curve up to the balcony, and round medallions are set into the terrazzo floor.'},
  {n:'Inside: the bowl',s:'BOK Center, game night',eye:()=>SPOTS.seats(),pan:.03,x:'Home ice of the Tulsa Oilers, with about 17,000 seats for hockey. The scoreboard is showing this game live.'},
- {n:'Boston Avenue Church',s:'1929, Art Deco landmark',t:[548,-957,36],d:185,a:318,p:9,x:'A 225-foot tower that ends in raised hands. Adah Robinson and Bruce Goff shaped it, and historians still argue over who did more.'},
+ {n:'Boston Avenue Church',s:'1929, Art Deco landmark',t:[528,-945,31],d:150,a:322,p:7,x:'A 225-foot tower that ends in raised hands. Adah Robinson and Bruce Goff shaped it, and historians still argue over who did more.'},
  {n:'Tulsa after dark',s:'Yours to explore',t:[60,60,60],d:980,a:328,p:17,w:12,x:'That is the loop. Drag to look around, drop to street level, or run the clock back to daylight.',day:{n:'Back over downtown',x:'That is the loop. Drag to look around, drop to street level, or open Sky to see it all lit up at night.'}}];

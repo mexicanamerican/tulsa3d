@@ -144,8 +144,19 @@ with sync_playwright() as p:
         pg.evaluate("k=>city.inside(k)",k); ST(4)
         if pg.evaluate("city.eye.in")!='dome' or pg.evaluate("typeof bdFoot(city.eg.x,city.eg.y,city.eg.z)")!='number': ok('Blue Dome spot '+k,False)
     pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit from upstairs puts you outside the front door',q[0]=='street' and not pg.evaluate("city.eye.in") and q[3]==0,q); pg.evaluate("city.setMode('orbit')"); ST(60)
+    # Boston Avenue Church: up the steps, down the hall, into the round room, up to the balcony
+    G2('Boston Avenue Church'); q=E3(); ok('church: you land across 13th Street, looking up at the tower',q[0]=='street' and q[4]>.2 and pg.evaluate("chL(city.eg.x,city.eg.y)[1]>45") and pg.is_visible('#pgi'),q); pg.click('#pgi'); ST(700)
+    Q=lambda:pg.evaluate("[city.eye.in,...chL(city.eg.x,city.eg.y),city.eg.z,document.querySelector('#sub').textContent]"); q=Q(); ok('church: Go inside walks you up the steps into the foyer',q[0]=='church' and q[3]>2 and q[4]=='Foyer',q)
+    sign=lambda t,z:pg.evaluate("([t,k])=>{const L=city.labs.filter(l=>l.v==='church'&&l.b.textContent===t);L[k].b.click()}",[t,z])
+    sign('Sanctuary',0); ST(1500); q=Q(); ok('the Sanctuary sign walks you to the pews',q[0]=='church' and q[4]=='Sanctuary' and not pg.evaluate("city.seq"),q)
+    pg.evaluate("city.inside('clobby')"); ST(4); sign('Balcony',0); ST(1300); q=Q(); ok('the Balcony sign walks you up the stair',q[4]=='Balcony' and q[3]>5.9,q)
+    q=pg.evaluate("""()=>{let out=0,jump=0,s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(const k of Object.keys(CHSPOTS))for(let n=0;n<14;n++){city.inside(k);city.step(.02);city.eg.a=r()*6.28;let z=city.eg.z;for(let i=0;i<60;i++){city.wkf(.25);city.eg.a+=(r()-.5)*.9;city.step(.03);if(city.eye.in!=='church')break;if(typeof chFoot(city.eg.x,city.eg.y,city.eg.z)!=='number')out++;if(Math.abs(city.eg.z-z)>.75)jump++;z=city.eg.z}}return[out,jump]}"""); ok('nobody walks through the church walls or drops off the balcony',q==[0,0],q)
+    for k in ('cfoyer','chall','cpews','cdome','cglass','cpulpit','cbalc'):
+        pg.evaluate("k=>city.inside(k)",k); ST(4)
+        if pg.evaluate("city.eye.in")!='church' or pg.evaluate("typeof chFoot(city.eg.x,city.eg.y,city.eg.z)")!='number': ok('church spot '+k,False)
+    pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit puts you back on 13th Street',q[0]=='street' and not pg.evaluate("city.eye.in") and q[3]==0,q); pg.evaluate("city.setMode('orbit')"); ST(60)
     # walking in at phone speed: every building, straight through the door without a bump, a fade or a second try
-    for n in ('Philtower','BOK Center',"Cain's Ballroom",'The Blue Dome'):
+    for n in ('Philtower','BOK Center',"Cain's Ballroom",'The Blue Dome','Boston Avenue Church'):
         for btn in ('pgi','ptr'):
             q=pg.evaluate("""([n,btn])=>{city.tour.on&&city.endTour();city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');for(let k=0;k<100;k++)city.step(.04);city.goPlace(city.PLACES.find(p=>p.n===n));for(let k=0;k<420;k++)city.step(1/60);document.querySelector('#'+btn).click();let q=[city.eye.x,city.eye.y],still=0,bumps=0,cuts=0,on=false,i=0;for(;i<1600;i++){city.step(1/60);const e=city.eye,d=Math.hypot(e.x-q[0],e.y-q[1])*60;if(d>.4)on=true;if(d>25)cuts++;if(city.go&&on&&d<.15&&!city.trip()){if(++still===12)bumps++}else still=0;q=[e.x,e.y];if(e.in&&!city.seq&&!city.go&&(btn==='pgi'||city.tour.on&&city.tour.t>2))break}return[bumps,cuts,city.eye.in,Math.round(i/60)]}""",[n,btn]); ok(f"{n}, {'Go inside' if btn=='pgi' else 'Guided tour'}: through the door on the first try",q[0]==0 and q[1]==0 and bool(q[2]),q)
     pg.evaluate("city.tour.on&&city.endTour();city.eye.in&&city.outside();city.setMode('orbit')"); ST(80)
