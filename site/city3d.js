@@ -21,11 +21,11 @@ export function city(cv,opt={}){
     const b0=P.length/3;for(const a of q)v(...a,z1,0,0,1);for(const t of ShapeUtils.triangulateShape(q.map(a=>new Vector2(...a)),[]))I.push(b0+t[0],b0+t[1],b0+t[2])}
   const rgb=h=>{const c=new Color(h);return[c.r,c.g,c.b]},delay=c=>clamp(Math.hypot(c[0]-40,c[1]-40)/1500,0,1);
   const add=(name,h,done,c,extra)=>{info.push({name,h,done,x:c[0],y:c[1],...extra});return info.length-1};
-  for(const[h,done,col,name,f,osm]of data.b){const p=dec(f).map(q=>[q[0]/2,q[1]/2]),c=mid(p),id=add(name,h,!!done,c,{osm});prism(p,0,h,id,done,rgb(col||0xb9a893),delay(c));if(done&&h>45)prism(p.map(q=>[c[0]+(q[0]-c[0])*.6,c[1]+(q[1]-c[1])*.6]),h,h+4,id,1,rgb(col||0xb9a893),delay(c))}
+  for(const[h,done,col,name,f,osm,steps]of data.b){const p=dec(f).map(q=>[q[0]/2,q[1]/2]),c=mid(p),id=add(name,h,!!done,c,{osm});if(steps){for(const[z,s]of steps)prism(dec(s).map(q=>[q[0]/2,q[1]/2]),0,z,id,1,rgb(col),delay(c));continue}prism(p,0,h,id,done,rgb(col||0xb9a893),delay(c));if(done&&h>45)prism(p.map(q=>[c[0]+(q[0]-c[0])*.6,c[1]+(q[1]-c[1])*.6]),h,h+4,id,1,rgb(col||0xb9a893),delay(c))}
   // landmarks modelled by hand in the simulator, simplified here
   const mark=(name,h,x,y,parts)=>{const c=[x,y],id=add(name,h,true,c),d=delay(c);for(const[p,a,b,k,q]of parts)prism(p,a,b,id,1,rgb(k),d,q)};
-  mark('Mid-Continent Tower',157,142,24,[[[[115,32],[130,-2],[170,16],[155,50]],0,136,0xe8e0cd],[rect(142,24,40,34),136,153,0x4f8f78,rect(142,24,20,12)]]);
-  mark('320 South Boston',122,56,84,[[rect(56,84,46,56),0,44,0xd9ccb1],[rect(56,84,24,24),44,88,0xd9ccb1],[rect(56,84,15,15),88,102,0xd9ccb1],[rect(56,84,11,11),102,122,0x4f8f78,rect(56,84,1,1)]]);
+  mark('Mid-Continent Tower',162,142,24,[[[[115,32],[128,2.5],[168,20],[155,50]],0,53,0xe8e0cd],[rect(145.3,25.7,37.5,29),53,143,0xe8e0cd],[rect(145.3,25.7,34,26),143,160,0x4f8f78,rect(145.3,25.7,20,12)]]);
+  mark('320 South Boston',122,56,84,[[rect(57,79,17.8,92),0,46,0xd9ccb1],[rect(35.7,79.8,25,18),0,46,0xd9ccb1],[rect(22,101,15,32),0,30,0xd9ccb1],[rect(60.6,70.6,25,27),46,82,0xd9ccb1],[rect(60.6,70.6,21,18),82,94,0xd9ccb1],[rect(60.6,70.6,11,11),94,112,0xd9ccb1],[rect(60.6,70.6,9,9),112,122,0x4f8f78,rect(60.6,70.6,1,1)]]);
   mark('Boston Avenue Church',69,540,-936,[[rect(582,-958,46,50),0,12,0xd8ceb8],[oval(515,-958,18.6,18.6,28),0,16,0xd8ceb8],[rect(540,-958,16,56),0,16,0xd8ceb8],[rect(538,-936,24,8),0,21,0xd8ceb8],[rect(539.6,-936,10.6,10.4),0,54,0xd8ceb8],[rect(539.6,-936,8.4,8.4),54,63,0x6ba38f,rect(539.6,-936,3,3)],[rect(539.6,-936,3,3),62,69,0x8a7a5a,rect(539.6,-936,.6,.6)]]);
   {const a=oval(-500,0,78,64,40,.4);mark('BOK Center',32,-500,0,[[a,0,9,0xc9ced2,oval(-500,0,84,69,40,.4)],[oval(-500,0,84,69,40,.4),9,30,0xbfd0d4,oval(-500,0,90,73,40,.4)],[oval(-500,0,86,70,40,.4),30,34,0xd6dadd,oval(-500,0,60,48,40,.4)]])}
   mark('The Blue Dome',14,314,359,[[oval(314,359,6.4),0,7,0xf4efe2],[oval(314,359,5.6),7,13,0x1f5fd0,oval(314,359,1.4)]]);

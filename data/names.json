@@ -12,67 +12,72 @@
 "CommunityCare of Oklahoma": [
 -191,
 -375,
-19
+35
 ],
 "Williams Tower II": [
 -149,
 151,
-99
+90
 ],
 "Williams Tower I": [
 -140,
 100,
-70
+66
 ],
 "Tulsa Performing Arts Center": [
 90,
 227,
-27
+33
 ],
 "One Technology Center": [
 56,
 336,
-64
+77
 ],
 "Williams Center": [
 -63,
 289,
-11
+13
 ],
 "Park Centre": [
 106,
 -179,
-60
+56
 ],
 "Garrett Law Building": [
 -108,
 -150,
-40
+43
 ],
 "Mayo Hotel": [
 -156,
 -161,
-72
+70
 ],
 "Beacon Building": [
 -132,
 -92,
-31
+33
 ],
 "Adams Building": [
 -190,
 -110,
-45
+47
+],
+"University of Tulsa Oxley College of Health Sciences": [
+214,
+-914,
+46
 ],
 "Hillcrest Building": [
 -12,
 -435,
-118
+119
 ],
 "Page Belcher Federal Building": [
 -431,
 -137,
-22
+32
 ],
 "First Presbyterian Church": [
 305,
@@ -87,152 +92,152 @@
 "AT&T": [
 424,
 10,
-48
+62
 ],
 "Sun Building": [
 585,
 -421,
-48
+45
 ],
 "Atlas Life Building": [
 153,
 -1,
-35
+46
 ],
-"ONEGas Tower": [
+"First Place Tower": [
 84,
 -28,
-76
+157
 ],
 "Tulsa Club": [
 212,
 -14,
-35
+39
 ],
 "Philtower": [
 165,
 -29,
-92
+84
 ],
 "Vicinity Energy": [
 -635,
 -98,
-8
+12
 ],
 "Main Park Plaza": [
 -44,
 -66,
-13
+20
 ],
 "ONEOK Parking": [
 -52,
 -341,
-10
+9
 ],
 "Tulsa City Hall Parking Garage": [
 106,
 464,
-16
+17
 ],
 "Mayo Building": [
 -2,
 -101,
-35
+40
 ],
 "Fourth Street Parking": [
 160,
 107,
-20
+19
 ],
 "Kennedy Building": [
 116,
 84,
-40
+38
 ],
 "Secure Parking USA": [
 199,
 15,
-17
+19
 ],
 "Williams North Garage": [
 -120,
 405,
-14
+15
 ],
 "Dilly Diner": [
 357,
 375,
-5
+6
 ],
 "Public Service Company of Oklahoma": [
 374,
 -159,
-21
+20
 ],
 "The Birdcage": [
 233,
 -186,
-23
+19
 ],
 "Arvest Convention Center": [
 -611,
 -351,
-19
+20
 ],
 "DoubleTree": [
 -480,
 -570,
-9
+10
 ],
 "Hillcrest Parking Garage": [
 5,
 -475,
-14
+12
 ],
 "TierPoint": [
 168,
 676,
-7
+10
 ],
 "U-Haul": [
 326,
 746,
-9
+16
 ],
 "Gypsy Coffee House": [
 -106,
 865,
-9
+11
 ],
 "Tulsa World": [
 -87,
 26,
-21
+31
 ],
 "Tulsa Police Department": [
 -417,
 -379,
-18
+13
 ],
 "Chamber of Commerce Building": [
 189,
 -254,
-25
+23
 ],
 "Denver Avenue Station": [
 -305,
 -77,
-5
+7
 ],
 "Mid-Co": [
 -288,
 -22,
-9
+10
 ],
 "Petroleum Club": [
 21,
 -276,
-64
+59
 ],
 "Vintage Wine Bar": [
 264,
@@ -242,22 +247,22 @@
 "Red's Bar": [
 298,
 406,
-7
+5
 ],
 "Club Majestic": [
 -201,
 657,
-6
+7
 ],
 "The Boxyard": [
 519,
 319,
-5
+7
 ],
 "The Edge": [
 620,
 463,
-15
+16
 ],
 "Justice Link": [
 -505,
@@ -267,17 +272,17 @@
 "Miller": [
 -482,
 454,
-9
+8
 ],
 "Amigo Bail Bonds": [
 -546,
 428,
-5
+8
 ],
 "Oklahoma Natural Gas": [
 198,
 -276,
-40
+44
 ],
 "BOK Tower": [
 -10,
@@ -287,57 +292,57 @@
 "Federal Building": [
 -213,
 95,
-17
+20
 ],
 "McFarlin Building": [
 62,
 -82,
-21
+22
 ],
 "Thompson Building": [
 138,
 -106,
-66
+56
 ],
 "Sinclair Building": [
 79,
 -121,
-31
+40
 ],
 "Vandever's Building": [
 117,
 -118,
-21
+26
 ],
 "Aloft Hotel": [
 -469,
 -276,
-9
+54
 ],
 "Tulsa County Courthouse": [
 -306,
 -332,
-36
+40
 ],
 "Central Library": [
 -392,
 -232,
-20
+14
 ],
 "Holy Family School": [
 63,
 -557,
-7
+15
 ],
 "First Church Christ": [
 124,
 -692,
-8
+14
 ],
 "Bernsen Community Life Center": [
 222,
 -331,
-13
+18
 ],
 "The Vault": [
 275,
@@ -347,42 +352,42 @@
 "Center for Architecture & Design": [
 250,
 -253,
-9
+5
 ],
 "IBM": [
 211,
 -136,
-52
+63
 ],
 "ARCO Apartments": [
 253,
 -109,
-21
+25
 ],
 "First Baptist Church": [
 277,
 57,
-18
+16
 ],
 "Trinity Episcopal Church": [
 310,
 -36,
-15
+11
 ],
 "Arnie's Bar": [
 307,
 355,
-5
+8
 ],
 "Rose Pawn": [
 296,
 342,
-5
+9
 ],
 "Dust Bowl": [
 377,
 357,
-5
+6
 ],
 "JINYA Ramen Bar": [
 398,
@@ -392,7 +397,7 @@
 "Ross Group": [
 485,
 396,
-10
+7
 ],
 "Whiskey 918": [
 522,
@@ -402,7 +407,7 @@
 "McNellie's Public House": [
 307,
 540,
-5
+9
 ],
 "Albert G's Barbecue": [
 338,
@@ -417,47 +422,47 @@
 "Boomtown Tees": [
 280,
 434,
-7
+5
 ],
 "The Max": [
 283,
 428,
-9
+5
 ],
 "Rabbit Hole": [
 278,
 418,
-7
+5
 ],
 "Barons on 1st": [
 203,
 436,
-8
+4
 ],
 "Sona Coffee": [
 211,
 444,
-5
+19
 ],
 "Lounge 88": [
 226,
 417,
-8
+7
 ],
 "Yokozuna": [
 236,
 377,
-7
+6
 ],
 "Mr. Kim's": [
 226,
 378,
-7
+6
 ],
 "La Tertulia": [
 251,
 386,
-5
+6
 ],
 "Andolini's Sliced": [
 170,
@@ -472,7 +477,7 @@
 "IDL Ballroom": [
 157,
 420,
-7
+6
 ],
 "Inheritance Juicery": [
 164,
@@ -482,27 +487,27 @@
 "Cushman & Wakefield": [
 323,
 486,
-9
+7
 ],
 "GreenArch": [
 396,
 752,
-15
+18
 ],
 "Wing Supreme": [
 337,
 885,
-5
+9
 ],
 "Tribune Lofts": [
 -155,
 550,
-21
+22
 ],
 "Metro at Brady": [
 -188,
 508,
-18
+20
 ],
 "Mexicali Border Cafe": [
 -334,
@@ -512,17 +517,17 @@
 "Fox Building": [
 -266,
 682,
-5
+10
 ],
 "The Tavern": [
 -273,
 670,
-9
+10
 ],
 "Valkyrie": [
 -223,
 698,
-8
+6
 ],
 "Glacier Chocolates": [
 -217,
@@ -532,22 +537,22 @@
 "Woody Guthrie Center": [
 -136,
 670,
-6
+12
 ],
 "108 Contemporary": [
 -125,
 687,
-5
+13
 ],
 "Bob Dylan Center": [
 -98,
 690,
-8
+11
 ],
 "Build in Tulsa": [
 -79,
 698,
-6
+12
 ],
 "Misfit Kitchen": [
 -254,
@@ -572,12 +577,12 @@
 "3CG Studio": [
 -274,
 703,
-8
+6
 ],
 "Living Arts of Tulsa": [
 54,
 819,
-7
+10
 ],
 "Detroit Lofts": [
 100,
@@ -587,17 +592,17 @@
 "Cimarex Tower": [
 -341,
 66,
-78
+74
 ],
 "One Place": [
 -382,
 46,
-21
+23
 ],
 "New Story Brewing": [
 635,
 305,
-9
+6
 ],
 "The Fur Shop": [
 555,
@@ -607,7 +612,7 @@
 "Griffin Media": [
 -182,
 865,
-8
+10
 ],
 "Universal Ford Building": [
 -288,
@@ -617,32 +622,32 @@
 "The Hunt Club": [
 -348,
 725,
-7
+12
 ],
 "Saturn Room": [
 -372,
 655,
-8
+4
 ],
 "Wallace Design Collective": [
 14,
 735,
-6
+10
 ],
 "The Oklahoma Eagle": [
 499,
 820,
-8
+6
 ],
 "The Brook Restaurant and Bar": [
 131,
 325,
-5
+6
 ],
 "Logo Design New York USA": [
 126,
 340,
-12
+10
 ],
 "Fortune Chef": [
 122,
@@ -652,12 +657,12 @@
 "Pierce Block": [
 273,
 269,
-15
+14
 ],
 "Juniper": [
 357,
 262,
-6
+5
 ],
 "Fassler Hall": [
 362,
@@ -667,87 +672,87 @@
 "First Baptist Caring Center": [
 315,
 233,
-15
+5
 ],
 "East End Village": [
 521,
 147,
-5
+6
 ],
 "Wilson Bauhaus": [
 508,
 185,
-5
+6
 ],
 "Pythian Building": [
 -47,
 -120,
-13
+16
 ],
 "Arvest": [
 20,
 -164,
-15
+24
 ],
 "Old City Hall": [
 185,
 49,
-17
+18
 ],
 "Holarud Building": [
 2,
 91,
-32
+30
 ],
 "Parker Building": [
 -21,
 89,
-44
+41
 ],
 "Renberg's": [
 -1,
 64,
-18
+17
 ],
 "Reunion Center": [
 13,
 30,
-35
+38
 ],
 "The Palace": [
 -46,
 -2,
-35
+34
 ],
 "Central Park": [
 -356,
 -596,
-7
+56
 ],
 "Blair Apartments": [
 -345,
 -477,
-15
+17
 ],
 "Frisco Building": [
 -463,
 -487,
-13
+16
 ],
 "La Quinta Inn & Suites": [
 -635,
 -529,
-18
+17
 ],
 "Baxter's Interurban Tulsa": [
 -633,
 -587,
-20
+21
 ],
 "En Fuego": [
 -138,
 800,
-5
+6
 ],
 "Tulsa Transitional Center": [
 -615,
@@ -757,27 +762,27 @@
 "OTASCO Warehouse": [
 -450,
 354,
-17
+15
 ],
 "JA Compressor": [
 -517,
 397,
-9
+7
 ],
 "Evan's Plating Works": [
 -463,
 416,
-8
+5
 ],
 "Natsukashii": [
 -460,
 378,
-6
+9
 ],
 "Facilities Maintenance": [
 -366,
 447,
-5
+6
 ],
 "Boulder Towers": [
 230,
@@ -787,192 +792,202 @@
 "Philcade": [
 190,
 -88,
-8
+56
 ],
 "Hyatt Regency": [
 -58,
 158,
-46
+44
 ],
 "Tulsa Union Station": [
 -19,
 451,
-15
+17
 ],
 "First United Methodist Church": [
 232,
 -779,
-15
+10
 ],
 "Fairfield Inn": [
 -241,
 599,
-5
+17
 ],
 "Parkewood Apartments": [
 -405,
 -688,
-8
+7
 ],
 "Greyhound": [
 327,
 180,
-5
+4
 ],
 "Hogan Assessments": [
 514,
 630,
-13
+16
 ],
 "PeopleReady": [
 97,
 -615,
-5
+9
 ],
 "SecurCare Self Storage": [
 607,
 -157,
-10
+8
 ],
 "Money Services INC": [
 522,
 -304,
-8
+6
 ],
 "Communication Federal Credit Union": [
 326,
 -403,
-8
+6
 ],
 "Gellco Clothing & Shoes": [
 536,
 -334,
-7
+6
 ],
 "AAA Oklahoma Fleet Center": [
 628,
 -692,
-7
+10
 ],
 "Affordable Bail Bonds": [
 -566,
 484,
-7
+6
 ],
 "Doyle Davis Bail Bonds": [
 -577,
 496,
-7
+8
+],
+"BlueCross BlueShield of Oklahoma": [
+442,
+-1143,
+26
+],
+"Ambassador Hotel": [
+254,
+-1101,
+29
 ],
 "Tulsa County Sheriff's Office": [
 -506,
 200,
-20
+12
 ],
 "JustStorage": [
 -320,
 314,
-10
+12
 ],
 "Cash Finance of Tulsa": [
 525,
 -312,
-7
+5
 ],
 "Tulsa Community College": [
 407,
 -524,
-16
+25
 ],
 "TCC Center for Creativity": [
 328,
 -565,
-15
+19
 ],
 "POWERHOUSE Building": [
 453,
 -283,
-13
+6
 ],
 "Avis": [
 495,
 -68,
-5
+4
 ],
 "A-Tech": [
 495,
 -86,
-7
+5
 ],
 "Melrose": [
 539,
 -44,
-11
+13
 ],
 "Jackson Technical": [
 566,
 -72,
-9
+14
 ],
 "Grooper": [
 428,
 328,
-6
+9
 ],
 "Holy Family Cathedral": [
 27,
 -530,
-22
+18
 ],
 "Energy One Federal Credit Union": [
 -156,
 -471,
-16
+10
 ],
 "Residence Inn": [
 -218,
 -250,
-15
+12
 ],
 "Mayo Motor Inn": [
 -230,
 -157,
-16
+8
 ],
 "Tulsa Abstract & Title Company": [
 -239,
 -428,
-7
+5
 ],
 "Wright Building": [
 -243,
 50,
-22
+31
 ],
 "Hampton Inn & Suites": [
 -306,
 20,
-20
+32
 ],
 "Hyatt Place": [
 90,
 10,
-48
+53
 ],
-"First Place Tower": [
+"First National Bank Building": [
 104,
 -56,
-157
+77
 ],
 "Archer Building": [
 -113,
 628,
-14
+17
 ],
 "Palmer": [
 -134,
 -556,
-9
+5
 ],
 "Holiday Inn Express & Suites": [
 124,
@@ -982,12 +997,12 @@
 "Chimera": [
 -327,
 689,
-5
+13
 ],
 "Rusty Roberts Bail Bonds": [
 -636,
 644,
-6
+4
 ],
 "Hotel Indigo": [
 349,
@@ -1007,12 +1022,12 @@
 "KindLove Cannabis Dispensary": [
 454,
 289,
-8
+6
 ],
 "Poppi's": [
 473,
 297,
-9
+6
 ],
 "The View": [
 263,
@@ -1032,7 +1047,7 @@
 "Ringgold Bail Bonds": [
 -552,
 440,
-8
+6
 ],
 "WeStreet": [
 424,
@@ -1047,32 +1062,32 @@
 "International Plaza": [
 132,
 -1090,
-52
+51
 ],
 "Welltown Brewing": [
 -401,
 445,
-6
+8
 ],
 "H&M": [
 320,
 287,
-5
+7
 ],
 "Blue Dome Liquor Store": [
 334,
 317,
-5
+4
 ],
 "New Midtown Adult Superstore": [
 340,
 297,
-5
+9
 ],
 "W. L. Walker Company": [
 399,
 -752,
-8
+6
 ],
 "Santa Fe Square": [
 417,
@@ -1087,6 +1102,6 @@
 "Red Light Chicken": [
 278,
 464,
-9
+12
 ]
 }

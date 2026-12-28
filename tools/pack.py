@@ -13,17 +13,24 @@ def enc(p):
     return o
 num=lambda s:float((re.findall(r'[\d.]+',str(s or '')) or [0])[0])
 # facade styles: 0 brick 1 pinstripe steel 2 glass 3 garage 4 shop 5 house 6 stone,few windows 7 deco piers 8 bands 9 industrial
-H={60964203:125.6,60964204:81,60964207:98.7,60964208:70,60965501:76.2,905691916:157.3,60965508:92,245142481:203.3,60965490:118.3,250496672:77.7,
-   60965486:72,250249035:65.5,60964214:64.4,262282795:77.1,109335282:9,256986585:76.8,60964215:11,316001561:46,60965504:13,10655301:22,324093534:15,
-   109335269:19,60965491:22,250492417:36,250492418:20,60964209:27,60964202:20,60965751:8.5,495944559:11,191525403:18,60965747:9,250493813:18,250493814:15,60965492:15,329936864:15,250493815:4.6,250493816:5,250495287:6,250495291:6.3,250495288:5.6}
-ST={245142481:1,905691916:1,60965490:8,60964203:7,60964204:8,60964207:2,60964208:2,60964214:2,250496672:2,256986585:8,60965508:7,60965501:7,
+# heights measured from the 2017 laser scan (tools/heights.py, then tools/roofs.py). H is for what the scan can't tell: BOK Tower's crown, which is modelled to the published 667 feet,
+# buildings that went up later, and Cain's and three shops, built from photos to within half a metre of the scan. A height the map gives comes next, then its floors, and a guess comes last
+ROOF=json.load(open('data/roofs.json')); H={245142481:203.3,1324007434:47,1117263306:18,60965751:5.4,250495287:6,250495291:6.3,250495288:5.6}; how=defaultdict(int)
+ST={245142481:1,60965501:1,60965490:8,60964203:7,60964204:8,60964207:2,60964208:2,60964214:2,250496672:2,256986585:8,60965508:7,905691916:7,
     60964215:6,60965504:6,10655301:6,324093534:6,109335269:6,60964209:6,60965491:6,60965751:4,60964202:6,250492418:2,316001561:8,60965497:6,107780802:7,244095390:7,250493809:8}
 NAME={int(i):a or b for i,a,b in re.findall(r'''^ (\d+):\{(?:.*?,)?n:(?:'([^']+)'|"([^"]+)")''',open('src/recipes.js').read(),re.M)}   # n:'Name' in a recipe beats the map's name
 HERO=set(int(m) for m in re.findall(r'^ (\d+):\{',open('src/recipes.js').read(),re.M))
 CUSTOM={60964213,60964211,4127376}            # modelled by hand in the page
 SKIP={60965491*0,210309604,239292559}     # the last one is the old outline of a warehouse the map now has as four buildings, the Guthrie and Dylan centers among them
-COL={60965508:0xb9a287,60964203:0xd9d4c8,60965490:0x5b4a3c,905691916:0xece9e2,245142481:0xb9bdc2,60964204:0x9c5f45,60965486:0xcdb591,60965504:0xd8cdb4,10655301:0xa4553f,
-     324093534:0xd9ceb5,60965751:0x9a5a44,495944559:0x8d4433,4251986:0xb58a62,60964214:0x7f95a3,250496672:0x9db4c4,60964207:0xc9c4b8,60964208:0xc9c4b8,60965501:0xd6cfc0,250249035:0xcfc4ad}
+COL={60965508:0xb9a287,60964203:0xd9d4c8,60965490:0x5b4a3c,60965501:0xece9e2,245142481:0xb9bdc2,60964204:0x9c5f45,60965486:0xcdb591,60965504:0xd8cdb4,10655301:0xa4553f,
+     324093534:0xd9ceb5,60965751:0x9a5a44,495944559:0x8d4433,4251986:0xb58a62,60964214:0x7f95a3,250496672:0x9db4c4,60964207:0xc9c4b8,60964208:0xc9c4b8,905691916:0xd6cfc0,250249035:0xcfc4ad}
+# the Philtower by hand, from the same scan: a 43 metre block with a court open to 5th Street, a shoulder, and the tower. Its tiled roof is in landmarks.js. Metres from the middle, along the street grid
+def local(o,*b): c,s=math.cos(.405),math.sin(.405); return lambda u0,u1,v0,v1:Polygon([(o[0]+u*c-v*s,o[1]+u*s+v*c) for u,v in((u0,v0),(u1,v0),(u1,v1),(u0,v1))])
+def philtower(P):
+    L=local((165.5,-29)); court=L(-5,4.5,-20,-9.6); tower=L(-12,10,-11.4,8.7).difference(court); sh=L(-16.5,14.5,-11.4,9.6).difference(court); base=P.difference(court)
+    ring=lambda g:[v for x,y in list(shapely.geometry.polygon.orient(g).exterior.coords)[:-1] for v in(x*5,y*5)]
+    parts=lambda g:[w for w in getattr(g,'geoms',[g]) if w.area>4]
+    return [[83.2,0,ring(tower)]]+[[57.6,0,ring(w)] for w in parts(sh.difference(tower))]+[[43,0,ring(w)] for w in parts(base.difference(sh))]+[[10.2,0,ring(P.intersection(court))]]
 B=[];names={};IDS=[]
 for k,i,t,g in F:
     if k=='a' and i in NAME: t['name']=NAME[i]
@@ -33,12 +40,14 @@ for k,i,t,g in F:
     part='building:part' in t and i!=256986585
     if part: continue
     b=t.get('building','yes'); lv=num(t.get('building:levels')); am=t.get('amenity','')
-    for rings in g:
+    for j,rings in enumerate(g):
         P=Polygon(pts(rings[0]))
         if P.area<18: continue
         cx,cy=P.centroid.x,P.centroid.y; core=abs(cx)<650 and -900<cy<900
         garage=b in('parking','garages') and P.area>700 or am=='parking'
+        rf=ROOF.get(f'{i}.{j}' if j else str(i)); pc=None; rf=philtower(P) if i==60965508 else rf; how['measured' if rf and i not in H else 'known' if i in H or 'height' in t else 'floors' if lv else 'guess']+=1
         if i in H: h=H[i]
+        elif rf: h=rf if not isinstance(rf,list) else max(p[0] for p in rf if p[1]==0 and Polygon(pts(p[2])).area/25>.12*P.area)
         elif 'height' in t: h=num(t['height'])
         elif lv: h=lv*(3.1 if garage else 3.35 if b in('apartments','hotel','residential') else 3.9)+1.2
         elif garage: h=13+rnd(i)*7
@@ -55,10 +64,15 @@ for k,i,t,g in F:
         elif b in('industrial','warehouse','hangar'): s=9 if not core else 0
         elif h<9.5: s=4
         elif b in('hospital',): s=8
-        else: s=[0,0,7,8,0][int(rnd(i,'s')*5)] if h<45 else 7
+        else: s=[0,0,7,8,0][int(rnd(i,'s')*5)] if h<38 else 7
+        # the scan sees the roof; the wall stands a little above it. On a house the wall stops short of it, because the roof slopes
+        if rf and i not in H:
+            wall=lambda z,a: max(2.4,z-1.3) if s==5 else z+(0 if a<120 or math.hypot(cx,cy)>1150 else 1.3 if z>25 else .85)
+            if isinstance(rf,list) and s!=5: pc=[[q(wall(p[0],Polygon(pts(p[2])).area/25)) if p[0] else 0,q(p[1])]+[enc([(x/5,y/5) for x,y in pts(r)]) for r in p[2:]] for p in sorted(rf,key=lambda p:(p[1]>0,p[0]!=h,-p[0]))]
+            h=wall(h,P.area); h=pc[0][0]/5 if pc else h
         col=COL.get(i,0)
         if i in(262282795,20044286): s=8
-        IDS.append(i); B.append([q(h),s,col,[enc(pts(r)) for r in rings],int(rnd(i,'c')*255),t.get('name','')]+([i] if i in HERO else []))
+        IDS.append(i); B.append([q(h),s,col,[enc(pts(r)) for r in rings],int(rnd(i,'c')*255),t.get('name','')]+([i if i in HERO else 0]+([pc] if pc else []) if i in HERO or pc else []))
         if 'name' in t and (core or h>25): names[t['name']]=[round(cx),round(cy),round(h)]
 # far boxes: cx,cy,w,d,angle,h
 far=[]
@@ -171,6 +185,6 @@ plaza=[g for k,i,t,g in F if i==97318420 and k=='a'][0][0][0]
 out=dict(J=J,B=B,far=[v for f in far for v in f],R=R,T=T,G=G,tree=nodes(lambda t:t.get('natural')=='tree'),lamp=nodes(lambda t:t.get('highway')=='street_lamp'),sig=nodes(lambda t:t.get('highway')=='traffic_signals'),plaza=enc(pts(plaza)),names=NM)
 s=json.dumps(out,separators=(',',':')); z=gzip.compress(s.encode(),9,mtime=0); open('src/city.gz','wb').write(z)
 json.dump(names,open('data/names.json','w'),indent=0); assert len(IDS)==len(B); json.dump(IDS,open('data/ids.json','w'))
-print({k:len(v) for k,v in out.items()},{k:len(v) for k,v in G.items()},'json',len(s),'gz',len(z)); print('elevated',sum(1 for r in R if r[5]),'of',len(R),'maxz',max(max(r[5] or [0]) for r in R))
+print({k:len(v) for k,v in out.items()},{k:len(v) for k,v in G.items()},'json',len(s),'gz',len(z)); print('heights',dict(how)); print('elevated',sum(1 for r in R if r[5]),'of',len(R),'maxz',max(max(r[5] or [0]) for r in R))
 import collections; print(collections.Counter(b[1] for b in B))
 print('routes',[ (t[0],t[1],len(t[3])//2) for t in T][:12])

@@ -64,28 +64,37 @@ function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];
   if(s===4){const c=sd%3===0?K('stuc'):K('brick');return[H>7.4?pick_('brickLow',sd,c):SHOP[sd%3],c]}
   if(s===8)return[pick_('band',sd,0),K('conc')];if(s===7)return sd%2?[pick_('mid',sd,K('stone')),K('stone')]:[DECO,K('stone')];
   if(H>14&&sd%5===0)return[pick_('apt',sd,K('brick')),K('brick')];const c=sd%4===1?K('stone'):K('brick');return[H<13?pick_('brickLow',sd,c):pick_('mid',sd,c),c]}
-const heroRing={};
+const heroRing={},heroTop={};       // the outline of a building with a recipe, and its pieces, tallest first
 function buildings(D){const kit=[];
-  for(const[h,s,c,rs,sd,name,oid]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
+  for(const[h,s,c,rs,sd,name,oid,pc]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
     if(name===BDWING){const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false});continue}   // drawn by hand in bluedome.js
     if(name==="Boston Avenue United Methodist Church")continue;                                                   // and in church.js
-   const he=HERO[oid],H=he?.h||h/5,A=Math.abs(area(Rg[0])),m=mid(Rg[0]),dist=Math.hypot(...m),core=dist<1150;let id,k;
+    const he=HERO[oid],H=h/5,A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
     if(he){id=he.id??(he.id=RX(he.r));k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
-    const col=rgb(k),d=RC[id].d,para=core&&s!==5&&A>120?(H>25?1.3:.85):0;prism(Rg,0,H,{s:id,c:col,sd,para,pc:rgb(d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k)});
-    const g=d.ww*d.wh*(d.chan?1:1);mark(Rg[0],H,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,Rg.slice(1));if(he&&name)info[info.length-1].tag=1;const lip=!he?.cn&&core&&H>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&A<4200&&d.b[0]>4;   // a stone ledge over the ground floor
-    if(name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
-    if(he?.cn)for(const[z,o,t,cc]of he.cn)ledge(Rg[0],z,o,t,rgb(cc),sd,o>.85);
-    else if(core&&H>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&A<4200){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(Rg[0],H,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,H>13);if(lip)ledge(Rg[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
-    if(s===5&&Rg[0].length<=6&&A<330){const q=Rg[0],t=scale(q,.12);loft(scale(q,1.05),H,t,H+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
-    else if(core&&A>200&&s!==3)kit.push([Rg[0],H-para,A,sd,H]);else if(H>8&&A>350&&s!==6)kit.push([Rg[0],H-para,A,sd,H])
-    if(s===3&&core)deckCars.push([Rg[0],H-para])}
+    // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
+    const all=pc?pc.map(([z,u,...r])=>({z:z/5,u:u/5,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}],pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
+    for(const{z,u,r}of all){const a=Math.abs(area(r[0]));
+      if(!z){mark(r[0],.6);continue}
+      if(u){prism(r,u-1.5,z,{s:10,c:rgb(d0(RC[id].d,k)).map(v=>v*.9),sd});mark(r[0],z,name,col);ledge(r[0],z,.12,.4,rgb(0xb3ada1),sd);continue}
+      const i=he||z===H||z>13||s===3||s===5?id:recipeFor(z<9.5&&s!==2&&s!==6?4:s,sd,z,a,core)[0],d=RC[i].d,para=core&&s!==5&&a>120?(z>25?1.3:.85):0;
+      prism(r,0,z,{s:i,c:col,sd,para,pc:rgb(d0(d,k))});
+      const g=d.ww*d.wh*(d.chan?1:1);mark(r[0],z,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,r.slice(1));
+      const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!he?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
+      if(he){(heroTop[oid]??=[]).push({r:r[0],H:z});if(name&&z===H)info[info.length-1].tag=1}
+      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
+      if(he?.cn)he.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
+      else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
+      if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
+      else if(core&&a>200&&s!==3)kit.push([r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([r[0],z-para,a,sd,z,pent]);
+      if(s===3&&core)deckCars.push([r[0],z-para])}}
   for(const k of kit)roofKit(...k)}
+const d0=(d,k)=>d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k;
 const deckCars=[];
 // lift houses, air handlers, fans, ducts and vents, placed where the roof really is
-function roofKit(r,z,A,sd,H){let s=sd*7919+1;const rn=()=>(s=(s*16807)%2147483647)/2147483647,xs=r.map(q=>q[0]),ys=r.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),used=[];
-  const put=(w,d)=>{for(let t=0;t<9;t++){const x=lerp(x0,x1,.12+.76*rn()),y=lerp(y0,y1,.12+.76*rn());const q=rect(x,y,w+2,d+2,-.412+(1.5708-.412>0?0:0));if(q.every(p=>inPoly(...p,r))&&used.every(u=>Math.hypot(u[0]-x,u[1]-y)>u[2]+Math.hypot(w,d)/2)){used.push([x,y,Math.hypot(w,d)/2]);return[x,y]}}return null};
+function roofKit(r,z,A,sd,H,pent=[]){let s=sd*7919+1;const rn=()=>(s=(s*16807)%2147483647)/2147483647,xs=r.map(q=>q[0]),ys=r.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),used=[];
+  const put=(w,d)=>{for(let t=0;t<9;t++){const x=lerp(x0,x1,.12+.76*rn()),y=lerp(y0,y1,.12+.76*rn());const q=rect(x,y,w+2,d+2,-.412+(1.5708-.412>0?0:0));if(q.every(p=>inPoly(...p,r)&&!pent.some(u=>inPoly(...p,u)))&&!pent.some(u=>u.some(p=>inPoly(...p,q)))&&used.every(u=>Math.hypot(u[0]-x,u[1]-y)>u[2]+Math.hypot(w,d)/2)){used.push([x,y,Math.hypot(w,d)/2]);return[x,y]}}return null};
   const g=rgb([0xa9a79f,0xbdbbb2,0x8f8d86][sd%3]),dk=rgb(0x3a3937),a=-.412,big=H>26,S=Math.sqrt(A);
-  if(big||A>500){const w=big?S*.34:4.2,d=big?S*.26:3.4,h=big?5.2:3,p=put(w,d);if(p){prism([rect(...p,w,d,a)],z,z+h,{s:10,c:rgb(big?0xb3ada1:0x9b9284),sd});if(big){for(let i=0;i<3;i++)prism([circ(p[0]+(i-1)*w*.28,p[1],1.5,12)],z+h,z+h+1.3,{s:10,c:g});prism([circ(p[0]+w*.4,p[1]+d*.3,.09,5)],z+h,z+h+9,{s:10,c:dk,top:false})}}}
+  if((big||A>500)&&!pent.length){const w=big?S*.34:4.2,d=big?S*.26:3.4,h=big?5.2:3,p=put(w,d);if(p){prism([rect(...p,w,d,a)],z,z+h,{s:10,c:rgb(big?0xb3ada1:0x9b9284),sd});if(big){for(let i=0;i<3;i++)prism([circ(p[0]+(i-1)*w*.28,p[1],1.5,12)],z+h,z+h+1.3,{s:10,c:g});prism([circ(p[0]+w*.4,p[1]+d*.3,.09,5)],z+h,z+h+9,{s:10,c:dk,top:false})}}}
   const n=Math.min(11,2+(A/230|0));for(let i=0;i<n;i++){const k=rn();if(k<.55){const w=1.6+rn()*2.6,d=1.4+rn()*1.3,h=1.1+rn()*.9,p=put(w,d);if(!p)continue;prism([rect(...p,w,d,a)],z+.25,z+h,{s:10,c:g,sd:i});prism([circ(p[0],p[1],Math.min(w,d)*.34,10)],z+h,z+h+.14,{s:10,c:dk});if(rn()<.5){const q=rot(w/2+1.3,0,a);prism([rect(p[0]+q[0],p[1]+q[1],2.8,.6,a)],z+.4,z+.95,{s:10,c:rgb(0xc9c9c4)})}}
     else{const p=put(.6,.6);if(p)prism([circ(...p,.16+rn()*.25,7)],z,z+.7+rn()*.8,{s:10,c:k<.8?g:dk})}}}
 const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};

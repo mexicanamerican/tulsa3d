@@ -54,7 +54,7 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 | `src/shaders.js` | Windows, reflections, water and sky |
 | `src/app.js` | Camera, controls and the interface |
 | `site/` | The landing page |
-| `tools/` | Turns OpenStreetMap data into the city |
+| `tools/` | Turns OpenStreetMap data and a USGS laser scan into the city |
 | `src/flight.js` | Every takeoff, flight and landing: one planned path over the real rooftops and down the open streets |
 | `src/guthrie.js`, `site/music/` | Guthrie Green's stage and light show, and the [real recordings](docs/music.md) you hear there and at Cain's |
 | `worker.js`, `photos.js`, `review.html` | Serves the site on Cloudflare, fetches the weather, and takes in photos sent by phone. [How it's set up](docs/hosting.md). |

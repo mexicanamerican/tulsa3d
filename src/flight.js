@@ -30,7 +30,7 @@ function rounded(r){const n=200,p=[];for(let i=0;i<=n;i++)p.push(along(r,i/n));c
 function route(A,B){let best=curve(A,B);const D=Math.hypot(B[0]-A[0],B[1]-A[1]),all=[best];if(D<12)return rounded(best);let out=null,inn=null;
   for(const end of[1,0]){const E=end?B:A;if(E[2]>140)continue;let pick_=null;for(const l of[.3,.6,1])for(let i=0;i<16;i++){const a=i*Math.PI/8,r=clamp(D*l,25,330),c=[E[0]+Math.sin(a)*r,E[1]+Math.cos(a)*r],q=end?curve(A,B,out,c):curve(A,B,c,inn);all.push(q);if(q.cost<best.cost){best=q;pick_=c}}if(end)inn=pick_;else out=pick_}
   // the best one that really does clear everything once its corners are rounded
-  all.sort((a,b)=>a.cost-b.cost);let first=null;for(const c of all.slice(0,12)){const r=rounded(c);first??=r;if(!r.X.some((x,i)=>i&&i<r.n&&[0,.5].some(f=>heightAt(lerp(x,r.X[i+1],f),lerp(r.Y[i],r.Y[i+1],f))>lerp(r.H[i],r.H[i+1],f))))return r}return first}
+  all.sort((a,b)=>a.cost-b.cost);let first=null;for(const c of all.slice(0,36)){const r=rounded(c);first??=r;if(!r.X.some((x,i)=>i&&i<r.n&&[0,.5].some(f=>heightAt(lerp(x,r.X[i+1],f),lerp(r.Y[i],r.Y[i+1],f))>lerp(r.H[i],r.H[i+1],f))))return r}return first}
 const along=(r,t)=>{const s=t*r.len;let a=0,b=r.n;while(b-a>1){const m=(a+b)>>1;r.L[m]<=s?a=m:b=m}const k=clamp((s-r.L[a])/((r.L[b]-r.L[a])||1),0,1);return[lerp(r.X[a],r.X[b],k),lerp(r.Y[a],r.Y[b],k),lerp(r.H[a],r.H[b],k)]};
 // set off from wherever the camera is now
 const trip=(sec=0)=>({p:[camera.position.x,-camera.position.z,camera.position.y],q:aim(camera.getWorldDirection(tripDir)),t:0,sec:Infinity,want:sec,rt:null,sh:0});

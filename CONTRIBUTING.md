@@ -32,7 +32,7 @@ Only send photos and recordings you made yourself. Please don't send screenshots
    | --- | --- |
    | `k` | Wall color |
    | `n` | The building's name, if the map has it wrong or has none: `n:'Enso'`. Goes next to `k`. It shows up in search by itself. |
-   | `h` | Height in meters, only if the map has it wrong. Goes next to `k`. |
+   | `h` | Height in meters, only for a building put up since the 2017 laser scan. Goes next to `k`. The rest are measured. |
    | `bw`, `fh` | Width of one window bay and height of one floor, in meters |
    | `ww`, `wh` | How much of the bay is window, across and up, from 0 to 1 |
    | `n`, `gap` | Windows per bay and the space between them |

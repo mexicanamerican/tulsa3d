@@ -213,7 +213,7 @@ function upDown(){user();seq=null;closePanels();unpick();if(mode==='orbit')setMo
 // ---------- labels ----------
 const labs=[];let showLabs=true;
 // Every place with a name. Landmarks are chosen by hand. The rest come from the map, so a building someone adds shows up by itself.
-const PLACES=[],LAND=[['First Place Tower',103,-56,300],['Mayo Hotel',-157,-160,240],['Arvest Tower',-6,-217,260],['110 West 7th',-12,-435,260],['Guthrie Green',-161,770,230],['Holy Family Cathedral',20,-532,200],['University Club Tower',-62,-1682,300],['Arvest Convention Center',-640,-321,300]];
+const PLACES=[],LAND=[['First Place Tower',84,-28,300],['Mayo Hotel',-157,-160,240],['Arvest Tower',-6,-217,260],['110 West 7th',-12,-435,260],['Guthrie Green',-161,770,230],['Holy Family Cathedral',20,-532,200],['University Club Tower',-62,-1682,300],['Arvest Convention Center',-640,-321,300]];
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/gi,' ').trim().toLowerCase();
 // every place has its own link, like tulsa3d.com/city/enso. The address bar follows you, and worker.js puts the name in the preview people see when you send it
 const slug=n=>plain(n).replace(/ /g,'-'),placeOf=n=>PLACES.find(p=>p.n===n||p.also===n),linkTo=p=>'https://tulsa3d.com/city/'+slug(p.n);
@@ -229,7 +229,8 @@ function listPlaces(){const by=new Map(),add=p=>{by.set(p.n,p);PLACES.push(p)};
   for(const p of PLACES)p.q=' '+plain(p.n+' '+(p.also||'')).replace(/^the /,'')}
 // stand across the street from a shop, facing its sign, as low and as close as the buildings behind you allow
 function signView(p,s,up){const h=p.h,far=h>25?clamp(h*2.2+30,90,300)*fit():h>13?h*2+16:clamp(h*1.5+15,23,34),z=up?h*.72:h>25?h*.5:s.z*.85;let best=null;
-  for(const d of[far,far*.86,far*1.25])for(const t of[0,.3,-.3,.6,-.6])for(let q=.1;q<(up?.95:h>25?.5:1.05);q+=.08){const a=Math.atan2(...s.wall.n)+t,X=Math.sin(a)*Math.cos(q),Y=Math.cos(a)*Math.cos(q),Z=Math.sin(q);let ok=true;for(let r=2.5;ok&&r<=d+1.5;r+=1)if(heightAt(s.x+X*r,s.y+Y*r)>(up?lerp(h*.42,z+Z*d,r/d):z+Z*r)-(r>d-3?1.5:.3))ok=false;if(!ok)continue;const cost=q+Math.abs(t)*.7+Math.abs(d/far-1)*.8;if(!best||cost<best.cost)best={cost,v:{x:s.x,y:s.y,z,d,a,p:q}};break}
+  for(const d of[far,far*.86,far*1.25])for(const t of[0,.3,-.3,.6,-.6])for(let q=.1;q<(up?.95:h>25?.5:1.05);q+=.08){const a=Math.atan2(...s.wall.n)+t,X=Math.sin(a)*Math.cos(q),Y=Math.cos(a)*Math.cos(q),Z=Math.sin(q);let ok=true;for(let r=2.5;ok&&r<=d+1.5;r+=1)if(heightAt(s.x+X*r,s.y+Y*r)>(up?lerp(h*.42,z+Z*d,r/d):z+Z*r)-(r>d-3?1.5:.3))ok=false;if(!ok)continue;let back=0;for(const k of[2,5,9])for(const j of[-3,0,3])if(heightAt(s.x+X*(d+k)-Math.cos(a)*j,s.y+Y*(d+k)+Math.sin(a)*j)>z+Z*d+k*.6)back=.6;   // a spot you can fly into, not one with a wall right behind it
+    const cost=back+q+Math.abs(t)*.7+Math.abs(d/far-1)*.8;if(!best||cost<best.cost)best={cost,v:{x:s.x,y:s.y,z,d,a,p:q}};break}
   return best?best.v:h>25&&!up?signView(p,s,1):null}
 // come down out of the sky and stand there, looking at it
 const ONFOOT={'Boston Avenue Church':()=>[...chW(7,99),0,...chW(22,20),W/Hh<.8?.40:.50],'The Blue Dome':()=>[...bdDW(24,4),0,...BD0,.15],'Philtower':()=>[...phW(-15.5,-2.4),0,...phW(0,0),-.03],'BOK Tower':()=>[-92.5,487,DECK,-20,294,.44],'Center of the Universe':()=>[-85.8,489.5,DECK,-103,497,.26],'Guthrie Green':()=>[...gp(-3,33),0,...gp(0,8),.09],'BOK Center':()=>{const d=DOORS[0];return[d.p[0]+Math.sin(d.a)*38-Math.cos(d.a)*25,d.p[1]+Math.cos(d.a)*38+Math.sin(d.a)*25,0,d.p[0],d.p[1],.03]}};

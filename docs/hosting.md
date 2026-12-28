@@ -39,7 +39,7 @@ The city opens first, with about 810 KB to download. Everything else comes later
 - **Storm recordings** are fetched the first time a storm is heard. Songs, when you get near a stage.
 - **Files in `/f/`** have a fingerprint in their name and are kept by the browser for good, so a return visit fetches only what changed. The front page collects the city's files in the background.
 
-`tests/size.mjs` fails if the opening goes over 850 KB or a room over 60 KB.
+`tests/size.mjs` fails if the opening goes over 865 KB or a room over 60 KB.
 
 ## Visitor counts
 
