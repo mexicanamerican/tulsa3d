@@ -6,7 +6,8 @@
 const ROOMS={
  bok:{up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
  phil:{up:()=>[philAtlas,philCarve,()=>philInside(scene)],what:()=>[philG]},
- cains:{up:()=>[()=>cainsInside(scene)],what:()=>[cainG]}};
+ cains:{up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
+ dome:{up:()=>[domeAtlas,()=>domeInside(scene)],what:()=>[domeG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
 let roomLine=Object.keys(ROOMS),roomBusy=false,waiting=null;

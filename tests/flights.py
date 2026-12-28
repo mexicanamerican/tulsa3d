@@ -24,7 +24,7 @@ with sync_playwright() as p:
                 if up>12 or far>12 and name!='Big Brothers Big Sisters of Oklahoma': out.append((name,b_,far,up))
     ok('choosing any place ends at its card',not nocard,nocard[:9]); ok(f'no button on any card flies you out and back ({n} places, {walks} buttons)',not out,out[:12])
     D="city.PLACES.find(p=>p.n===%r)"
-    for name,inn in (('BOK Center','bok'),("Cain's Ballroom",'cains'),('Philtower','phil')):
+    for name,inn in (('BOK Center','bok'),("Cain's Ballroom",'cains'),('Philtower','phil'),('The Blue Dome','dome')):
         for btn in ('pgi','ptr'):
             r=g.evaluate("([n,b])=>{const p=city.PLACES.find(p=>p.n===n);city.tour.on&&city.endTour();city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');arriveAt(p);const r=press(p,()=>document.querySelector('#'+b).click());return[...r,city.eye.in,city.tour.on]}",[name,btn])
             ok(f"{name}, {'Go inside' if btn=='pgi' else 'Guided tour'}: straight in",r[0]<=12 and r[1]<=12 and r[2]==inn and r[3]==(btn=='ptr'),r)

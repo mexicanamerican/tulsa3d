@@ -134,12 +134,21 @@ with sync_playwright() as p:
         if pg.evaluate("city.eye.in")!='phil' or pg.evaluate("typeof city.philFoot(city.eg.x,city.eg.y)")!='number': ok('lobby spot '+k,False)
     pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit puts you back outside the brass doors',q[0]=='street' and not pg.evaluate("city.eye.in") and pg.evaluate("city.phL(city.eg.x,city.eg.y)[0]<0"),q)
     pg.evaluate("city.setMode('orbit')"); ST(60)
+    # the Blue Dome: two floors, joined by a round stair
+    G2('The Blue Dome'); q=E3(); ok('Blue Dome: you land across the corner from the door',q[0]=='street' and pg.evaluate("Math.hypot(...bdL(city.eg.x,city.eg.y))>15") and pg.is_visible('#pgi'),q); pg.click('#pgi'); ST(420)
+    P=lambda:pg.evaluate("[city.eye.in,...bdL(city.eg.x,city.eg.y),city.eg.z,document.querySelector('#sub').textContent]"); q=P(); ok('Blue Dome: Go inside walks you into the station office',q[0]=='dome' and q[3]<1 and 'office' in q[4],q)
+    pg.evaluate("bdClimb()"); ST(160); q=P(); ok('the stair takes you up to the attendant\u2019s room',q[0]=='dome' and abs(q[3]-3.12)<.01 and 'attendant' in q[4],q); pg.evaluate("bdClimb()"); ST(160); q=P(); ok('and back down',q[0]=='dome' and q[3]<1,q)
+    q=pg.evaluate("""()=>{let out=0,s=11;const r=()=>(s=s*16807%2147483647)/2147483647;for(const k of['doffice','droom'])for(let n=0;n<30;n++){city.inside(k);city.step(.02);city.eg.a=r()*6.28;const z=city.eg.z;for(let i=0;i<40;i++){city.wkf(.12);city.eg.a+=(r()-.5)*.9;dm.bump=0;city.step(.03);if(city.eye.in!=='dome')break;if(typeof bdFoot(city.eg.x,city.eg.y,city.eg.z)!=='number'||Math.abs(city.eg.z-z)>.1)out++}}return out}"""); ok('nobody walks through the walls, the furniture or the floor',q==0,q)
+    for k in ('doffice','dpump','dmap','droom','ddesk','dstars'):
+        pg.evaluate("k=>city.inside(k)",k); ST(4)
+        if pg.evaluate("city.eye.in")!='dome' or pg.evaluate("typeof bdFoot(city.eg.x,city.eg.y,city.eg.z)")!='number': ok('Blue Dome spot '+k,False)
+    pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit from upstairs puts you outside the front door',q[0]=='street' and not pg.evaluate("city.eye.in") and q[3]==0,q); pg.evaluate("city.setMode('orbit')"); ST(60)
     # walking in at phone speed: every building, straight through the door without a bump, a fade or a second try
-    for n in ('Philtower','BOK Center',"Cain's Ballroom"):
+    for n in ('Philtower','BOK Center',"Cain's Ballroom",'The Blue Dome'):
         for btn in ('pgi','ptr'):
             q=pg.evaluate("""([n,btn])=>{city.tour.on&&city.endTour();city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');for(let k=0;k<100;k++)city.step(.04);city.goPlace(city.PLACES.find(p=>p.n===n));for(let k=0;k<420;k++)city.step(1/60);document.querySelector('#'+btn).click();let q=[city.eye.x,city.eye.y],still=0,bumps=0,cuts=0,on=false,i=0;for(;i<1600;i++){city.step(1/60);const e=city.eye,d=Math.hypot(e.x-q[0],e.y-q[1])*60;if(d>.4)on=true;if(d>25)cuts++;if(city.go&&on&&d<.15&&!city.trip()){if(++still===12)bumps++}else still=0;q=[e.x,e.y];if(e.in&&!city.seq&&!city.go&&(btn==='pgi'||city.tour.on&&city.tour.t>2))break}return[bumps,cuts,city.eye.in,Math.round(i/60)]}""",[n,btn]); ok(f"{n}, {'Go inside' if btn=='pgi' else 'Guided tour'}: through the door on the first try",q[0]==0 and q[1]==0 and bool(q[2]),q)
     pg.evaluate("city.tour.on&&city.endTour();city.eye.in&&city.outside();city.setMode('orbit')"); ST(80)
-    pg.click('#inf'); ok('About opens',pg.is_visible('#abx')); pg.click('#abx'); pg.click('#plb'); pg.click('#pvo button:has-text("Blue Dome")'); ST(150); ok('Places flies to Blue Dome',abs(G()['x']-312)<3); ok('laptop errors',not E,E[:3]); c.close()
+    pg.click('#inf'); ok('About opens',pg.is_visible('#abx')); pg.click('#abx'); pg.click('#plb'); pg.click('#pvo button:has-text("ONEOK Field")'); ST(150); ok('Places flies to ONEOK Field',abs(G()['x']-222)<3); ok('laptop errors',not E,E[:3]); c.close()
     # the untouched page with its own loop running
     c=b.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,device_scale_factor=1); pg=c.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e))); pg.goto(URL); pg.wait_for_function('window.city',timeout=120000); pg.wait_for_timeout(2500); t0=pg.evaluate('city.U.uT.value'); pg.wait_for_timeout(2500); ok('live loop runs',pg.evaluate('city.U.uT.value')>t0,E[:2]); b.close()
 print(len(bad),'failed',bad)

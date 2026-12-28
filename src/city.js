@@ -65,7 +65,9 @@ function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];
   if(H>14&&sd%5===0)return[pick_('apt',sd,K('brick')),K('brick')];const c=sd%4===1?K('stone'):K('brick');return[H<13?pick_('brickLow',sd,c):pick_('mid',sd,c),c]}
 const heroRing={};
 function buildings(D){const kit=[];
-  for(const[h,s,c,rs,sd,name,oid]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;const he=HERO[oid],H=he?.h||h/5,A=Math.abs(area(Rg[0])),m=mid(Rg[0]),dist=Math.hypot(...m),core=dist<1150;let id,k;
+  for(const[h,s,c,rs,sd,name,oid]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
+    if(name===BDWING){const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false});continue}   // drawn by hand in bluedome.js
+   const he=HERO[oid],H=he?.h||h/5,A=Math.abs(area(Rg[0])),m=mid(Rg[0]),dist=Math.hypot(...m),core=dist<1150;let id,k;
     if(he){id=he.id??(he.id=RX(he.r));k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
     const col=rgb(k),d=RC[id].d,para=core&&s!==5&&A>120?(H>25?1.3:.85):0;prism(Rg,0,H,{s:id,c:col,sd,para,pc:rgb(d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k)});
     const g=d.ww*d.wh*(d.chan?1:1);mark(Rg[0],H,name,d.bw&&s!==5?col.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):col,Rg.slice(1));if(he&&name)info[info.length-1].tag=1;const lip=!he?.cn&&core&&H>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&A<4200&&d.b[0]>4;   // a stone ledge over the ground floor
