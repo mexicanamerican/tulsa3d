@@ -47,11 +47,16 @@ async function place(request, env, slug) {
   return new Response(body, { headers });
 }
 
+// The owner's own address, tulsa3d.com/me: this browser is left out of the visitor count from now on (see COUNT in build.mjs).
+// The mark is set here because Safari forgets, after a week, anything a page writes for itself.
+const owner = (path, url) => new Response(null, { status: 302, headers: { location: new URL(path === '/me' ? '/?me' : '/city/?me', url).href, 'set-cookie': 'mine=1; Path=/; Max-Age=34560000; Secure; SameSite=Lax', 'cache-control': 'no-store' } });
+
 export default {
   fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path === '/api/weather') return weather();
     if (path === '/api/photo') return receive(request, env, ctx);
+    if (path === '/me' || path === '/city/me') return owner(path, request.url);
     if (path === '/review' || path.startsWith('/review/')) return review(request, env);
     const to = path.match(/^\/city\/([\w-]+)\/?$/);
     if (to) return place(request, env, to[1].toLowerCase());

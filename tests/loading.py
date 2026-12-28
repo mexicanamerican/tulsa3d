@@ -73,7 +73,8 @@ with sync_playwright() as p:
         s=g.evaluate('window.beaconSaw||""'); c.close(); return len(hits),'token' in s
     for path in ('/','/city/'): ok(f'{path}: a visitor is counted once',counted(path,False)==(1,True)); ok(f'{path}: the owner is not',counted(path,True)==(0,False))
     # the owner's own link: never counted, and that browser is remembered afterwards. Other question marks change nothing
-    for path in ('/?me','/city/?me','/city/bok-center?me'): ok(f'{path}: not counted',counted(path,False)==(0,False))
+    for path in ('/?me','/city/?me','/city/bok-center?me','/?Me','/city/?%20me'): ok(f'{path}: not counted',counted(path,False)==(0,False))
     ok('/city/?menu=1: counted like anyone',counted('/city/?menu=1',False)==(1,True)); ok('the owner link, then the plain address: still not counted',counted('/?me',False,'/city/')==(0,False))
+    c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.goto(U+'/city/bok-center?me'); g.wait_for_timeout(400); q=g.evaluate("[location.pathname+location.search,document.querySelector('#mine')?.textContent,document.querySelector('#mine')?.getBoundingClientRect().right<=innerWidth]"); ok('the owner link says it worked, and comes off the address',q[0]=='/city/bok-center' and 'not counted' in (q[1] or '') and q[2],q); c.close()
     ok('and not on a copy running somewhere else',not any('beacon.min' in x for x in got)); ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)

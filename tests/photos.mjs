@@ -101,4 +101,6 @@ ok('a link to a place says its name in the preview', enso.includes('<title>Enso 
 ok('and the rest of the page is untouched', enso.slice(enso.indexOf('<style')) === whole.slice(whole.indexOf('<style')) && await (await visit('/city/enso', 777)).text() === enso);
 ok('a name nobody has gets the normal page', await (await visit('/city/not-a-place')).text() === whole && await (await visit('/city/constructor')).text() === whole);
 ok('capitals and a slash at the end still work', await (await visit('/city/Enso/')).text() === enso); ok('a page you already have is not sent again', (await visit('/city/enso', 9, { 'if-none-match': '"a"' })).status === 304);
+// the owner's address
+for (const [p, to] of [['/me', 'https://tulsa3d.com/?me'], ['/city/me', 'https://tulsa3d.com/city/?me']]) { const r = await worker.fetch(new Request('https://tulsa3d.com' + p), env, {}); ok(`${p} remembers the owner for a year`, r.status === 302 && r.headers.get('location') === to && /^mine=1;.*Max-Age=34560000/.test(r.headers.get('set-cookie')), [...r.headers]); }
 process.exit(bad ? 1 : 0);

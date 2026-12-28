@@ -11,10 +11,15 @@ const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife
 const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
 
 // Cloudflare's free visitor count: no cookies, no personal data. The token is public; it only says which site a visit belongs to.
-// It counts on tulsa3d.com only, and skips any phone or computer that has opened /review, or any address that ends in ?me.
-// ?me also marks that browser as the owner's, so later visits without it are skipped too.
+// It counts on tulsa3d.com only, and never the owner. Opening tulsa3d.com/me, or any address with ?me on the end, marks that browser as the owner's from then on:
+// a note says so, and ?me comes off the address so it can't be shared by accident. Opening /review does the same. worker.js keeps the mark for a year.
 const COUNT = { on: true, token: 'de3019a5629e4df6822abb70507ef13f' };
-const counted = html => COUNT.on ? html.replace(/<\/body>/, `<script>try{const me=/[?&]me\\b/.test(location.search);if(me)localStorage.setItem('mine','1');if(location.hostname==='tulsa3d.com'&&!me&&!localStorage.getItem('mine')){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"${COUNT.token}"}';document.body.append(s)}}catch{}</script></body>`) : html;
+const VISIT = `try{const q=new URLSearchParams(location.search),k=[...q.keys()].filter(k=>k.trim().toLowerCase()==='me'),me=k.length>0;let mine=me||/(^|; )mine=1/.test(document.cookie);
+try{if(me)localStorage.setItem('mine','1');mine=mine||!!localStorage.getItem('mine')}catch{}
+if(me){fetch('/me',{redirect:'manual'}).catch(()=>{});k.forEach(k=>q.delete(k));history.replaceState(history.state,'',location.pathname+(q.size?'?'+q:'')+location.hash);
+const n=document.createElement('div');n.id='mine';n.setAttribute('role','status');n.textContent='Visits from this browser are not counted.';n.style.cssText='position:fixed;z-index:9999;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;border-radius:8px;background:#f8f0de;color:#11223b;font:600 15px/1.3 Archivo,sans-serif;text-align:center;box-shadow:0 4px 18px #0006';document.body.append(n);setTimeout(()=>n.remove(),7000)}
+if(location.hostname==='tulsa3d.com'&&!mine){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"${COUNT.token}"}';document.body.append(s)}}catch{}`;
+const counted = html => COUNT.on ? html.replace(/<\/body>/, () => `<script>${VISIT}</script></body>`) : html;
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
