@@ -29,5 +29,12 @@ with sync_playwright() as p:
     q=g.evaluate("""()=>{const st=n=>{for(let i=0;i<n;i++)city.step(.04)},w=city.flagGuy;city.setMode('orbit');st(90);const f=city.findPlaces('flag guy')[0];city.goPlace(f);st(200);let far=0,hid=0,went=0,x=w.x,y=w.y;for(let i=0;i<2500;i++){city.step(.04);const c=city.cam;far=Math.max(far,Math.hypot(c.x-w.x,c.y-w.y));went+=Math.hypot(w.x-x,w.y-y);x=w.x;y=w.y;const p=city.cam3();if(city.heightAt(p[0],-p[2])>1)hid++}
       const r={n:f.n,only:city.walkers.filter(q=>q.flag).length,on:city.chasing,far,went,hid,card:document.querySelector('#nm').textContent,says:document.querySelector('#nx2').textContent,drawn:city.folkIM[10].near.count};document.querySelector('#px').click();st(200);r.stays=city.chasing;city.goPlace(city.PLACES.find(p=>p.n==='Philtower'));st(5);r.off=!city.chasing;return r}""")
     ok('you can find the man in the flag shirt and stay with him, and leave him when you like',q['n']=='Tulsa Flag Guy' and q['only']==1 and q['on'] and q['far']<1.5 and q['went']>40 and q['hid']<125 and q['card']==q['n'] and 'near' in q['says'] and q['drawn']==1 and q['stays'] and q['off'],q)
+    # what is out of view is passed over, and leaving it out changes nothing in the picture
+    q=g.evaluate("""()=>{const T=[],gl=R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,info=R.info,shot=()=>{const p=new Uint8Array(w*h*4);U.uT.value=5;draw();gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p},out=[];
+     scene.traverse(o=>{if(o.isMesh&&Object.hasOwn(o,'intersectsFrustum')&&o.boundingSphere)T.push(o)});city.setMode('street');for(let i=0;i<60;i++)city.step(.04);
+     for(const[x,y,a]of[[40,60,0],[40,60,2],[40,60,4.2],[-420,40,1.2],[330,420,3],[-250,-250,.8],[-250,-250,5]]){Object.assign(eg,{x,y,z:0,a,p:.05});Object.assign(eye,eg);for(let i=0;i<20;i++)city.step(.04);draw();
+      info.autoReset=false;info.reset();const s=shot(),some=info.render.triangles,f=T.map(t=>t.intersectsFrustum);T.forEach(t=>t.intersectsFrustum=()=>true);info.reset();const v=shot(),all=info.render.triangles;T.forEach((t,i)=>t.intersectsFrustum=f[i]);info.autoReset=true;
+      let n=0;for(let i=0;i<s.length;i+=4)if(Math.abs(s[i]-v[i])+Math.abs(s[i+1]-v[i+1])+Math.abs(s[i+2]-v[i+2])>60)n++;out.push([+(some/all).toFixed(2),+(n/w/h*100).toFixed(3)])}return[T.length,out]}""")
+    ok('what is out of view is not drawn, and nobody can tell',q[0]>150 and max(r[0] for r in q[1])<.75 and max(r[1] for r in q[1])<.1,q)
     ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)

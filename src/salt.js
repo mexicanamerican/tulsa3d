@@ -37,7 +37,7 @@ UTT.push(...[[-3.7,-9.9,97],[-3.75,5.8,97],[-16.5,-12.6,98],[-1.4,-28.8,44]].fla
 const UTC=[[-44,-38,1],[-44,-26.8,-1],[-44,-24,1],[-44,-49,1],[-12,-31,-1],[-12,-36.5,1],[-12,-42,-1],[-12,-47.6,1],[-27,-28,1],[-27,-33.6,-1],[-27,-39.2,1],[-32.6,-30.8,-1],[-32.6,-42,1],[-32.6,-36.4,-1]];   // cars in the lot on the west side
 let saltG=null,utG=null;
 // every frame: is anyone near. The front room can be seen through its windows, so it is drawn from outside too
-function saltStep(){const p=camera.position,[a,b]=utL(p.x,-p.z);salt.near=Math.hypot(a,b);const ok=!!ROOMS.salt.ok;if(ok&&utFarM&&utFar.length){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of utFar)utFarM.setMatrixAt(i,M);utFarM.instanceMatrix.needsUpdate=true;utFar.length=0;shadowAt=null}
+function saltStep(){const p=camera.position,[a,b]=utL(p.x,-p.z);salt.near=Math.hypot(a,b);const ok=!!ROOMS.salt.ok;if(ok&&utFarM&&utFar.length){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of utFar)utFarM.setMatrixAt(i,M);utFar.length=0;shadowAt=null}
   if(utG)utG.visible=ok&&salt.near<2600;if(saltG){saltG.visible=ok&&(eye.in==='salt'||salt.near<42&&!eye.in);if(saltG.visible)SLM.uCam.value.set(p.x,p.y+U.uLc.value-PADS.salt.z,p.z)}
   const y=b>5.95;tunes.play('yoga',mode==='street'&&eye.in==='salt'?y?.6:.2:0,y?16e3:700)}   // om and a singing bowl in the yoga room, muffled through the wall from the front room
 const SLM={uCam:{value:new V3()},uSl:U.uSun,uDay:U.uDay,uN:U.uN,uZen:U.uZen,uHor:U.uHor,uSunC:U.uSunC,uSt:U.uSt,uFlA:U.uFlA,tS:{value:null}};

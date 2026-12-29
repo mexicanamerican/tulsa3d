@@ -28,7 +28,7 @@ const vbIn=(x,y)=>{const[a,b]=vbL(x,y);return a>-4.72&&a<0&&Math.abs(b)<8.5&&eg.
 let vbG=null,vbI=null,vbDraw=null,vbTick=null;
 const vbTall=()=>W/Hh<.8,VBSPOT=(a,b,z,la,lb,p,h=1.62)=>{const w=vbAt(a,b,z);return{x:w[0],y:w[1],z:w[2],h,a:Math.atan2(la-a,lb-b),p,in:'phb'}};
 // every frame: is anyone near
-function vbStep(dt){const p=camera.position,[a,b]=vbL(p.x,-p.z);vb.near=Math.hypot(a,b);vb.a=a;vb.b=b;const ok=!!ROOMS.phb.ok;if(ok&&vbFar.length&&utFarM){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of vbFar)utFarM.setMatrixAt(i,M);utFarM.instanceMatrix.needsUpdate=true;vbFar.length=0;shadowAt=null}
+function vbStep(dt){const p=camera.position,[a,b]=vbL(p.x,-p.z);vb.near=Math.hypot(a,b);vb.a=a;vb.b=b;const ok=!!ROOMS.phb.ok;if(ok&&vbFar.length&&utFarM){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of vbFar)utFarM.setMatrixAt(i,M);vbFar.length=0;shadowAt=null}
   if(vbG)vbG.visible=ok&&vb.near<2800;if(vbI)vbI.visible=ok&&(eye.in==='phb'||!eye.in&&vb.near<75);if(ok&&vbTick)vbTick(dt)}
 // where the tour and the links set you down. Heights are worked out when needed, because the hill isn't ready while the page is loading
 const VBSPOTS={

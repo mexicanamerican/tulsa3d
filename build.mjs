@@ -32,7 +32,7 @@ const BY = `Created by ${MAKER.link ? `<a href="${MAKER.link}" target="_blank" r
 // Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
 const keep = (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
 fs.mkdirSync(OUT + 'f'); fs.mkdirSync(OUT + 'sound');
-const PARTS = ['shaders', 'slope', 'recipes', 'city', 'people', 'arena', 'cars', 'street', 'cains', 'philtower', 'philcade', 'pythian', 'bluedome', 'church','mayo','depot', 'salt', 'philbrook', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
+const PARTS = ['shaders', 'slope', 'tiles', 'recipes', 'city', 'people', 'arena', 'cars', 'street', 'cains', 'philtower', 'philcade', 'pythian', 'bluedome', 'church','mayo','depot', 'salt', 'philbrook', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
 const ROOMS = fs.readdirSync('src/rooms').filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 // The parts and the rooms share one set of names, so they stay as written and only the insides of functions are shortened.
 // Checking them all together first catches a name used twice.
@@ -50,7 +50,7 @@ function packed() {
   return gzipSync(JSON.stringify(D), { level: 9 });
 }
 const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
-const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => read(`src/${f}.js`)).join('\n')));
+const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => f === 'history' ? read('src/history.js').replace(/,\s*from:\[[\s\S]*?\]\}/g, '}') : read(`src/${f}.js`)).join('\n'))); // the sources of the histories stay in the repo, the page doesn't show them
 fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
 fs.writeFileSync(OUT + '_headers', '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
