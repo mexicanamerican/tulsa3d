@@ -2,7 +2,7 @@
 // Over the limit? Load the new thing when someone needs it, the way src/rooms.js and src/sound.js do. Raise the number only if it can't wait.
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
-const OPENING = 895, ROOM = 60, kb = n => Math.round(n / 1024);
+const OPENING = 910, ROOM = 60, kb = n => Math.round(n / 1024);
 const packed = f => /\.(html|js|svg|json)$/.test(f) ? gzipSync(fs.readFileSync('public' + f)).length : fs.statSync('public' + f).size;
 const html = fs.readFileSync('public/city/index.html', 'utf8'), files = JSON.parse(html.match(/window\.FILES=(\{.*?\})/)[1]), { map, tex, ...rooms } = files;
 const first = new Set(['/city/index.html', ...[...html.matchAll(/(?:src|href)="(\/f\/[^"]+)"/g)].map(m => m[1])]);

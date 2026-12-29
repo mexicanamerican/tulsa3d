@@ -16,7 +16,7 @@ function landUp(E){const un=(a,n)=>{const o=new Float32Array(n*n);for(let j=0;j<
   const up=(G,n,first,step)=>{const at=v=>clamp((v-first)/step,0,n-1),row=new Float32Array(n);let last=NaN;return(x,y)=>{if(y!==last){last=y;const v=at(y),j=Math.min(v|0,n-2),t=v-j,q=k=>clamp(k,0,n-1)*n;for(let i=0;i<n;i++)row[i]=cub(G[q(j-1)+i],G[q(j)+i],G[q(j+1)+i],G[q(j+2)+i],t)}const u=at(x),i=Math.min(u|0,n-2),q=k=>row[clamp(k,0,n-1)];return cub(q(i-1),q(i),q(i+1),q(i+2),u-i)}};
   const near=up(un(E[0],76),76,-1500,40),far=up(un(E[1],61),61,-6000,200);gnd=new Float32Array(LNN*LNN);
   for(let j=0;j<LNN;j++){const y=(j+.5)*LNC-LNW;for(let i=0;i<LNN;i++){const x=(i+.5)*LNC-LNW,w=ss(1300,1470,Math.max(Math.abs(x),Math.abs(y)));gnd[j*LNN+i]=w<=0?near(x,y):w>=1?far(x,y):lerp(near(x,y),far(x,y),w)}}
-  bare=gnd.slice();
+  vbLand();bare=gnd.slice();
   // the open buildings, and the stage, stand on level ground at the height of their front doors
   const box=(L,a0,a1,b0,b1)=>(x,y)=>{const[a,b]=L(x,y);return Math.hypot(Math.max(a0-a,0,a-a1),Math.max(b0-b,0,b-b1))},gl=(x,y)=>[(x-GC[0])*GU[0]+(y-GC[1])*GU[1],(x-GC[0])*GV[0]+(y-GC[1])*GV[1]];
   for(const[k,d,door,m,b,dz=0]of[['bok',(x,y)=>Math.max(0,Math.hypot(x-AC[0],y-AC[1])-98),pol(-29,112),14,48],['cains',box(cl,-1,44,0,41),cw(-3,VM),14,20],['phil',box(phL,0,43.5,-15,15),phW(-3,0),14,18],['dome',box(bdL,-9,9,-9,9),bdDW(9,0),14,16],['church',box(chL,-19,62,-30,33),chW(24.5,38),14,34],['mayo',box(myL,-23,22,-3,48),myW(0,-5),12,16],['green',box(gl,-33,33,-1,15),gp(0,16),13,16],['depot',box(dpL,-34,31,-21,22),dpW(0,0),7,15,-1.3],['salt',box(utL,-64,308,-214,69),utW(-3,0),4,40]]){

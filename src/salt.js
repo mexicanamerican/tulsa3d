@@ -4,7 +4,7 @@
 // Placed from the 2017 laser scan and the city map (tools/area.py, tools/utica.py), and from photographs of the front.
 // Positions in here: a runs east into the shop from its front wall, b runs north, z up from the sidewalk, in metres.
 const UT0=[2171,-2210],utW=(a,b)=>[UT0[0]+a,UT0[1]+b],utL=(x,y)=>[x-UT0[0],y-UT0[1]];
-const utNear=(x,y,k=0)=>x>UTX-k&&x<UTX+UTN*2.5+k&&y>UTY-k&&y<UTY+UTM_*2.5+k,utHi=(x,y)=>utNear(x,y)?HN*HN+((y-UTY)/HG|0)*UTN+((x-UTX)/HG|0):-1;   // its own patch of the height map
+const utNear=(x,y,k=0)=>x>UTX-k&&x<UTX+UTN*2.5+k&&y>UTY-k&&y<UTY+UTM_*2.5+k,utHi=(x,y)=>utNear(x,y)?HN*HN+((y-UTY)/HG|0)*UTN+((x-UTX)/HG|0):vbHi(x,y);   // its own patch of the height map
 const utFar=[];let utFarM=null;                                                     // the plain blocks that stand in for it
 const salt={near:1e9};
 // how high something is, over a rectangle or an outline, for walking and tapping

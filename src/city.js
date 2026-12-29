@@ -40,7 +40,7 @@ function loft(p0,z0,p1,z1,o,cap=true){for(let i=0;i<p0.length;i++){const j=(i+1)
 function dome(cx,cy,r,z,h,o,n=20,m=6){for(let k=0;k<m;k++){const a=k/m*1.5708,b=(k+1)/m*1.5708;loft(circ(cx,cy,r*Math.cos(a),n),z+h*Math.sin(a),circ(cx,cy,Math.max(.02,r*Math.cos(b)),n),z+h*Math.sin(b),o,false)}}
 // ---------- height map: tap-to-name, camera clearance, street collisions ----------
 const UTX=2095,UTY=-2440,UTN=160,UTM_=122;   // and a patch of its own for Utica Square, two miles out: its corner, and how many squares each way
-const HG=2.5,HN=1280,HO=1600,hmap=new Float32Array(HN*HN+UTN*UTM_),imap=new Uint16Array(HN*HN+UTN*UTM_),info=[null];
+const HG=2.5,HN=1280,HO=1600,hmap=new Float32Array(HN*HN+UTN*UTM_+148*138),imap=new Uint16Array(HN*HN+UTN*UTM_+148*138),info=[null];
 const hi=(x,y)=>{const i=(x+HO)/HG|0,j=(y+HO)/HG|0;return i<0||j<0||i>=HN||j>=HN?utHi(x,y):j*HN+i},heightAt=(x,y)=>{const k=hi(x,y);return k<0?0:hmap[k]};
 const HM=new Uint8Array(HRN*HRN*4),hcell=HR/HRN;     // colour + height, for reflections and sky occlusion
 function fill(rings,cell,org,n,f){let y0=1e9,y1=-1e9;for(const r of rings)for(const q of r){y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
@@ -137,7 +137,7 @@ function ground(D,scene){const g=new THREE.Mesh(groundMesh(),mat(GROUND));g.rend
 function suburbs(D,scene){const n=D.far.length/6,g=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),m=mat({color:`float sd=h1(floor(vI.xy*3.1));vec3 c=N.y>.5?mix(vec3(.15,.125,.11),vec3(.33,.30,.27),h1(vI.xy)):mix(vec3(.48,.43,.36),vec3(.30,.20,.15),sd);
     vec2 q=vec2(dot(vW.xz,vec2(N.z,-N.x)),vW.y);if(N.y<.5){vec2 g=q/vec2(3.4,3.3),f=fract(g);float w=max(fwidth(g.x),fwidth(g.y)),l=smoothstep(.4,1.2,w);float k=mix(step(.3,f.x)*step(f.x,.7)*step(.35,f.y)*step(f.y,.8),.2,l);float on=mix(step(h1(floor(g)+vI.xy),.34*uLit),.10*uLit,l)*pw(vI.xy);c=mix(c,vec3(.05),k*.8);glow+=k*on*mix(vec3(1.,.6,.28),vec3(1.,.85,.65),sd)*1.1;}
     diffuseColor.rgb=c;glow+=c*uN*vec3(.022,.014,.011);`,vd:'varying vec2 vI;',vm:'vI=instanceMatrix[3].xz;',fd:'varying vec2 vI;'}),im=new THREE.InstancedMesh(g,m,n),M=new THREE.Matrix4(),R=new THREE.Matrix4();
-  for(let i=0;i<n;i++){const[x,y,w,d,a,h]=D.far.slice(i*6,i*6+6);M.makeRotationY(a*Math.PI/180);R.makeScale(w,h,d);M.multiply(R);M.setPosition(x,0,-y);im.setMatrixAt(i,M);if(x>2109&&x<2478&&y>-2422&&y<-2142)utFar.push(i)}im.frustumCulled=false;utFarM=im;scene.add(im)}
+  for(let i=0;i<n;i++){const[x,y,w,d,a,h]=D.far.slice(i*6,i*6+6);M.makeRotationY(a*Math.PI/180);R.makeScale(w,h,d);M.multiply(R);M.setPosition(x,0,-y);im.setMatrixAt(i,M);if(x>2109&&x<2478&&y>-2422&&y<-2142)utFar.push(i);if(vbIns(...vbL(x,y))>-6)vbFar.push(i)}im.frustumCulled=false;utFarM=im;scene.add(im)}
 // ---------- lights: every glow in the scene is a point here, plus a painted map of the pools on the ground ----------
 const L={p:[],c:[],d:[]};const spots=[];             // position, colour, [size, kind, phase, 0]
 const light=(x,y,z,c,size=1,kind=0,ph=rnd())=>{L.p.push(x,LIFT===null?z:z+LIFT-land(x,y),-y);L.c.push(...c);L.d.push(size,kind,ph)};
