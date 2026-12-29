@@ -240,8 +240,8 @@ vec3 sun(vec3 p,vec3 n,vec3 L){float k=dot(n,L);if(k<=0.||L.y<=.01||p.x>6.2)retu
  if(L.x<0.){float t=-p.x/L.x;vec3 q=p+L*t;float o=(-1.9-q.x)/L.x;g=hole(q,0)*step(q.y+L.y*o,2.9);}
  return uSunC*k*g*uDay*(1.-uSt)*1.1;}
 vec3 lampAt(int i){return i==0?vec3(.62,2.50,1.75):i==1?vec3(2.85,2.45,4.05):i==2?vec3(3.95,2.45,4.05):i==3?vec3(4.7,2.6,-.4):vec3(5.0,2.6,4.7);}
-// the wall lamps in the yoga room: three on the long north wall, one at the back, two by the door side
-vec3 wl(int i){float f=float(i);return i<3?vec3(3.2+3.3*f,1.98,12.16):i<4?vec3(11.91,1.98,7.9):vec3(7.6+3.*(f-4.),1.98,6.24);}
+// the wall lamps in the yoga room: four on the long north wall, two by the door side
+vec3 wl(int i){float f=float(i);return i<4?vec3(2.4+2.8*f,1.98,12.16):vec3(7.6+3.*(f-4.),1.98,6.24);}
 vec3 irr(vec3 p,vec3 n,vec3 L){vec3 c,l;float d;
  if(p.x>6.22&&p.z<5.93){c=vec3(.13,.12,.105);for(int i=0;i<2;i++){l=vec3(7.3+1.5*float(i),2.9,3.7)-p;d=dot(l,l);c+=vec3(1.,.90,.74)*max(dot(n,l*inversesqrt(d))*.75+.25,0.)*1.5/(d+.9);}return c;}
  if(p.z>5.93){c=mix(WARM,vec3(1.),.35)*(.150+.03*n.y);for(int i=0;i<6;i++){l=wl(i)-p;d=dot(l,l);c+=vec3(1.,.60,.27)*max(dot(n,l*inversesqrt(d))*.7+.3,0.)*1.05/(d+.30);}
@@ -254,10 +254,20 @@ vec3 irr(vec3 p,vec3 n,vec3 L){vec3 c,l;float d;
  for(int i=0;i<3;i++){l=vec3(1.6+1.5*float(i),1.6,.64-.71*float(i))-p;d=dot(l,l);l*=inversesqrt(d);c+=s*max(dot(n,l)*.85+.15,0.)*(.3+.7*max(-dot(l.xz,GN),0.))*1.15/(d+1.);}
  return c+sun(p,n,L);}
 vec3 brick(vec2 q,out float e){vec2 s=vec2(.215,.074);float r=floor(q.y/s.y),x=q.x/s.x+mod(r,2.)*.5;vec2 f=vec2((.5-abs(fract(x)-.5))*s.x,(.5-abs(fract(q.y/s.y)-.5))*s.y);float w=fwidth(q.x)+fwidth(q.y),k=mix(h1(vec2(floor(x),r)),.5,smoothstep(.02,.12,w));e=(1.-smoothstep(.004,.013+w*.5,min(f.x,f.y)))*(1.-smoothstep(.02,.09,w));vec3 c=mix(vec3(.190,.068,.040),vec3(.360,.150,.090),k);c=mix(c,vec3(.10,.055,.045),step(.86,h1(vec2(floor(x),r)+9.))*.7);return mix(c,vec3(.330,.285,.235),e*.85)*(.80+.35*vn(q*3.1))*(.9+.2*vn(q*37.));}
+vec3 wash(vec3 c,vec2 u){float w=smoothstep(.56,.80,vn(u*vec2(.7,1.1)+4.)*.40+.30*vn(u*vec2(3.1,5.))+.30*vn(u*vec2(11.,17.)))*.48;return mix(c,vec3(.52,.45,.37)*(.8+.3*vn(u*23.)),w);}
+// what a mirror on the back wall sees: the room, worked out from its size
+vec3 room(vec3 q,vec3 R,vec3 L){vec3 lo=vec3(.5,.056,6.),hi=vec3(12.15,3.35,12.4),t3=max((lo-q)/R,(hi-q)/R);float t=min(t3.x,min(t3.y,t3.z));vec3 h=q+R*t,n,c,e=vec3(0.);float j;
+ if(t==t3.y){n=vec3(0.,-sign(R.y),0.);
+  if(R.y<0.){vec2 m=vec2((h.x-4.6)/1.98,(h.z-7.15)/1.32),i=floor(m+.5),d=abs(m-i)*vec2(1.98,1.32);c=mix(vec3(.400,.225,.100),vec3(.590,.375,.185),h1(vec2(floor(h.z/.083),floor(h.x/1.7))));if(i.x>-.5&&i.x<3.5&&i.y>-.5&&i.y<3.5&&d.x<.9&&d.y<.33){float k=mod(i.x*3.+i.y*2.,5.);c=k<.5?vec3(.050,.055,.062):k<1.5?vec3(.115,.075,.150):k<2.5?vec3(.030,.110,.115):k<3.5?vec3(.200,.085,.070):vec3(.070,.110,.060);}}
+  else c=min(abs(h.z-7.2),min(abs(h.z-9.2),abs(h.z-11.2)))<.14?vec3(.03):vec3(.47,.375,.26);}
+ else if(t==t3.z){n=vec3(0.,0.,-sign(R.z));c=wash(brick(h.xy,j),h.xy);for(int i=0;i<6;i++){vec3 w=wl(i);if(abs(w.z-h.z)<.5)e+=vec3(1.,.72,.40)*3.*smoothstep(.10,.05,length((h.xy-w.xy)*vec2(1.,.8)));}if(R.z<0.&&abs(h.x-5.2)<.45&&h.y<2.2)c=vec3(.05,.03,.02);}
+ else{n=vec3(1.,0.,0.);c=vec3(.50,.475,.43);float w=h.z-6.5;if(w>0.&&w<3.8&&h.y<1.86){vec2 g=vec2(w/.76,(h.y-.15)/.565);float b=step(.05,abs(fract(g.x+.5)-.5))*step(.035,abs(fract(g.y+.5)-.5));float r=h1(floor(vec2(g.x,h.y/.095)));vec3 s=g.x<2.?vec3(.04,.035,.035):r<.3?vec3(.045,.060,.120):r<.5?vec3(.300,.055,.045):vec3(.45,.41,.36);c=mix(c,s,b);}
+  if(w>.03&&w<3.8&&h.y>2.1&&h.y<2.82&&abs(fract((w-.03)/.955)-.44)<.42)e=(sky()*1.5+vec3(.25,.28,.30)*uDay)*uDay;if(h.z>10.62&&h.z<12.2&&h.y<1.95)c=vec3(.022);}
+ return c*irr(h+n*.02,n,L)+e;}
 void main(){vec3 p=vec3(vP.x-${UT0[0]}.,vP.y,-vP.z+${-UT0[1]}.),n0=normalize(vN),V=normalize(uCam-vP);if(dot(n0,V)<0.)n0=-n0;vec3 n=vec3(n0.x,n0.y,-n0.z),v=vec3(V.x,V.y,-V.z),L=vec3(uSl.x,uSl.y,-uSl.z);int K=int(vB.x+.5);float ao=vB.y,gl=0.,al=1.;vec2 u=vU;vec3 c=vec3(.5),e=vec3(0.);float F=pow(1.-max(dot(n,v),0.),5.),fx=fwidth(u.x)+fwidth(u.y);
  if(K==0){ // concrete, stained brown and worn
   float a=vn(p.xz*.55)*.5+.5*vn(p.xz*1.9+3.),b=vn(vec2(p.x*3.+vn(p.xz*2.)*2.,p.z*9.)),d=vn(p.xz*41.);c=mix(vec3(.120,.066,.034),vec3(.345,.225,.135),smoothstep(.2,.8,a*.7+b*.3));c=mix(c,vec3(.42,.34,.26),smoothstep(.66,.9,vn(p.xz*1.3+11.))*.35);c*=.86+.26*d;c*=1.-.40*mR(vn(p.xz*.37+vn(p.xz*2.1)*.6+20.)-.5,.004+fx*.01)*step(.5,vn(p.xz*.23+4.));gl=.32;}
- else if(K==1){float j;c=brick(u,j);ao*=mix(.75,1.,smoothstep(0.,.5,p.y));}
+ else if(K==1){float j;c=brick(u,j);if(p.z>5.93)c=wash(c,u);ao*=mix(.75,1.,smoothstep(0.,.5,p.y));}
  else if(K==2){c=vec3(.500,.475,.430)*(.95+.07*vn(u*2.3));ao*=mix(.75,1.,smoothstep(0.,.4,p.y));}
  else if(K==3){c=vec3(.020,.019,.018)*(.8+.4*vn(u*1.3));}
  else if(K==4){c=mix(vec3(.018,.014,.011),vec3(.050,.036,.024),vn(vec2(u.x*3.,u.y*26.))*.6+.4*vn(vec2(u.x*24.,u.y*2.)));gl=.14;}
@@ -284,7 +294,7 @@ void main(){vec3 p=vec3(vP.x-${UT0[0]}.,vP.y,-vP.z+${-UT0[1]}.),n0=normalize(vN)
  else if(K==26){ // cold bottles of water behind a glass door
   vec2 g=u/vec2(.078,.245),f=fract(g);float x=abs(f.x-.5),b=step(x,f.y<.62?.38:f.y<.74?mix(.38,.15,(f.y-.62)/.12):.15)*step(f.y,.86),r=h1(floor(g)+4.);vec3 q=mix(vec3(.38,.58,.68),vec3(.80,.90,.94),smoothstep(.30,.05,abs(x-.12)));q=mix(q,r<.6?vec3(.06,.22,.42):vec3(.10,.36,.30),step(.24,f.y)*step(f.y,.46));q=mix(q,vec3(.85),step(.77,f.y));c=mix(vec3(.16,.19,.21),q,b)*(1.-.6*step(.93,f.y));e=c*(.55+.45*smoothstep(0.,1.,u.y));gl=.35;}
  else if(K==25){vec2 i=vec2(floor((p.z-6.5)/.76),floor((p.y-.045)/.095));float r=h1(i+2.3),f=fract((p.y-.045)/.095);vec3 q=r<.24?vec3(.045,.060,.120):r<.42?vec3(.300,.055,.045):r<.60?vec3(.500,.460,.400):r<.76?vec3(.110,.150,.200):vec3(.190,.180,.185);float t=step(.62,fract(p.z*5.5+r*3.))*step(.35,r)*.6;c=mix(q,vec3(.46,.42,.36),t)*(.55+.55*sin(f*3.14159))*(.8+.35*vn(vP.xz*60.));}
- else if(K==24){c=mix(vec3(.050,.040,.032),vec3(.140,.085,.050),smoothstep(.2,1.9,u.y)*.6+.4*vn(u*2.3));gl=.55;}
+ else if(K==24){c=vec3(0.);e=room(p+vec3(-.01,0.,0.),reflect(-v,n),L)*vec3(.86,.88,.87);}
  else{c=vec3(.022,.021,.022)*(.8+.4*vn(vP.xy*30.));}
  vec3 o=c*irr(p+n*.012,n,L)*ao+e;
  if(gl>0.){vec3 R=reflect(-v,n);vec3 q=p+n*.02,s=vec3(0.);
@@ -347,13 +357,13 @@ function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,t
   // ----- the yoga room, from two photographs. It lies along the street next to the front room: in at the door, the white street wall with its cubbies and high windows is on the left -----
   const C0=.5,C1=12.15,D0=6.0,D1=12.4,Q=3.36;flat(C0,C1,D0,D1,.056,k.floor);flat(C0,C1,D0,D1,Q,k.black,1,false);wall(E_(C0),D0,D1,.05,Q,0,k.plaster);wall(W_(C1),-D1,-D0,.05,Q,0,k.brick);wall(S_(D1),C0,C1,.05,Q,0,k.brick);
   for(const[s0,s1,z]of[[-C1,-5.65,.05],[-4.75,-C0,.05],[-5.65,-4.75,2.2]])wall(N_(D0),s0,s1,z,Q,0,k.brick);for(const[s0,s1,z0,z1]of[[-5.77,-5.65,.05,2.32],[-4.75,-4.63,.05,2.32],[-5.77,-4.63,2.2,2.32]])bx(N_(D0),s0,s1,z0,z1,0,.05,k.plaster);
-  for(const[F,s0,s1]of[[W_(C1),-D1,-D0],[N_(D0),-C1,-5.77],[N_(D0),-4.63,-C0],[S_(D1),C0,C1]])bx(F,s0,s1,.055,.17,0,.03,k.wood);
+  for(const[F,s0,s1]of[[W_(C1),-D1,-D0],[N_(D0),-C1,-5.77],[N_(D0),-4.63,-C0],[S_(D1),C0,C1]])bx(F,s0,s1,.055,.20,0,.03,k.plaster,.55);
   // overhead: tan panels between black steel beams, open trusses across them, and spotlights hung from the beams
   for(let i=0;i<6;i++)for(const[b0,b1]of[[6.12,7.02],[7.38,9.02],[9.38,11.02],[11.38,12.28]])flat(.68+i*1.92,2.36+i*1.92,b0,b1,Q-.012,k.tan,1,false);
   for(const b of[7.2,9.2,11.2]){B(C0,C1,b-.09,b+.09,Q-.30,Q-.27,k.metal);B(C0,C1,b-.02,b+.02,Q-.27,Q,k.metal);B(C0,C1,b-.09,b+.09,Q-.04,Q,k.metal);for(let i=0;i<5;i++){const a=1.7+i*2.25+(b%1)*.6,t=i*2.1+b,q=[a+Math.cos(t)*.16,b+Math.sin(t)*.16,Q-.62];tube([[a,b,Q-.30],[a,b,Q-.44]],.014,k.metal,5);tube([[a-Math.cos(t)*.03,b-Math.sin(t)*.03,Q-.42],q],[.05,.065],k.metal,9);const e=[Math.cos(t)*.62,Math.sin(t)*.62,-.78];tube([q,q.map((v,n)=>v+e[n]*.004)],[.05,.001],k.bulb,9)}}
   for(let i=0;i<5;i++){const a=2.52+i*1.92;for(const z of[Q-.40,Q-.06])for(const o of[-.035,.035])tube([[a+o,D0,z],[a+o,D1,z]],.016,k.duct,5);const n=12;for(let j=0;j<n;j++){const b=q=>D0+(D1-D0)*q/n;tube([[a,b(j),j%2?Q-.06:Q-.40],[a,b(j+1),j%2?Q-.40:Q-.06]],.011,k.duct,4)}}
   // the wall lamps: a bare amber bulb on a black arm
-  for(const[F,l]of[[S_(D1),[3.2,6.5,9.8]],[W_(C1),[-7.9]],[N_(D0),[-7.6,-10.6]]])for(const c of l){bx(F,c-.055,c+.055,1.90,2.16,0,.03,k.metal);tube([F(c,2.10,.02),F(c,2.17,.13),F(c,2.12,.22)],.012,k.metal,5);const q=F(c,2.0,.22);lathe([q[0],q[1]],[[.03,2.13],[.045,2.09],[.03,2.08]],9,k.metal);lathe([q[0],q[1]],[[.01,1.90],[.05,1.94],[.062,2.0],[.04,2.06],[.02,2.09]],12,k.bulb)}
+  for(const[F,l]of[[S_(D1),[2.4,5.2,8.0,10.8]],[N_(D0),[-7.6,-10.6]]])for(const c of l){bx(F,c-.055,c+.055,1.90,2.16,0,.03,k.metal);tube([F(c,2.10,.02),F(c,2.17,.13),F(c,2.12,.22)],.012,k.metal,5);const q=F(c,2.0,.22);lathe([q[0],q[1]],[[.03,2.13],[.045,2.09],[.03,2.08]],9,k.metal);lathe([q[0],q[1]],[[.01,1.90],[.05,1.94],[.062,2.0],[.04,2.06],[.02,2.09]],12,k.bulb)}
   // the white street wall: cubbies of blankets and pillows under a row of high windows, then a black curtain on a rail
   {const F=E_(C0),s0=6.5,s1=10.3,D=.44,n=5,w=(s1-s0)/n;for(let i=0;i<=n;i++)bx(F,s0+i*w-.03,s0+i*w+.03,.055,1.86,0,D,k.plaster);bx(F,s0-.03,s1+.03,.055,.15,0,D,k.plaster);bx(F,s0-.06,s1+.06,1.84,1.90,0,D+.03,k.plaster);
     for(let i=0;i<n;i++){const a=s0+i*w+.03,b=a+w-.06;wall(F,a,b,.15,1.84,.012,k.skin);if(i<2){bx(F,a,b,1.36,1.40,0,D-.02,k.plaster);for(let j=0;j<4;j++)bx(F,a+.03+j*.165,a+.18+j*.165,1.40,1.64+(j*i%2)*.10,.06,.34,j%3===1?k.bark:k.carve);for(let j=0;j<4;j++){const c=a+.095+j*.17,q=F(c,0,.24);lathe([q[0],q[1]],[[.02,.16],[.080,.20],[.085,.7],[.080,1.14-(j*.31%.12)],[.02,1.18-(j*.31%.12)]],10,j%4===2?k.duct:k.skin)}}
@@ -361,10 +371,10 @@ function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,t
     for(let i=0;i<4;i++){const a=s0+.03+i*.955,b=a+.84;wall(F,a,b,2.10,2.82,.012,k.pane);for(const[p,q,y,z]of[[a-.05,a,2.05,2.87],[b,b+.05,2.05,2.87],[a-.05,b+.05,2.05,2.10],[a-.05,b+.05,2.82,2.87],[a+.40,a+.44,2.10,2.82]])bx(F,p,q,y,z,0,.05,k.plaster)}
     const c0=10.62,c1=12.2,m_=42;bx(F,c0-.08,c1+.1,1.98,2.04,0,.62,k.plaster);tube([[C0+.52,c0,1.93],[C0+.52,c1,1.93]],.014,k.metal,6);bx(F,c0-.08,c0-.03,.055,1.98,0,.10,k.plaster);
     for(let j=0;j<m_;j++){const q=t=>[C0+.52+.045*Math.sin(t*1.45+Math.sin(t*.5)),c0+(c1-c0)*t/m_],A=q(j),B_=q(j+1);qd([...A,.10],[...B_,.10],[...B_,1.92],[...A,1.92],k.skin,1)}}
-  // the far corner: the tall dark mirror leaning on the back wall, and a speaker up in the corner
-  {const b0=11.0,b1=11.72,P=(b,z,d=0)=>[C1-.30+.13*z-d,b,z+.06];qd(P(b1,.05,.03),P(b0,.05,.03),P(b0,1.95,.03),P(b1,1.95,.03),k.mirror,1,[[0,0],[1,0],[1,1.95],[0,1.95]]);for(const[a,b,z,q]of[[b0-.06,b0+.02,0,2.0],[b1-.02,b1+.06,0,2.0],[b0-.06,b1+.06,0,.08],[b0-.06,b1+.06,1.92,2.0]]){qd(P(b,z,.055),P(a,z,.055),P(a,q,.055),P(b,q,.055),k.metal);qd(P(a,z,0),P(a,z,.055),P(a,q,.055),P(a,q,0),k.metal);qd(P(b,z,.055),P(b,z,0),P(b,q,0),P(b,q,.055),k.metal)}
+  // the back wall: four tall mirrors in dark frames, hung in a row, and a speaker up in the corner
+  {const F=W_(C1);for(const b of[7.15,8.6,10.05,11.5]){const s0=-b-.31,s1=-b+.31,y=.30,z=2.32;wall(F,s0,s1,y,z,.03,k.mirror);for(const[p,q,u,v]of[[s0-.07,s0+.01,y-.07,z+.07],[s1-.01,s1+.07,y-.07,z+.07],[s0,s1,y-.07,y+.01],[s0,s1,z-.01,z+.07]])bx(F,p,q,u,v,0,.055,k.metal)}
     B(11.72,12.0,11.98,12.24,2.50,2.84,k.skin);const q=[11.71,12.11,2.62];for(let i=0;i<14;i++){const p=i/14*2*PI,r=(i+1)/14*2*PI,V=(t,R)=>[q[0],q[1]+Math.cos(t)*R,q[2]+Math.sin(t)*R];qd(V(p,.055),V(r,.055),V(r,.075),V(p,.075),k.sill)}}
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const a=4.6+i*1.98,b=7.15+j*1.32,c=(i*3+j*2)%5;if(i===3&&j===3)continue;const z=.062;qd([a-.90,b-.33,z],[a+.90,b-.33,z],[a+.90,b+.33,z],[a-.90,b+.33,z],k.mat,1,[[c,0],[c+.4,0],[c+.4,1],[c,1]]);if((i+j)%3===0){B(a-.98,a-.86,b+.38,b+.61,.06,.14,k.carve);B(a-.98,a-.86,b+.38,b+.61,.145,.225,k.carve)}}
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const a=4.6+i*1.98,b=7.15+j*1.32,c=(i*3+j*2)%5;const z=.062;qd([a-.90,b-.33,z],[a+.90,b-.33,z],[a+.90,b+.33,z],[a-.90,b+.33,z],k.mat,1,[[c,0],[c+.4,0],[c+.4,1],[c,1]]);if((i+j)%3===0){B(a-.98,a-.86,b+.38,b+.61,.06,.14,k.carve);B(a-.98,a-.86,b+.38,b+.61,.145,.225,k.carve)}}
   const m=K.mesh(new THREE.ShaderMaterial({uniforms:SLM,vertexShader:'attribute vec2 aB;attribute vec2 aU;varying vec2 vB,vU;varying vec3 vP,vN;void main(){vP=position;vN=normal;vB=aB;vU=aU;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SIFS,side:THREE.DoubleSide}));m.frustumCulled=false;saltG=new THREE.Group();saltG.add(m);
   // clock hands that keep Tulsa's time
   {const p=utW(A1-.045,2.42);for(const[l,w]of[[.17,.024],[.25,.016]]){const g=new THREE.PlaneGeometry(w,l+.03);g.translate(0,l/2-.01,0);const h=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(.012,.011,.010,1.);}'})),q=new THREE.Group();q.position.set(p[0],2.25,-p[1]);q.rotation.y=-PI/2;q.add(h);saltHands.push(h);saltG.add(q)}m.onBeforeRender=()=>{const t=hour%12;saltHands[0].rotation.z=-t*PI/6;saltHands[1].rotation.z=-(t%1)*2*PI}}

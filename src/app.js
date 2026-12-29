@@ -303,7 +303,7 @@ mayo:[{n:'The hall',s:'Up four steps',eye:E_('mhall'),pan:.008,x:'You came in un
 salt:[{n:'The front room',s:'1708 Utica Square',eye:E_('slobby'),pan:.006,x:'Two friends opened Salt in 2013. The name is from the book of Matthew: \u201cYou are the salt of the earth.\u201d They\u2019ve also been known to say come get salty with us.'},
  {n:'The good seats',s:'By the front door',eye:E_('sboard'),pan:.004,x:'Two big wooden hands, and yes, you sit in them. We carved our own version. Everybody takes a picture here. Go ahead, nobody\u2019s watching.'},
  {n:'The front desk',s:'Shoes off',eye:E_('sdesk'),pan:.006,x:'This is where you check in, and where you realize you forgot your towel. The waters are in the little fridge across from it.'},
- {n:'The yoga room',s:'It gets hot in here',eye:E_('sroom'),pan:.010,x:'Old brick, open steel, amber lamps. That tall mirror in the corner has seen some things.'},
+ {n:'The yoga room',s:'It gets hot in here',eye:E_('sroom'),pan:.010,x:'Old brick, open steel, amber lamps. Those four tall mirrors have seen some things.'},
  {n:'Blankets and pillows',s:'Along the street side',eye:E_('scub'),pan:.008,x:'Grab a blanket. Grab two, nobody\u2019s counting. The walls, lamps and cubbies come from real photos. The exact spacing is our best guess.'}],
 depot:[{n:'The waiting room',s:'The way it was built, in 1931',eye:E_('dhall'),pan:.006,x:'You came in off the Boston Avenue bridge. More than 60,000 people turned up to see this place open in May 1931, so finding a seat was probably tricky.'},
  {n:'The ticket windows',s:'East wall',eye:E_('dtick'),pan:.004,x:'At its busiest, 36 trains a day stopped here. The clock up there is on real Tulsa time, so if you\u2019re late, you\u2019re late.'},
