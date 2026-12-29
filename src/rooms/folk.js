@@ -44,22 +44,30 @@ function about(was){const p=camera.position,[x,y]=mode==='street'?[eg.x,eg.y]:fl
 const tooHigh=()=>camera.position.y>260&&!flight||eye.in;
 let herdN=0,herdAt=null,flowN=0,flowAt=null;
 function gather(){if(herdN++%12||tooHigh())return;const A=about(herdAt),{fresh,off,open,ahead}=A;herdAt=A;
-  const free=walkers.filter(w=>w.e!==undefined&&!w.flag),R_=WALKR-10,near=free.filter(w=>off(w.x,w.y)<R_),street=near.filter(w=>open(w.x,w.y)),need=Math.max(CROWD-near.length,CROWD*.6-street.length|0);if(need<=0)return;
+  const free=walkers.filter(w=>w.e!==undefined&&!w.flag),R_=WALKR-10,near=free.filter(w=>off(w.x,w.y)<R_),street=near.filter(w=>open(w.x,w.y)),need=Math.max(CROWD-near.length,CROWD*.45-street.length|0);if(need<=0)return;
   const far=free.filter(w=>off(w.x,w.y)>WALKR+30&&A.eyeOff(w.x,w.y)>WALKR+30),S=[];
   for(let i=0;i<ENDS.length;i+=2){const[t]=onto(A.x,A.y,ENDS[i],ENDS[i+1]),a=ENDS[i],b=ENDS[i+1];if(off(lerp(a[0],b[0],t),lerp(a[1],b[1],t))<R_)S.push(i)}if(!S.length)return;
   for(const w of far.slice(0,fresh?need:Math.min(need,5)))for(let n=0;n<24;n++){const i=S[luck()*S.length|0],a=ENDS[i],b=ENDS[i+1],t=luck(),X=lerp(a[0],b[0],t),Y=lerp(a[1],b[1],t),d=off(X,Y),front=ahead(X,Y),o=d<WALKR+25&&open(X,Y);
-    if(d<5||d>WALKR+25||!fresh&&front&&o&&d<WALKR+2||!o&&luck()<.85||fresh&&(!front&&luck()<.5||luck()*150<d)||free.some(q=>Math.abs(q.x-X)+Math.abs(q.y-Y)<3))continue;
-    const k=off(...a)<off(...b)?0:1,e=i+(d>50===luck()<.75?k:1-k);Object.assign(w,{x:X,y:Y,e,cross:false,to:undefined,rest:0});atEnd(w);w.h=Math.atan2(w.ty-Y,w.tx-X);break}}   // from far off, most come your way
+    if(d<5||d>WALKR+25||Math.hypot(b[0]-a[0],b[1]-a[1])<30||!fresh&&front&&o&&d<WALKR+2||!o&&luck()<.85||fresh&&(!front&&luck()<.5||luck()*150<d)||free.some(q=>Math.abs(q.x-X)+Math.abs(q.y-Y)<7))continue;
+    const k=off(...a)<off(...b)?0:1,e=i+(d>50===luck()<.75?k:1-k);Object.assign(w,{x:X,y:Y,e,cross:false,to:undefined,rest:0,sx:0,sy:0});{const q=laneAt(w,e);w.x+=q[0]-ENDS[e][0];w.y+=q[1]-ENDS[e][1]}atEnd(w);w.h=Math.atan2(w.ty-Y,w.tx-X);break}}   // from far off, most come your way
 // the nearest point of a stretch: how far along it, and how far away
 function onto(x,y,a,b){const u=b[0]-a[0],v=b[1]-a[1],t=clamp(((x-a[0])*u+(y-a[1])*v)/(u*u+v*v||1),0,1);return[t,Math.hypot(a[0]+u*t-x,a[1]+v*t-y)]}
 const alongWay=(r,x,y)=>{let s=0,d=1e9;for(let i=1;i<r.p.length;i++){const[t,q]=onto(x,y,r.p[i-1],r.p[i]);if(q<d){d=q;s=lerp(r.L[i-1],r.L[i],t)}}return[s,d]};
 const spot=(r,s)=>{let i=1;while(i<r.L.length-1&&r.L[i]<s)i++;const a=r.p[i-1],b=r.p[i],l=r.L[i]-r.L[i-1]||1,t=(s-r.L[i-1])/l;return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),(b[0]-a[0])/l,(b[1]-a[1])/l,r.z?lerp(r.z[i-1],r.z[i],t):0]};
 // the lights, in step with the lamps on the masts in street.js. For someone going this way: under .42 is green, under .48 yellow, then red
 const lightFor=(dx,dy)=>(U.uT.value/38+(Math.abs(dx*.919+dy*.394)>.5?.5:0))%1;
-const walkSign=(w,q)=>{if(!SIGS.some(g=>Math.hypot(g[0]-w.x,g[1]-w.y)<g[2]+22))return 0;const l=Math.hypot(q[0]-w.x,q[1]-w.y)||1,p=lightFor((q[0]-w.x)/l,(q[1]-w.y)/l);return p<.16?luck():(1-p)*38+luck()*2.5};
+const mayCross=(e,q)=>{if(!SIGS.some(g=>Math.hypot(g[0]-e[0],g[1]-e[1])<g[2]+22))return true;const l=Math.hypot(q[0]-e[0],q[1]-e[1])||1;return lightFor((q[0]-e[0])/l,(q[1]-e[1])/l)<.33};
+// those near you make room for each other: a step to the side for someone coming, a slower pace behind someone slow. The step is never so big that it leaves the sidewalk
+function giveWay(dt){const p=camera.position,W=walkers.filter(w=>w.e!==undefined&&(w.x-p.x)**2+(w.y+p.z)**2<6400),k=Math.exp(-dt*1.6);for(const w of W){w.sx=(w.sx||0)*k;w.sy=(w.sy||0)*k;w.slow=1}
+  for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const a=W[i],b=W[j];let x=b.x+b.sx-a.x-a.sx,y=b.y+b.sy-a.y-a.sy,d=Math.hypot(x,y);if(d>2.2)continue;
+    const same=Math.cos(a.h-b.h)>.5;if(same){const f=x*Math.cos(a.h)+y*Math.sin(a.h),s=Math.abs(y*Math.cos(a.h)-x*Math.sin(a.h));if(s<.7){const w=f>0?a:b,o=f>0?b:a;if(!(o.rest>0))w.slow=Math.min(w.slow,o.v/w.v,d<1.3?.75:1)}}
+    if(d<1.15){if(d<.02){x=.01;y=.02;d=.0224}
+      // mostly sideways, so nobody is pushed along or held up
+      const h=a.h,u=-Math.sin(h),v=Math.cos(h),side=(x*u+y*v)||((a.id&1)-.5),g=Math.sign(side)*(1.15-d)*dt*4;a.sx-=u*g;a.sy-=v*g;b.sx+=u*g;b.sy+=v*g}}
+  for(const w of W){const m=Math.hypot(w.sx,w.sy);if(m>.75){w.sx*=.75/m;w.sy*=.75/m}}}
 const stopsOn=r=>r.stops||(r.stops=SIGS.flatMap(g=>{const[s,d]=alongWay(r,g[0],g[1]);return d<g[2]&&spot(r,s)[4]<1?[{s,h:g[2]+8.4}]:[]}));
 // what a driver looks out for besides the car in front: the light, and someone coming from the side. Of two who meet, one always gives way
-function heed(c,want){for(const g of stopsOn(c.r)){const gap=(g.s-c.s)*c.dir-g.h;if(gap<-2||gap>50||c.dx===undefined)continue;const p=lightFor(c.dx,c.dy);if(p>=.42&&!(p<.48&&gap<c.v*c.v/11))want=Math.min(want,gap<.6?0:Math.sqrt(6*gap))}
+function heed(c,want){for(const g of stopsOn(c.r)){const gap=(g.s-c.s)*c.dir-g.h;if(gap<-5||gap<-.5&&c.v>2||gap>50||c.dx===undefined)continue;const p=lightFor(c.dx,c.dy);if(p>=.42&&!(p<.48&&gap<c.v*c.v/11))want=Math.min(want,gap<.6?0:Math.sqrt(6*gap))}
   if(c.px!==undefined&&c.pz<1&&flowAt&&flowAt.off(c.px,c.py)<230){const n=cars.indexOf(c);for(let i=0;i<n;i++){const q=cars[i];if(q.px===undefined||q.pz>1||q.r===c.r&&!q.turn&&!c.turn||Math.abs(q.px-c.px)+Math.abs(q.py-c.py)>40)continue;if(Math.abs(q.dx*c.dy-q.dy*c.dx)<.35)continue;
     for(const t of[0,.8,1.6]){const X=q.px+q.dx*q.v*t-c.px,Y=q.py+q.dy*q.v*t-c.py,a=X*c.dx+Y*c.dy,b=Math.abs(Y*c.dx-X*c.dy);if(a>0&&a<8+c.v*c.v/11&&b<3.4){want=Math.min(want,a<8?0:c.v*.5);break}}}}
   return want}

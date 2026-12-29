@@ -13,16 +13,17 @@ const openGround=(x,y)=>heightAt(x,y)<.6,lobbyFloor=(x,y)=>{const z=footing(x,y,
 function corners(i){const e=ENDS[i];return e.near||(e.near=ENDS.map((q,k)=>k).filter(k=>{if(k>>1===i>>1)return false;const q=ENDS[k],d=Math.hypot(q[0]-e[0],q[1]-e[1]);return d<28&&clearWay(...e,q[0],q[1],openGround)}))}
 function nextPlace(w){
   if(w.home){for(let n=0;n<8;n++){const t=luck()*6.283,r=1.5+luck()*w.far,X=w.home[0]+Math.cos(t)*r,Y=w.home[1]+Math.sin(t)*r;if(clearWay(w.x,w.y,X,Y,w.in?lobbyFloor:openGround)){w.tx=X;w.ty=Y;return}}w.rest=3+luck()*5;return}
-  // over the street: from the end of the sidewalk, unless the way is clear from where they stand
-  const over=()=>{w.e=w.to;w.to=undefined;w.cross=true;[w.tx,w.ty]=ENDS[w.e]};if(w.to!==undefined)return over();
-  if(!w.cross){const c=corners(w.e);if(c.length&&luck()<.85){w.to=c[luck()*c.length|0];if(ROOMS.folk.ok)w.rest=walkSign(w,ENDS[w.to]);if(clearWay(w.x,w.y,...ENDS[w.to],openGround))return over();[w.tx,w.ty]=ENDS[w.e];return}}
+  if(w.to!==undefined){w.e=w.to;w.to=undefined;w.cross=true;return atEnd(w)}   // from the very corner
+  if(!w.cross){const e=ENDS[w.e],c=corners(w.e).filter(k=>{const q=ENDS[k];return Math.hypot(q[0]-e[0],q[1]-e[1])<12||!ROOMS.folk.ok||mayCross(e,q)});   // around the corner, or over the street that has the light. Nobody stands and waits
+    if(c.length&&luck()<.96){w.to=c[luck()*c.length|0];const q=ENDS[w.to];if(clearWay(w.x,w.y,...laneAt(w,w.to),openGround)){w.e=w.to;w.to=undefined;w.cross=true;atEnd(w)}else[w.tx,w.ty]=e;return}}
   w.cross=false;w.e^=1;atEnd(w)}
-// everyone has their own spot to stand near a corner, a few steps back along the sidewalk. People cross with the light, so the cars get their turn
-const atEnd=w=>{const a=ENDS[w.e],b=ENDS[w.e^1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),s=Math.min(w.id*.61%1*4,l*.2)/l;w.tx=lerp(a[0],b[0],s);w.ty=lerp(a[1],b[1],s)};
+// where in the width of the sidewalk they walk: people going one way keep to one half, the rest to the other
+const laneAt=(w,e)=>{const q=ENDS[e],r=ENDS[e&~1].room||0,h=w.id*.37%1,k=e&1?-.2+h*(r*.5+.1):r*.5+.15+h*Math.max(0,r*.5-.15),o=q.out;return[q[0]+o[0]*Math.min(k,r),q[1]+o[1]*Math.min(k,r)]};
+const atEnd=w=>{[w.tx,w.ty]=laneAt(w,w.e)};
 function crowdOnFoot(){const W=[],R_=roads.filter(r=>!r.z&&r.c>0&&r.c<5&&Math.hypot(...r.p[0])<1400);
   // a sidewalk that would run down the middle of another street, as beside a divided one, is no sidewalk
   const inRoad=(x,y,own)=>R_.some(r=>{if(r===own)return false;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],u=r.p[i][0]-a[0],v=r.p[i][1]-a[1],t=clamp(((x-a[0])*u+(y-a[1])*v)/(u*u+v*v||1),0,1);if(Math.hypot(x-a[0]-u*t,y-a[1]-v*t)<r.w/2-.2)return true}return false});
-  for(const r of roads){if(r.z||r.c<1||r.c>3)continue;for(let i=1;i<r.p.length;i++){let a=r.p[i-1];const b=r.p[i];let l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<40)continue;a=[lerp(a[0],b[0],13/l),lerp(a[1],b[1],13/l)];if(Math.hypot(...a)>1080)continue;const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;l-=26;for(const s of[-1,1]){const o=r.w/2+2.1,p=[a[0]-dy*o*s,a[1]+dx*o*s],q=[p[0]+dx*l,p[1]+dy*l],n=ENDS.length;if(!clearWay(...p,...q,openGround)||[.2,.35,.5,.65,.8].filter(t=>inRoad(lerp(p[0],q[0],t),lerp(p[1],q[1],t),r)).length>1)continue;ENDS.push(p,q);   // some sidewalks run under a building
+  for(const r of roads){if(r.z||r.c<1||r.c>3)continue;for(let i=1;i<r.p.length;i++){let a=r.p[i-1];const b=r.p[i];let l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<40)continue;a=[lerp(a[0],b[0],13/l),lerp(a[1],b[1],13/l)];if(Math.hypot(...a)>1080)continue;const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;l-=26;for(const s of[-1,1]){const o=r.w/2+2.1,p=[a[0]-dy*o*s,a[1]+dx*o*s],q=[p[0]+dx*l,p[1]+dy*l],n=ENDS.length;if(!clearWay(...p,...q,openGround)||[.2,.35,.5,.65,.8].filter(t=>inRoad(lerp(p[0],q[0],t),lerp(p[1],q[1],t),r)).length>1)continue;p.out=q.out=[-dy*s,dx*s];p.room=0;for(const m of[.6,1.2,1.8,2.4]){const at=(c,k)=>[c[0]-dy*s*k,c[1]+dx*s*k];if(!clearWay(...at(p,m+.35),...at(q,m+.35),openGround))break;p.room=m}ENDS.push(p,q);   // some sidewalks run under a building
 
     const k=Math.hypot(...a)>640||luck()<.35?0:luck()<.5?1:3;for(let j=0;j<k;j++){const t=luck(),e=n+(luck()<.5?0:1);W.push(person(lerp(p[0],q[0],t),lerp(p[1],q[1],t),{e,tx:ENDS[e][0],ty:ENDS[e][1],rest:luck()<.12?luck()*6:0,h:Math.atan2(ENDS[e][1]-p[1]-dy*l*t,ENDS[e][0]-p[0]-dx*l*t)}))}}}}
   for(let i=0;i<(touch?46:90);i++){const a=-22-luck()*112,k=7+luck()*16,p=pol(a,rGl(a)-k);if(bowlD(...p)<31||a<-37&&a>-79&&k<12||!lobbyFloor(...p))continue;W.push(person(...p,{home:p,far:7,v:.8+luck()*.4,z:ZL,in:1}))}
@@ -30,13 +31,13 @@ function crowdOnFoot(){const W=[],R_=roads.filter(r=>!r.z&&r.c>0&&r.c<5&&Math.hy
   for(let i=W.length-1;i>0;i--){const j=luck()*(i+1)|0;[W[i],W[j]]=[W[j],W[i]]}
   {const e=luck()*ENDS.length|0,a=ENDS[e],b=ENDS[e^1],t=luck();flagGuy=person(lerp(a[0],b[0],t),lerp(a[1],b[1],t),{e,tx:a[0],ty:a[1],rest:0,v:1.3,h:Math.atan2(a[1]-b[1],a[0]-b[0]),flag:1});W.unshift(flagGuy)}
   walkers.push(...W)}
-const WALKN=touch?120:190,WALKR=touch?130:180,CROWD=touch?80:120,crossing=[];   // crossing: who is in the road near you, so cars can wait
-function stroll(dt){const M=_m,p=camera.position,drawn=ROOMS.folk.ok&&folkG,L=[],R2=WALKR**2,ez=1-Math.exp(-dt*7),you=mode==='street'?eg:null;crossing.length=0;if(ROOMS.folk.ok)gather();
+const WALKN=touch?120:190,WALKR=touch?130:180,CROWD=touch?34:56,crossing=[];   // crossing: who is in the road near you, so cars can wait
+function stroll(dt){const M=_m,p=camera.position,drawn=ROOMS.folk.ok&&folkG,L=[],R2=WALKR**2,ez=1-Math.exp(-dt*7),you=mode==='street'?eg:null;crossing.length=0;if(ROOMS.folk.ok){gather();giveWay(dt)}
   for(const w of walkers){if(w.nt&&U.uN.value<.35)continue;let go=0;
-    if(!w.nt){if(w.rest>0)w.rest-=dt;else{const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.08){nextPlace(w);if(w.home)w.rest=1+luck()*9;else if(!w.cross&&luck()<.2)w.rest=1+luck()*4}else{const s=Math.min(d,w.v*dt);w.x+=dx/d*s;w.y+=dy/d*s;go=1;w.ph=(w.ph||0)+s;let t=Math.atan2(dy,dx)-w.h;t-=Math.round(t/6.28319)*6.28319;w.h+=t*ez;if(!w.home&&!w.cross&&luck()<dt*.012)w.rest=2+luck()*6}}
+    if(!w.nt){if(w.rest>0)w.rest-=dt;else{const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.08){nextPlace(w);if(w.home)w.rest=1+luck()*9;else if(!w.cross&&luck()<.2)w.rest=1+luck()*4}else{const s=Math.min(d,w.v*(w.slow||1)*dt);w.x+=dx/d*s;w.y+=dy/d*s;go=1;w.ph=(w.ph||0)+s;let t=Math.atan2(dy,dx)-w.h;t-=Math.round(t/6.28319)*6.28319;w.h+=t*ez;if(!w.home&&!w.cross&&luck()<dt*.003)w.rest=2+luck()*4}}
       w.amp+=(go-w.amp)*ez}
     const X=w.x-p.x,Y=w.y+p.z;if(X*X+Y*Y+p.y*p.y>R2)continue;if(w.cross&&w.amp>.3)crossing.push(w);if(!drawn)continue;
-    let x=w.x,y=w.y;if(w.e!==undefined){const k=.18+w.id*.37%1*.4;x+=Math.sin(w.h)*k;y-=Math.cos(w.h)*k}   // they keep to the right
+    let x=w.x,y=w.y;if(w.sx){x+=w.sx;y+=w.sy}
     if(you&&Math.abs(p.y-w.z-1.7)<1){const d=Math.hypot(X,Y);if(d<1.3&&d>.01){x+=X/d*(1.3-d);y+=Y/d*(1.3-d)}}   // they step around you
     L.push([X*X+Y*Y+(p.y-1.6)**2,w,x,y])}
   if(!drawn)return;for(const f of folkIM)f.near.count=f.far.count=0;L.sort((a,b)=>a[0]-b[0]);let near=0;
