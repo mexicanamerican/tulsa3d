@@ -21,7 +21,8 @@ const nextFrame=()=>TEST&&!LAZY?Promise.resolve():new Promise(r=>requestAnimatio
 const someoneWaits=()=>Object.values(ROOMS).some(r=>r.soon&&!r.ok);
 // a free moment: the next frame, or if the camera is on its way somewhere, the first one after it gets there. Unless that is where it's going
 const freeMoment=async()=>{do await nextFrame();while(!someoneWaits()&&(flight||blend||glide||go))};
-const fetchRoom=k=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=FILES[k];s.onload=ok;s.onerror=()=>{s.remove();no(Error('could not load '+FILES[k]))};document.head.append(s)});
+// a file asked for in the seconds while an update goes out can come back missing, and the browser would remember that. So the second try uses a fresh address
+const fetchRoom=(k,again='')=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=FILES[k]+again;s.onload=ok;s.onerror=()=>{s.remove();again?no(Error('could not load '+FILES[k])):fetchRoom(k,'?'+Date.now()).then(ok,no)};document.head.append(s)});
 async function openRoom(k){const r=ROOMS[k];if(!r.here){await fetchRoom(k);r.here=true}
   if(!r.built){for(const f of r.up()){await freeMoment();f();for(const g of r.what())if(g)g.visible=false}r.built=true}
   // its materials are prepared by the graphics chip on the side, then each piece is drawn once, very small

@@ -18,7 +18,7 @@ with sync_playwright() as p:
             if s=='fail': r.abort()
             elif s=='hold': held.append(r)
             else: r.continue_()
-        g.route('**/f/*.js',room); g.add_init_script('window.__test=1;window.__lazy=1'); g.goto(U+path); g.wait_for_function('window.city',timeout=120000); return g
+        g.route('**/f/*.js*',room); g.add_init_script('window.__test=1;window.__lazy=1'); g.goto(U+path); g.wait_for_function('window.city',timeout=120000); return g
     held=[]
     def let_go():
         for r in held: r.continue_()
