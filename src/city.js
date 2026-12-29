@@ -1,6 +1,8 @@
 // ---------- unpack the map ----------
 async function unpack(){const r=await fetch(FILES.map);if(!r.ok)throw Error('map '+r.status);
-  return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}
+  const D=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()),C=D.far,F=[];
+  // the plain houses come neighbor by neighbor, each one's place given as steps from the last (see build.mjs)
+  for(let i=0,x=0,y=0;i<C[0].length;i++){x+=C[0][i];y+=C[1][i];F.push(x,y,C[2][i],C[3][i],C[4][i],C[5][i])}D.far=F;return D}
 const dec=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/5,y/5])}return o};
 const area=p=>{let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return s/2};
 const ring=a=>{const p=dec(a),n=p.length-1;if(p.length>3&&p[0][0]===p[n][0]&&p[0][1]===p[n][1])p.pop();return p};
@@ -58,7 +60,8 @@ function heightTextures(){const tex=(d,n,f,mip,lf)=>{const t=new THREE.DataTextu
   const DX=new Int32Array(40),DY=new Int32Array(40),DD=new Float64Array(40);let c=0;for(let t=0;t<8;t++)for(const d of[1,2,4,8,15]){DX[c]=Math.round(Math.cos(t*.7854)*d);DY[c]=Math.round(Math.sin(t*.7854)*d);DD[c++]=d*5}
   for(let j=0;j<S;j++)for(let i=0;i<S;i++){let s=0;for(let c=0;c<40;){let q=0;for(const e=c+5;c<e;c++){const X=i+DX[c],Y=j+DY[c];if(X<0||Y<0||X>=S||Y>=S)continue;const v=h[Y*S+X]/DD[c];if(v>q)q=Math.fround(v)}s+=q*q/(1+q*q)}ao[j*S+i]=255*(1-.70*s/8)}U.uAO.value=tex(ao,S,THREE.RedFormat,false,true);
   const rc=new THREE.DataTexture(new Float32Array(RC.flat()),RW,RC.length,THREE.RGBAFormat,THREE.FloatType);rc.magFilter=rc.minFilter=THREE.NearestFilter;rc.needsUpdate=true;U.uRC.value=rc}
-async function wallTextures(){const im=new Image();im.src=FILES.tex;await im.decode();const c=document.createElement('canvas');c.width=512;c.height=2048;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+async function wallTextures(){let im=new Image();im.src=FILES.tex;try{await im.decode()}catch{im=new Image();im.src=FILES.texj;await im.decode()}   // phones from before 2022 can't read the small one
+  const c=document.createElement('canvas');c.width=512;c.height=2048;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,512,2048).data.buffer),512,512,4);t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;U.uTX.value=t}
 const GRID=.405;                                  // downtown is laid out square to the railroad, not to north
 function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];

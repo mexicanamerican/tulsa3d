@@ -1,6 +1,6 @@
 // npm run build  ->  public/        the landing page at /, the simulator at /city/
 import fs from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { buildSync, transformSync } from 'esbuild';
 
@@ -40,7 +40,15 @@ const all = [...PARTS, ...ROOMS.map(r => 'rooms/' + r)].map(f => read(`src/${f}.
 transformSync(all.join('\n'), { minify: true });
 const small = js => transformSync(js, { minify: true, legalComments: 'none', target: 'es2022' }).code;
 const FONT = keep('archivo.woff2', fs.readFileSync('src/archivo.woff2'));
-const FILES = { map: keep('map.bin', fs.readFileSync('src/city.gz')), tex: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
+// The map, folded smaller for the trip: the thousands of plain houses are put in order, neighbor by neighbor, so each is a short step from the last.
+function packed() {
+  const D = JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))), R = [], walk = (x, y) => { let n = 1 << 16, r = 0; for (let s = n >> 1; s; s >>= 1) { const a = x & s ? 1 : 0, b = y & s ? 1 : 0; r += s * s * ((3 * a) ^ b); if (!b) { if (a) { x = n - 1 - x; y = n - 1 - y; } [x, y] = [y, x]; } } return r; };
+  for (let i = 0; i < D.far.length; i += 6) R.push(D.far.slice(i, i + 6));
+  R.sort((a, b) => walk(a[0] + 32768, a[1] + 32768) - walk(b[0] + 32768, b[1] + 32768));
+  D.far = [0, 1, 2, 3, 4, 5].map(c => R.map((r, i) => c < 2 ? r[c] - (i ? R[i - 1][c] : 0) : r[c]));
+  return gzipSync(JSON.stringify(D), { level: 9 });
+}
+const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
 const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => read(`src/${f}.js`)).join('\n')));
 fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
@@ -89,7 +97,7 @@ const ALBUM = JSON.parse(read('site/album.json')), esc = t => t.replace(/&/g, '&
 for (const p of ALBUM) for (const f of [`site/${p.img}.jpg`, `site/${p.img}-s.jpg`]) if (!fs.existsSync(f)) throw Error(`The album needs ${f}. For a small copy, run: npm run album`);
 fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
   TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, DONE, TOTAL, CITY: '/city/', NEXT: JSON.stringify([three, app, FILES.map, FILES.tex]), MARK: read('site/mark.txt'),
-  FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}`,
+  FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}`,
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
   ALBUM: ALBUM.map(p => `<figure><img loading="lazy" src="/${p.img}.jpg" alt="${esc(p.alt)}" width="${p.size[0]}" height="${p.size[1]}"><figcaption><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.link ? `<a href="${p.link}">${esc(p.go)}</a>` : ''}</figcaption></figure>`).join('\n'),
   JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) })));
