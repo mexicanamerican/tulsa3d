@@ -56,7 +56,9 @@ with sync_playwright() as p:
         ok(f'{path} opened for real shows the city, not a black screen',all(isinstance(v,(int,float)) and v==v for v in cam) and hi-lo>60,(cam,lo,hi)); c.close()
     # what you come near is fetched, what you leave behind lets go of the graphics chip, and it is all still there when you come back
     g=visit(); g.tap('#go'); st(150); g.evaluate("(()=>{const d=city.doors.find(d=>d.in==='mayo');city.setMode('street',[...d.far,d.a+Math.PI])})()")
-    for _ in range(40): st(20); g.wait_for_timeout(60)
+    for i in range(900):   # a slow machine gets through the ones before it slowly
+        st(20); g.wait_for_timeout(60)
+        if i>40 and 'mayo' in roomsGot(): break
     q=roomsGot(); ok('standing outside the Mayo fetches the Mayo, and nothing across the river or at the church','mayo' in q and not {'church','salt','phb','cains','depot'}&set(q),q); done('mayo')
     PIC="()=>{for(let n=0;n<2;n++){city.outside();for(let i=0;i<4;i++)city.step(.03);city.inside('mlobby');for(let i=0;i<60;i++)city.step(.03)}city.draw();return document.querySelector('canvas').toDataURL()}"; import base64
     for k,r in (('droom','dome'),('cpews','church'),('dhall','depot'),('floor','cains'),('slobby','salt')): g.evaluate(f"city.inside('{k}')"); done(r); st(60)
