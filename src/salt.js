@@ -13,12 +13,12 @@ const utR=(a0,a1,b0,b1)=>[utW(a0,b0),utW(a1,b0),utW(a1,b1),utW(a0,b1)];
 function uticaUp(){const id=(name,h,c,tag)=>{info.push({name,h,c,tag});return info.length-1},s=id('Salt Yoga',4,utW(5,3),1);id('Utica Square',5,[2300,-2240],1);
   for(const[r,h]of[[[12.3,31.6,-53,46],5.6],[[0,12.3,-53,-21],3.2],[[0,12.3,28,46],3.6],[[-.5,7,-21,-10.5],5.6],[[-5.9,0,-54,-29.3],3.1],[[0,12.3,-10.5,18],3.5]])utMark(utR(...r),h,h===3.5?s:0);utMark(utR(-47.8,-18.4,7.4,42),5.4)}
 // ---------- where feet can be ----------  a level, null for a wall, undefined for the open outdoors
-const UTPOST=[[-.25,-1.72,.42],[-3.55,.8,.2],[-3.55,2.1,.2],[-3.55,1.45,.6],[1.05,.40,.56],[-.62,3.1,.5],[-.4,7.2,.42],[-.4,14.6,.42],[-1.5,-14.8,.9],[-1.5,-16.5,.9],[-3.9,-20.4,.2],[-3.7,-9.9,.5],[-3.75,5.8,.5],[-3.55,-2.95,.2],[-3.55,-4.25,.2],[-3.55,-3.6,.6]];   // columns, posts, the rose bed, the stump, the flower pot, the bike rack, a sign, two trees, the other pair of posts and roses
+const UTPOST=[[-.25,-1.72,.42],[-3.55,.8,.2],[-3.55,2.1,.2],[-3.55,1.45,.6],[1.05,.40,.56],[-.62,3.1,.5],[-2.75,11.5,.5],[-1.5,-14.8,.9],[-1.5,-16.5,.9],[-3.9,-20.4,.2],[-3.7,-9.9,.5],[-3.75,5.8,.5],[-3.55,-2.95,.2],[-3.55,-4.25,.2],[-3.55,-3.6,.6]];   // columns, posts, the rose bed, the stump, the flower pot, the bike rack, a sign, two trees, the other pair of posts and roses
 const UTIN=[[1.3,1.38,.56],[1.3,2.66,.56],[.80,2.02,.3],[.75,4.0,.6],[.75,5.15,.6],[2.65,4.12,.58],[3.3,4.12,.6],[4.0,4.12,.58],[4.1,-2.9,.4],[4.6,-2.9,.4]];   // the two seats, the stump table, the window display, the desk, the clothes rail
 function utFoot(x,y){const[a,b]=utL(x,y);if(a<-6||a>12.6||b<-28||b>19)return;
   for(const[p,q,r]of UTPOST)if(Math.hypot(a-p,b-q)<r)return null;
   if(a>.3&&b>5.55&&b<12.7){if(b<6.25)return a>4.82&&a<5.58?0:null;return a<1.25||a>11.85||b>12.1||a>11.3&&b>10.7?null:0}   // the yoga room, and the way into it
-  if(a>-1.15&&a<0&&(b<-4.6&&b>-7.5||b<-8.7&&b>-11||b<-21.9&&b>-26.2))return null;      // the stone planters
+  if(a>-1.15&&a<0&&(b<-4.6&&b>-7.5||b<-8.7&&b>-11||b<-21.9&&b>-26.2||b>11.4&&b<14.6||b>15.6&&b<18.1))return null;   // the stone planters, the barber shop's window, its bench
   if(a<-.3&&b>-10.3||a<-1.15)return 0;                                               // the sidewalk, right up to the shop fronts and the brick wall
   if(a<2.38&&b>(a<2.1?-4.35:-1.4)&&b<.72)return 0;                                  // the covered entry, in front of the door
   if(b>18||a<-.25&&b>-10.3)return undefined;
