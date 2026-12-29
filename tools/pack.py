@@ -37,6 +37,11 @@ def mayo():
     return [[h,u,ring(g)] for h,u,g in((67.4,0,shapely.unary_union([L(-21.9,21.9,0,28.7),L(-21.9,-4.4,28.6,48.8)])),(76.7,66.6,L(4.4,17,13,28.5)),(70.3,66.6,L(-6.8,4.3,8,28.5)),(24.3,0,L(5.5,21.9,28.7,38.7)),(18.5,0,L(5.5,21.9,38.7,48.6)),(14.4,0,L(-4.4,5.5,28.7,48.6)))]
 # a roof sunk behind its own outer wall, or a pitched one the scan saw as steps, is one plain box: everything above the first number, at the second
 BOX={250492415:(40,52.3),60964202:(12.5,13.2)}
+# Union Depot: the drawn building is in src/depot.js. These are plain blocks inside its walls that hold up the roofs, away from the hall and the concourse you can walk into.
+# The ground beside it is 1.3 metres lower than the scan's middle value, which counts the bridge deck on its west side
+def depot():
+    L=local((-20,451)); ring=lambda g:[v for x,y in list(shapely.geometry.polygon.orient(g).exterior.coords)[:-1] for v in(x*5,y*5)]
+    return [[h,u,ring(g)] for h,u,g in((15.05,0,L(-.5,27.2,-14.3,2.2)),(10.35,0,L(-20.5,26.9,-20.2,-14.3)),(9.5,0,L(2.3,24.0,2.2,17.1)))]
 def box_(i,rf):
     lo,h=BOX[i]; g=shapely.unary_union([Polygon(pts(p[2])).buffer(.6,join_style=2) for p in rf if p[0]>lo]).buffer(-.6,join_style=2); g=max(getattr(g,'geoms',[g]),key=lambda w:w.area)
     return [[h,0,[v for x,y in list(shapely.geometry.polygon.orient(Polygon(g.exterior).simplify(1)).exterior.coords)[:-1] for v in(round(x),round(y))]]]+[p for p in rf if p[0]<=lo]
@@ -54,7 +59,7 @@ for k,i,t,g in F:
         if P.area<18: continue
         cx,cy=P.centroid.x,P.centroid.y; core=abs(cx)<650 and -900<cy<900
         garage=b in('parking','garages') and P.area>700 or am=='parking'
-        rf=ROOF.get(f'{i}.{j}' if j else str(i)); pc=None; rf=philtower(P) if i==60965508 else mayo() if i==60965486 else box_(i,rf) if i in BOX else rf; how['measured' if rf and i not in H else 'known' if i in H or 'height' in t else 'floors' if lv else 'guess']+=1
+        rf=ROOF.get(f'{i}.{j}' if j else str(i)); pc=None; rf=philtower(P) if i==60965508 else mayo() if i==60965486 else depot() if i==324093534 else box_(i,rf) if i in BOX else rf; how['measured' if rf and i not in H else 'known' if i in H or 'height' in t else 'floors' if lv else 'guess']+=1
         if i in H: h=H[i]
         elif rf: h=rf if not isinstance(rf,list) else max(p[0] for p in rf if p[1]==0 and Polygon(pts(p[2])).area/25>.12*P.area)
         elif 'height' in t: h=num(t['height'])

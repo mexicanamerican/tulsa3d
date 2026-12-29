@@ -51,6 +51,7 @@ const HERO={
  60965490:{k:0xe9e6dd,r:{bw:2.75,fh:3.75,ww:.64,wh:.66,rec:.62,my:1,mx:1,t:DK,F:.18,fr:0x35373a,tx:2,b:[8.5,4,0xe2dfd6,2],c:[9.5,1,0xeceae2],cor:1.4,cool:.5,fl:.5}},
  250496672:{k:0xd8cdb6,r:{bw:3.4,fh:4.1,ww:.60,wh:.56,rec:.5,mx:2,my:1,t:BL,F:.2,fr:0x5b646a,tx:1,b:[9,2,0xcfc3aa,1],c:[8.4,1,0xdfd5c0],cor:3,cool:.6,fl:.4}},
  60964214:{k:0x9fb1b3,r:{bw:1.52,fh:4,ww:.965,wh:.965,rec:.05,my:2,t:[.46,.70,.74],F:.30,fr:0xbfc8ca,tx:2,b:[5,4,0x8fa1a4,2],c:[1,0,0xa9b8ba],cool:.8,bl:.15,lit:.45}},
+ 324093534:{k:0xc6bda8,r:{bw:4,fh:4,ww:.1,wh:.1,tx:1}},   // the walls you see are drawn by hand in depot.js
  60965486:{k:0x67463c,r:{bw:3.65,fh:3.35,ww:.33,wh:.53,n:1,gap:0,my:2,rec:.24,fr:0xd8cfbd,sp:0x67463c,tx:0,b:[17,1,0xddd2ba,1],c:[13.2,0,0xe0d6c0],lit:.40,cool:.05,bl:.7},cn:[[70,.2,.1,0xe0d6c0]]},
  60965508:{k:0xa9855e,r:{bw:3.3,fh:3.7,ww:.58,wh:.54,n:2,gap:.4,chan:1,rec:.3,my:2,sp:0x96734f,fr:0x6a655c,tx:0,b:[13.5,3,0xd9ccb1,1],c:[8,3,0xcdb48c],cor:2.2,fl:.9},cn:[[92,1.1,1.6,0xdccfb6],[13.6,.7,1,0xd9ccb1]]},
  4251986:{k:0x9e7a55,r:{bw:3.4,fh:3.65,ww:.56,wh:.54,n:2,gap:.5,my:2,rec:.25,fr:0x5f5a52,tx:0,b:[13,3,0xd6c8ac,1],c:[4.6,1,0xe2d8c3],cor:1.6,fl:.6},cn:[[13,.6,.9,0xd6c8ac]],cr:0xe6ddca},

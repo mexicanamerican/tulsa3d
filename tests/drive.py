@@ -165,8 +165,20 @@ with sync_playwright() as p:
         pg.evaluate("k=>city.inside(k)",k); ST(4)
         if pg.evaluate("city.eye.in")!='mayo' or pg.evaluate("typeof mayoFoot(city.eg.x,city.eg.y,city.eg.z)")!='number': ok('Mayo spot '+k,False)
     pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit puts you back on 5th Street',q[0]=='street' and not pg.evaluate("city.eye.in") and q[3]==0,q); pg.evaluate("city.setMode('orbit')"); ST(60)
+    # Union Depot: across the bridge deck, in at the front doors, through the arch to the concourse and back
+    G2('Union Depot'); q=E3(); ok('Depot: you land up on the bridge, facing the front',q[0]=='street' and q[3]>6 and pg.evaluate("dpL(city.eg.x,city.eg.y)[0]<-40") and pg.is_visible('#pgi'),q); pg.click('#pgi'); ST(700)
+    Q=lambda:pg.evaluate("[city.eye.in,...dpL(city.eg.x,city.eg.y),city.eg.z,document.querySelector('#sub').textContent]"); q=Q(); ok('Depot: Go inside walks you through the middle doors',q[0]=='depot' and q[1]>-22 and q[4]=='Waiting room',q)
+    sign=lambda t:pg.evaluate("t=>city.labs.find(l=>l.v==='depot'&&l.b.textContent===t).b.click()",t)
+    for k in ('dhall','dtick','dlamp','darch'): pg.evaluate("k=>city.inside(k)",k); ST(4); sign('Concourse'); ST(1000); q=Q(); ok('the Concourse sign works from '+k,q[0]=='depot' and q[4]=='Concourse' and not pg.evaluate("city.seq"),q)
+    sign('Waiting room'); ST(900); q=Q(); ok('and Waiting room brings you back',q[4]=='Waiting room' and q[2]<0,q)
+    q=pg.evaluate("""()=>{let out=0,jump=0,s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(const k of Object.keys(DPSPOTS))for(let n=0;n<14;n++){city.inside(k);city.step(.02);city.eg.a=r()*6.28;let z=city.eg.z;for(let i=0;i<60;i++){city.wkf(.25);city.eg.a+=(r()-.5)*.9;city.step(.03);if(city.eye.in!=='depot')break;if(typeof dpFoot(city.eg.x,city.eg.y,city.eg.z)!=='number')out++;if(Math.abs(city.eg.z-z)>.75)jump++;z=city.eg.z}}return[out,jump]}"""); ok('nobody walks through the depot walls or benches',q==[0,0],q)
+    for k in ('dhall','dtick','dlamp','darch','dconc','dboard'):
+        pg.evaluate("k=>city.inside(k)",k); ST(4)
+        if pg.evaluate("city.eye.in")!='depot' or pg.evaluate("typeof dpFoot(city.eg.x,city.eg.y,city.eg.z)")!='number': ok('Depot spot '+k,False)
+    pg.evaluate("city.outside()"); ST(20); q=E3(); ok('Exit puts you back on the deck',q[0]=='street' and not pg.evaluate("city.eye.in") and abs(q[3]-6.33)<.01,q)
+    q=pg.evaluate("""()=>{let low=0;const g=city.eg;for(let n=0;n<40;n++){const w=dpW(-34,-6);Object.assign(g,{x:w[0],y:w[1],z:6.33,a:n/40*6.283});for(let i=0;i<260;i++){city.wkf(.25);city.step(.02);if(city.eye.in)break;if(g.z<6)low++}city.eye.in&&city.outside()}return low}"""); ok('and you cannot walk off the edge of the deck',q==0,q); pg.evaluate("city.setMode('orbit')"); ST(60)
     # walking in at phone speed: every building, straight through the door without a bump, a fade or a second try
-    for n in ('Philtower','BOK Center',"Cain's Ballroom",'The Blue Dome','Boston Avenue Church','Mayo Hotel'):
+    for n in ('Philtower','BOK Center',"Cain's Ballroom",'The Blue Dome','Boston Avenue Church','Mayo Hotel','Union Depot'):
         for btn in ('pgi','ptr'):
             q=pg.evaluate("""([n,btn])=>{city.tour.on&&city.endTour();city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');for(let k=0;k<100;k++)city.step(.04);city.goPlace(city.PLACES.find(p=>p.n===n));for(let k=0;k<420;k++)city.step(1/60);document.querySelector('#'+btn).click();let q=[city.eye.x,city.eye.y],still=0,bumps=0,cuts=0,on=false,i=0;for(;i<1600;i++){city.step(1/60);const e=city.eye,d=Math.hypot(e.x-q[0],e.y-q[1])*60;if(d>.4)on=true;if(d>25)cuts++;if(city.go&&on&&d<.15&&!city.trip()){if(++still===12)bumps++}else still=0;q=[e.x,e.y];if(e.in&&!city.seq&&!city.go&&(btn==='pgi'||city.tour.on&&city.tour.t>2))break}return[bumps,cuts,city.eye.in,Math.round(i/60)]}""",[n,btn]); ok(f"{n}, {'Go inside' if btn=='pgi' else 'Guided tour'}: through the door on the first try",q[0]==0 and q[1]==0 and bool(q[2]),q)
     pg.evaluate("city.tour.on&&city.endTour();city.eye.in&&city.outside();city.setMode('orbit')"); ST(80)

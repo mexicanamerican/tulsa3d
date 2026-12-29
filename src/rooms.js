@@ -9,6 +9,7 @@ const ROOMS={
  cains:{up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
  dome:{up:()=>[domeAtlas,()=>domeInside(scene)],what:()=>[domeG]},
  mayo:{up:()=>[()=>mayoInside(scene)],what:()=>[mayoG]},
+ depot:{up:()=>[()=>depotInside(scene)],what:()=>[depotG]},
  church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
