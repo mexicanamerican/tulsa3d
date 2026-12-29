@@ -1,3 +1,4 @@
+import sys
 # drive the real page the way a hand does: touch on a phone, trackpad and keys on a laptop
 from playwright.sync_api import sync_playwright
 import json
@@ -225,5 +226,10 @@ with sync_playwright() as p:
     pg.evaluate("city.tour.on&&city.endTour();city.eye.in&&city.outside();city.setMode('orbit')"); ST(80)
     pg.click('#inf'); ok('About opens',pg.is_visible('#abx')); pg.click('#abx'); pg.click('#plb'); pg.click('#pvo button:has-text("ONEOK Field")'); ST(150); ok('Places flies to ONEOK Field',abs(G()['x']-222)<3); ok('laptop errors',not E,E[:3]); c.close()
     # the untouched page with its own loop running
-    c=b.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,device_scale_factor=1); pg=c.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e))); pg.goto(URL); pg.wait_for_function('window.city',timeout=120000); pg.wait_for_timeout(2500); t0=pg.evaluate('city.U.uT.value'); pg.wait_for_timeout(2500); ok('live loop runs',pg.evaluate('city.U.uT.value')>t0,E[:2]); b.close()
+    c=b.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,device_scale_factor=1); pg=c.new_page(); E=[]; pg.on('pageerror',lambda e:E.append(str(e))); pg.goto(URL); pg.wait_for_function('window.city',timeout=120000); pg.wait_for_timeout(2500); t0=pg.evaluate('city.U.uT.value'); pg.wait_for_timeout(1500)
+    for _ in range(20):   # a computer without a graphics chip can take seconds for one picture
+        if pg.evaluate('city.U.uT.value')>t0: break
+        pg.wait_for_timeout(1000)
+    ok('live loop runs',pg.evaluate('city.U.uT.value')>t0,E[:2]); b.close()
 print(len(bad),'failed',bad)
+sys.exit(1 if bad else 0)
