@@ -1,9 +1,6 @@
 // ---------- inside the BOK Center: lobby, concourse, bowl, ice, crowd and scoreboard ----------
 // Loaded by rooms.js once the city is on screen. The outside, the floors you can walk on and the glass wall are in ../arena.js
-// the fans in their seats and the players on the ice
-const SIT=()=>[...limb([.02,.52,0],[.03,.96,0],.14,.165,0,10,true,1.28),ball(-.02,1.24,0,.098,.122,.088,1,12),ball(.018,1.28,0,.108,.115,.098,2,12),...limb([0,.98,0],[0,1.13,0],.052,.05,1,7,false),
- ...limb([.02,.96,-.21],[-.06,.70,-.25],.055,.047,0,7),...limb([-.06,.70,-.25],[-.30,.62,-.13],.043,.034,1,7),...limb([.02,.96,.21],[-.06,.70,.25],.055,.047,0,7),...limb([-.06,.70,.25],[-.30,.62,.13],.043,.034,1,7),
- ...limb([.02,.52,-.10],[-.40,.52,-.11],.085,.065,3,8),...limb([-.40,.52,-.11],[-.42,.08,-.11],.06,.045,3,7),...limb([.02,.52,.10],[-.40,.52,.11],.085,.065,3,8),...limb([-.40,.52,.11],[-.42,.08,.11],.06,.045,3,7),ball(-.48,.05,-.11,.125,.05,.05,4,8),ball(-.48,.05,.11,.125,.05,.05,4,8)];
+// the players on the ice
 const SKATE=()=>[...limb([-.12,.98,0],[.14,1.42,0],.19,.235,0,12,true,1.3),ball(.30,1.70,0,.125,.14,.115,6,12),ball(.36,1.65,0,.085,.09,.08,1,10),
  ...limb([.12,1.44,-.27],[.34,1.14,-.32],.105,.085,0,8),...limb([.34,1.14,-.32],[.62,.98,-.12],.08,.07,0,8),ball(.66,.96,-.10,.085,.085,.075,5,8),...limb([.12,1.44,.27],[.30,1.20,.34],.105,.085,0,8),...limb([.30,1.20,.34],[.52,1.12,.12],.08,.07,0,8),ball(.55,1.10,.10,.085,.085,.075,5,8),
  ...limb([-.10,.98,-.13],[.16,.56,-.16],.155,.12,3,9),...limb([.16,.56,-.16],[.08,.16,-.18],.10,.075,4,8),...limb([-.10,.98,.13],[-.06,.54,.20],.155,.12,3,9),...limb([-.06,.54,.20],[-.36,.18,.28],.10,.075,4,8),
@@ -186,18 +183,12 @@ function paintScreens(t){scrT=t;const x=screenCv.getContext('2d'),S=1024;x.fillS
   {const[y,h]=Y(.75,.87);x.fillStyle='#06122e';x.fillRect(0,y,S,h);x.fillStyle='#5fb0ff';x.font='900 74px Archivo';x.textAlign='center';x.textBaseline='middle';x.fillText('TULSA',170,y+h*.52);x.fillStyle='#fff';x.fillText('MAKE SOME NOISE',650,y+h*.52,560)}
   {const[y,h]=Y(.875,1);x.fillStyle='#f4f4f2';x.fillRect(0,y,S,h);x.textAlign='center';x.textBaseline='middle';x.font='900 70px Archivo';x.fillStyle='#14294f';x.fillText('BOK CENTER',210,y+h*.52,360);x.fillStyle='#8c1f2c';x.fillText('TULSA HOCKEY',620,y+h*.52,380);x.fillStyle='#1d6b4f';x.fillText('918',920,y+h*.52)}
   screenTx.needsUpdate=true}
-// seats, a crowd that fills them, and twelve skaters
-function arenaSeats(){const rigM=(color,vd='',vm='',fd='')=>{const m=mat({color:`AOv=0.;SHD=0.;${color}glow+=diffuseColor.rgb*rig(vW,N);`,vd,vm,fd:INT.fd.slice(INT.fd.indexOf('uniform sampler2D uIce'))+fd}),o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);Object.assign(s.uniforms,UA)};const key=m.customProgramCacheKey();m.customProgramCacheKey=()=>'rig'+key;return m};arena.rigM=rigM;
+// seats, and twelve skaters. The people in the seats are in fans.js
+function arenaSeats(){const rigM=(color,vd='',vm='',fd='',p={})=>{const m=mat({...p,color:`AOv=0.;SHD=0.;${color}glow+=diffuseColor.rgb*rig(vW,N);`,vd,vm,fd:INT.fd.slice(INT.fd.indexOf('uniform sampler2D uIce'))+fd}),o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);Object.assign(s.uniforms,UA)};const key=m.customProgramCacheKey();m.customProgramCacheKey=()=>'rig'+key;return m};arena.rigM=rigM;
   // local axes: +x points away from the ice (the seat back), y up, z along the row
   const sg=mergeB([[noFace(bxg(-.02,.42,0,.40,.09,.46),[0,3,4,5]),0],[noFace(bxg(.20,.66,0,.06,.46,.46).rotateZ(-.12),[3]),0]]),M=new THREE.Matrix4(),n=seatList.length;
   seatIM=new THREE.InstancedMesh(sg,rigM('diffuseColor.rgb=vP>.5?vec3(.035,.04,.05):vec3(.030,.085,.24)*(.85+.3*fract(vP2*7.13));','attribute float aP;varying float vP,vP2;','vP=aP;vP2=float(gl_InstanceID)*.137;','varying float vP,vP2;'),n);seatList.forEach((s,i)=>{const c=Math.cos(s[3]),d=Math.sin(s[3]);M.set(c,0,d,s[0],0,1,0,s[2],-d,0,c,-s[1],0,0,0,1);seatIM.setMatrixAt(i,M)});seatIM.frustumCulled=false;bowlGroup.add(seatIM);
-  const fill=seatList.filter((s,i)=>h01(i)<(s[4]?.58:.88)-(s[4]?s[6]*.012:0)&&h01(i*3+1)<(touch?.62:1)),lo=new THREE.IcosahedronGeometry(1,0);lo.setAttribute('normal',lo.attributes.position.clone());const pg=mergeB([[noFace(bxg(.03,.74,0,.25,.52,.44),[3]),0],[lo.clone().scale(.125,.15,.115).translate(-.005,1.24,0),1],[noFace(bxg(-.20,.52,0,.42,.15,.34),[0,3]),3],[noFace(bxg(-.42,.27,0,.13,.44,.32),[2,3]),3]]);
-  const cd='attribute float aP;varying float vP,vQ;varying vec3 vO;uniform float uT,uEv;',cm=q=>`vP=aP;vO=position;vQ=${q}*1.37;float jp=step(.86,fract(sin(vQ*12.9)*43758.5))*uEv;float up=max(0.,sin(uT*(2.2+fract(vQ)*1.4)+vQ*5.));if(aP<2.5){vW.y+=jp*up*.10+sin(uT*1.3+vQ*3.)*.006;}`,cf='varying float vP,vQ;varying vec3 vO;const float uFan=.8;'+LOOK;
-  const hide=(m,near)=>{const o=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=s=>{o(s);s.vertexShader=s.vertexShader.replace('/*placed*/',`
-   {float dd=distance(cameraPosition,instanceMatrix[3].xyz);if(dd${near?'>=':'<'}${NEARR}.)gl_Position=vec4(2.,2.,2.,1.);}`)};m.customProgramCacheKey=()=>k+near;return m};
-  crowdIM=new THREE.InstancedMesh(pg,hide(rigM(`float id=vP;if(id>.5&&id<1.5&&(vO.y>1.285||vO.x>.045))id=2.;diffuseColor.rgb=look(id,vQ);`,cd,cm('float(gl_InstanceID)'),cf),false),fill.length);
-  fill.forEach((s,i)=>{const a=s[3]+(h01(i*7)-.5)*.35,c=Math.cos(a),d=Math.sin(a),k=.92+h01(i*5)*.16;M.set(c*k,0,d*k,s[0],0,k,0,s[2],-d*k,0,c*k,-s[1],0,0,0,1);crowdIM.setMatrixAt(i,M)});crowdIM.frustumCulled=false;bowlGroup.add(crowdIM);arena.crowd=fill.length;arena.seats=n;
-  const ng=mergeB(SIT());ng.setAttribute('aW',new THREE.InstancedBufferAttribute(new Float32Array(260),1));nearIM=new THREE.InstancedMesh(ng,hide(rigM('diffuseColor.rgb=look(vP,vQ);','attribute float aW;'+cd,cm('aW'),cf),true),260);nearIM.count=0;nearIM.frustumCulled=false;bowlGroup.add(nearIM);
+  arena.seats=n;
   skIM=new THREE.InstancedMesh(mergeB(SKATE()),rigM('float tm=step(5.5,vQ);vec3 a=tm<.5?vec3(.045,.08,.20):vec3(.70);diffuseColor.rgb=vP<.5?a*(abs(vO.y-1.12)<.035?.0:1.)+(abs(vO.y-1.12)<.035?(tm<.5?vec3(.34,.04,.06):vec3(.04,.16,.12)):vec3(0.)):vP<1.5?vec3(.45,.28,.2):vP<3.5?(tm<.5?vec3(.05,.05,.08):vec3(.03,.10,.08)):vP<4.5?a:vP<5.5?vec3(.035):(tm<.5?vec3(.04,.07,.18):vec3(.68));','attribute float aP;varying float vP,vQ;varying vec3 vO;','vP=aP;vQ=float(gl_InstanceID);vO=position;','varying float vP,vQ;varying vec3 vO;'),12);skIM.frustumCulled=false;bowlGroup.add(skIM);
   for(let i=0;i<12;i++)skaters.push({x:0,y:0,a:0,ph:i*1.7})}
 const puck=[0,0];

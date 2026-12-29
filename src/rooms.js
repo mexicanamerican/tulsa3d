@@ -9,7 +9,7 @@
 //   big, back: a picture it draws for itself, too large to keep once you have left, and how to draw it again
 //   up: what to run, in order, once the file is here.  what: the groups it made, hidden until everything is ready
 const ROOMS={
- bok:{r:560,far:700,up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
+ bok:{crowd:'seated',r:560,far:700,up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
  phil:{big:()=>UP.uV.value.renderTarget,back:()=>philCarve(),up:()=>[philAtlas,philCarve,()=>philInside(scene)],what:()=>[philG]},
  phc:{r:340,far:480,up:()=>[...pcSteps],what:()=>[pcG,pcI,pcU]},
  cains:{crowd:'dancers',up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
@@ -22,7 +22,8 @@ const ROOMS={
  folk:{up:()=>[folkOpen,folkBuild],what:()=>[folkG]},   // the people on the street: fetched when you come down near it
  church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]},
  // the crowds come after the room they are in. Both are in rooms/fans.js
- dancers:{file:'fans',needs:['folk','cains'],up:()=>[...fanSteps(),cainsCrowd],what:()=>[dancersG]}};
+ dancers:{file:'fans',needs:['folk','cains'],up:()=>[...fanSteps(),cainsCrowd],what:()=>[dancersG]},
+ seated:{file:'fans',needs:['folk','bok'],big:()=>seatPic,back:()=>seatPics(),up:()=>[...fanSteps(),seatPics,seatCrowd],what:()=>[seatedG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
 let roomLine=window.__test&&!LAZY?Object.keys(ROOMS):[],roomBusy=false,waiting=null;

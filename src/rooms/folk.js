@@ -12,9 +12,10 @@ vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void bones(int row,vec3 p,vec3 n,float k,inout vec3 P,inout vec3 N){for(int i=0;i<3;i++){float w=(i==0?aK.x:i==1?aK.y:aK.z)*k;if(w<.001)continue;int b=int((i==0?aB.x:i==1?aB.y:aB.z)+.5);vec4 q=texelFetch(tB,ivec2(b*2,row),0);q/=length(q);P+=w*(qr(q,p)+texelFetch(tB,ivec2(b*2+1,row),0).xyz);N+=w*qr(q,n);}}`;
 const SKIN='attribute vec4 aI;'+BONES+`
 void pose(inout vec3 p,inout vec3 n){vec3 P=vec3(0.),N=vec3(0.);if(aI.y>.01){float a=floor(aI.x),f=aI.x-a;bones(int(a),p,n,(1.-f)*aI.y,P,N);bones(int(mod(a+1.,WN)),p,n,f*aI.y,P,N);}if(aI.y<.99){float a=floor(aI.z),f=aI.z-a,k=1.-aI.y;bones(int(WN+a),p,n,(1.-f)*k,P,N);bones(int(WN+mod(a+1.,SN)),p,n,f*k,P,N);}p=vec3(P.z,P.y,-P.x);n=vec3(N.z,N.y,-N.x);}`;
+const DYE=`vec3 dye(float q){float h=fract(q*.713)*8.;return h<1.?vec3(.40,.055,.05):h<2.?vec3(.05,.10,.24):h<3.?vec3(.09,.19,.13):h<4.?vec3(.44,.30,.10):h<5.?vec3(.16,.27,.40):h<6.?vec3(.28,.28,.29):h<7.?vec3(.60,.57,.50):vec3(.27,.10,.20);}`;
 // what they wear. Some have another color of the same shirt
 const CLOTHES=`uniform sampler2D tP;uniform vec4 uFk;varying vec2 vT;varying float vS,vQ;
-vec3 dye(float q){float h=fract(q*.713)*8.;return h<1.?vec3(.40,.055,.05):h<2.?vec3(.05,.10,.24):h<3.?vec3(.09,.19,.13):h<4.?vec3(.44,.30,.10):h<5.?vec3(.16,.27,.40):h<6.?vec3(.28,.28,.29):h<7.?vec3(.60,.57,.50):vec3(.27,.10,.20);}
+`+DYE+`
 vec3 dress(inout vec3 n,out float skin){vec4 t=texture2D(tP,vT);if(t.a<.45)discard;vec3 c=t.rgb;if(!gl_FrontFacing)n=-n;bool head=vT.x>uFk.x&&vT.y<uFk.y;skin=smoothstep(.10,.30,(c.r-c.b)/(c.r+.02))*smoothstep(1.02,1.35,c.r/(c.g+.001))*(head?1.:.8);if(uFk.z>0.&&fract(vQ*.377)>.34)c=mix(c,dye(vQ)*dot(c,vec3(.3,.5,.2))/uFk.w,vS*uFk.z*smoothstep(.75,.35,skin));
  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),skin*.24);return c;}`;
 function folkBuild(){const{H,geo,imgs}=folkRaw,NB=H.nb,defs=SKIN.replace(/WN/g,H.nw+'.').replace(/SN/g,H.ni+'.');folkG=new THREE.Group();let at=0;

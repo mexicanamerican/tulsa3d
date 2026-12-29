@@ -50,7 +50,8 @@ for n in CLAP:
     A=F[n];h=claps(A);c=[(np.linalg.norm(A[a,:,4:]-A[b,:,4:],axis=1).mean(),a,b-a) for a in h for b in h if 26<=b-a<=70];c_,s,L=min(c);k=sum(s<=x<s+L for x in h);print('  claps',k,'match',round(c_,3),s,L);o=cut(A,s,L,4);add('clap',n,o,2,k,np.linalg.norm(o[:,9,4:]-o[:,13,4:],axis=1),k)
 for n,ts in SIT:
     A=cont(F[n].copy());i=[int(t*30) for t in ts];
-    for t in i: a=A[[t,min(t+45,len(A)-1)]].copy();a[:,:,4]-=a[:,:1,4];a[:,:,6]-=a[:,:1,6];M.append(['sit',n[0],sum(map(len,rows)),2,0,0]);rows.append(a)
+    # lounge: feet too far out for a row of seats
+    for t in i: a=A[[t,min(t+45,len(A)-1)]].copy();a[:,:,4]-=a[:,:1,4];a[:,:,6]-=a[:,:1,6];M.append(['sit' if max(a[:,16,6].max(),a[:,20,6].max())<.50 else 'lounge',n[0],sum(map(len,rows)),2,0,0]);rows.append(a)
 R=np.concatenate(rows);qf=np.round(R[:,:,:4]*32767).astype('<i2');tl=R[:,:,4:].reshape(-1,3);a,b=tl.min(0),tl.max(0);tq=np.round((R[:,:,4:]-a)/(b-a)*65535).astype('<u2')
 # frame to frame very little changes, so the differences squeeze better
 dq=np.diff(qf,axis=0,prepend=np.zeros_like(qf[:1])).astype('<i2');dt=np.diff(tq.astype('<i4'),axis=0,prepend=0).astype('<i2')

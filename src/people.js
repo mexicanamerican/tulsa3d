@@ -2,10 +2,6 @@
 function limb(a,b,r0,r1,id,n=8,cap=true,sq=1){n=Math.max(4,n-2);const d=new V3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),q=new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.clone().normalize());const out=[];const g=new THREE.CylinderGeometry(r1,r0,l,n,1,true).translate(0,l/2,0);if(sq!==1)g.scale(1,1,sq);g.applyQuaternion(q).translate(...a);out.push([g,id]);if(cap){const s=new THREE.SphereGeometry(1,n,4);out.push([s.clone().scale(r1,r1*.8,r1*sq).applyQuaternion(q).translate(...b),id],[s.scale(r0,r0*.8,r0*sq).applyQuaternion(q).translate(...a),id])}return out}
 const ball=(x,y,z,a,b,c,id,n=10)=>[new THREE.SphereGeometry(1,n,Math.max(5,n*.7|0)).scale(a,b,c).translate(x,y,z),id];
 // +x is the way they face
-const LOOK=`vec3 look(float id,float q){id=id>10.5?2.:id>9.5?1.:id>8.5?0.:id;vec3 h=vec3(fract(q*.713),fract(q*.291),fract(q*.517));vec3 sk=mix(vec3(.56,.35,.24),vec3(.17,.09,.055),h.y*h.y);
- vec3 top=h.x<.13?vec3(.55):h.x<.25?vec3(.03,.035,.045):h.x<.38?vec3(.05,.09,.22):h.x<.50?vec3(.38,.06,.06):h.x<.60?vec3(.22,.24,.26):h.x<.70?vec3(.10,.22,.16):h.x<.80?vec3(.50,.38,.22):h.x<.9?vec3(.16,.28,.42):vec3(.42,.16,.24);
- vec3 fan=h.x<.40?vec3(.36,.05,.07):h.x<.68?vec3(.045,.075,.19):h.x<.86?vec3(.58):top;if(fract(q*.917)<uFan)top=fan;
- vec3 leg=h.z<.55?vec3(.045,.065,.13):h.z<.75?vec3(.03):h.z<.9?vec3(.26,.21,.14):vec3(.14);return id<.5?top:id<1.5?sk:id<2.5?(h.z>.85?vec3(.045,.075,.19):mix(vec3(.018,.012,.009),vec3(.30,.19,.09),fract(h.z*3.7)*fract(h.z*3.7))):id<3.5?leg:id<4.5?vec3(.05):vec3(.08);}`;
 const walkers=[],folkIM=[],FOLKN=touch?6:14,FOLKF=touch?40:80;let folkG,flagGuy;   // flagGuy: one man in a Tulsa flag shirt, somewhere new every visit
 // everyone on foot: along the sidewalks, across the plaza, around the lobby
 // each one has a place to be, a pace and a look (id). They walk there, sometimes stop for a moment, then pick somewhere new
@@ -42,8 +38,5 @@ function stroll(dt){const M=_m,p=camera.position,drawn=ROOMS.folk.ok&&folkG,L=[]
   for(const[d,w,x,y]of L){const f=folkIM[w.flag?10:w.id*7%10],up=near<FOLKN&&(d<(touch?100:260)||w.flag&&chasing),q=up?f.near:f.far,i=q.count;if(i>=q.instanceMatrix.count)continue;if(up)near++;q.count++;const k=w.flag?1:.96+h01(w.id)*.08,c=Math.cos(w.h)*k,s=Math.sin(w.h)*k;M.set(c,0,s,x,0,k,0,w.z,-s,0,c,-y,0,0,0,1);q.setMatrixAt(i,M);
     const a=q.geometry.attributes.aI.array,o=i*4;a[o]=((w.ph||0)/k/f.step+w.id*1.7)%f.nw;a[o+1]=w.nt?0:w.amp;a[o+2]=(U.uT.value/f.rest+w.id*3.1)%f.ni;a[o+3]=w.id}
   for(const f of folkIM)for(const q of[f.near,f.far])q.instanceMatrix.needsUpdate=q.geometry.attributes.aI.needsUpdate=true}
-// crowd close to the camera is swapped for the detailed figure
-let nearIM,nearAt=[1e9,0,0];const NEARR=9;
-function crowdNear(){const p=camera.position;if(!nearIM||Math.hypot(p.x-nearAt[0],p.y-nearAt[1],p.z-nearAt[2])<1.2)return;nearAt=[p.x,p.y,p.z];let n=0;const M=new THREE.Matrix4(),e=crowdIM.instanceMatrix.array;for(let i=0;i<crowdIM.count&&n<260;i++){const x=e[i*16+12]-p.x,y=e[i*16+13]-p.y,z=e[i*16+14]-p.z;if(x*x+y*y+z*z<(NEARR+1.5)*(NEARR+1.5)){M.fromArray(e,i*16);nearIM.setMatrixAt(n,M);nearIM.geometry.attributes.aW.array[n]=i;n++}}nearIM.count=n;nearIM.instanceMatrix.needsUpdate=true;nearIM.geometry.attributes.aW.needsUpdate=true}
 // the people's shapes and pictures: one file, fetched when you come down near the street. src/rooms/folk.js turns it into people
 let folkGot;const folkFetch=()=>folkGot||=(async()=>{for(const q of['','?'+Date.now()]){const r=await fetch(FILES.people+q);if(r.ok)return r.arrayBuffer()}throw Error('no people')})().catch(e=>{folkGot=null;throw e});

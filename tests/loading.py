@@ -94,6 +94,11 @@ with sync_playwright() as p:
         if g.evaluate("!!ROOMS.dancers.ok"): break
     st(40); q=g.evaluate("[dancers.list.length,dancers.shown,dancers.set.flat().filter(o=>o.visible).reduce((a,o)=>a+o.count,0),dancersG.visible]"); ok("Cain's fills with dancers after the hall is ready",q[0]>150 and q[1]>60 and q[1]==q[2] and q[3],q)
     q=g.evaluate("dancers.list.every(d=>(d.z===.5||cainsFoot(d.x,d.y,d.z+.1)!==null)&&d.a.every(Number.isFinite)&&d.m.every(Number.isFinite))"); ok('everyone is standing on the floor, apart from the two at the sound desk',q)
+    g=visit('/city/bok-center'); st(40); g.evaluate("city.inside('seats')"); g.wait_for_timeout(300)
+    for i in range(1200):
+        st(20); g.wait_for_timeout(60)
+        if g.evaluate("!!ROOMS.seated.ok"): break
+    st(40); q=g.evaluate("[seated.list.length,seated.shown,seated.set.flat().filter(o=>o.visible).reduce((a,o)=>a+o.count,0),seatedG.visible]"); ok('the seats at the BOK Center fill up after the bowl is ready',q[0]>5000 and q[1]>40 and q[2]>40 and q[3],q)
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.goto(U+'/city/bok-center?me'); g.wait_for_timeout(400); q=g.evaluate("[location.pathname+location.search,document.querySelector('#mine')?.textContent,document.querySelector('#mine')?.getBoundingClientRect().right<=innerWidth]"); ok('the owner link says it worked, and comes off the address',q[0]=='/city/bok-center' and 'not counted' in (q[1] or '') and q[2],q); c.close()
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.add_init_script('window.__test=1'); g.goto(U+'/?me',wait_until='load'); N="document.querySelector('#mine')?.textContent||''"; q=[]
     for path in ('/','/city/','/city/union-depot'): g.goto(U+path,wait_until='load'); g.wait_for_timeout(250); q.append(g.evaluate(N))
