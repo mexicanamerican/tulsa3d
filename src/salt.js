@@ -38,5 +38,6 @@ const UTC=[[-44,-38,1],[-44,-26.8,-1],[-44,-24,1],[-44,-49,1],[-12,-31,-1],[-12,
 let saltG=null,utG=null;
 // every frame: is anyone near. The front room can be seen through its windows, so it is drawn from outside too
 function saltStep(){const p=camera.position,[a,b]=utL(p.x,-p.z);salt.near=Math.hypot(a,b);const ok=!!ROOMS.salt.ok;if(ok&&utFarM&&utFar.length){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of utFar)utFarM.setMatrixAt(i,M);utFarM.instanceMatrix.needsUpdate=true;utFar.length=0;shadowAt=null}
-  if(utG)utG.visible=ok&&salt.near<2600;if(saltG){saltG.visible=ok&&(eye.in==='salt'||salt.near<42&&!eye.in);if(saltG.visible)SLM.uCam.value.set(p.x,p.y+U.uLc.value-PADS.salt.z,p.z)}}
+  if(utG)utG.visible=ok&&salt.near<2600;if(saltG){saltG.visible=ok&&(eye.in==='salt'||salt.near<42&&!eye.in);if(saltG.visible)SLM.uCam.value.set(p.x,p.y+U.uLc.value-PADS.salt.z,p.z)}
+  const y=b>5.95;tunes.play('yoga',mode==='street'&&eye.in==='salt'?y?.6:.2:0,y?16e3:700)}   // a singing bowl and an om in the yoga room, muffled through the wall from the front room
 const SLM={uCam:{value:new V3()},uSl:U.uSun,uDay:U.uDay,uN:U.uN,uZen:U.uZen,uHor:U.uHor,uSunC:U.uSunC,uSt:U.uSt,uFlA:U.uFlA,tS:{value:null}};

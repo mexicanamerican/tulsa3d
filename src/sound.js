@@ -25,7 +25,8 @@ const snd={c:null,on:false,b:{},th:[],want(){if(!this.on&&!this.asked){this.aske
 // ---------- music ----------  real recordings that anyone may use; credits and sources are in docs/music.md. A song is fetched only when you are close enough to hear it.
 const tunes={sets:{   // file, seconds to the first beat, beats a minute
   cains:[['black-eyed-susie',1.02,123.05],['sailors-hornpipe',.77,103.36],['change-my-mind',.81,136],['going-down-the-road',.49,117.45]],
-  green:[['change-my-mind',.81,136],['going-down-the-road',.49,117.45]]},on:{},files:{},
+  green:[['change-my-mind',.81,136],['going-down-the-road',.49,117.45]],
+  yoga:[['om',0,60]]},on:{},files:{},
  // the songs go through the same player as the storm, which phones allow once a tap has turned the sound on. A song is unpacked when you come near and let go when you leave
  wake(c,out){for(const k in this.sets){const g=c.createGain(),f=c.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=16000;f.connect(g);g.connect(out);this.on[k]={k,g,f,i:0,at:0,buf:null,src:null}}
   addEventListener('pointerup',()=>{if(snd.on&&c.state!=='running')c.resume()})},   // a call or a locked screen can stop the sound

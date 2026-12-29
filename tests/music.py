@@ -21,7 +21,7 @@ with sync_playwright() as p:
     on=lambda k:pg.evaluate("k=>{const o=city.tunes.on[k];return o.src?city.tunes.sets[k][o.i][0]:null}",k)
     pg=visit('/city/cains-ballroom')
     q=pg.evaluate("(async()=>{const r=[];for(const n of new Set(Object.values(city.tunes.sets).flat().map(s=>s[0]))){const f=await fetch('/music/'+n+'.mp3'),b=await f.arrayBuffer(),l=b.byteLength,a=await city.tunes.unpack(b);r.push([n,f.status,l,Math.round(a.duration)])}return r})()")
-    ok('every song is there and unpacks',len(q)==4 and all(c==200 and l>1e6 and d>120 for _,c,l,d in q),q)
+    ok('every song is there and unpacks',len(q)==5 and all(c==200 and (l>1e6 and d>120 or n=='om' and l>3e5 and d>50) for n,c,l,d in q),q)
     st(330); got.clear(); pg.tap('#pgi'); st(300); ok('nothing plays or downloads before you turn the sound on',pg.evaluate('city.eye.in')=='cains' and not pg.evaluate('!!city.snd.c') and got==[],got)
     pg.tap('#snd'); v=wait(True); ok("Cain's: go inside, turn on the sound, and you hear the band in the foyer",v>.05 and on('cains')=='black-eyed-susie',(v,got))
     pg.evaluate("city.inside('floor')"); st(60); pg.wait_for_timeout(900); w=max(wait(True) for _ in range(3)); ok('and on the dance floor',w>.05,w)
@@ -33,5 +33,11 @@ with sync_playwright() as p:
     pg.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Guthrie Green'))"); st(330); v=wait(True); ok('Guthrie Green at night: you hear the rock song',v>.05 and on('green')=='change-my-mind',(v,got))
     pg.evaluate("city.setTime(11)"); v=wait(False); ok('by day the stage is quiet',v<.004,v)
     pg.evaluate("city.setTime(22);city.goPlace(city.PLACES.find(p=>p.n===\"Cain's Ballroom\"))"); st(330); pg.tap('#pgi'); st(300); v=wait(True); ok("Cain's, with the sound already on",v>.05 and on('cains') and not on('green'),(v,got))
+    pg.close(); pg=visit('/city/salt-yoga'); st(330); pg.tap('#pgi'); st(300); pg.tap('#snd'); st(20); pg.evaluate("city.inside('sroom')"); st(200)
+    def most(n=14):
+        m=0
+        for _ in range(n): st(4); pg.wait_for_timeout(200); m=max(m,pg.evaluate(LVL))
+        return round(m,4)
+    most(6); y=most(); ok('Salt: a singing bowl and an om in the yoga room',y>.02 and on('yoga')=='om',(y,got)); G="(()=>{const o=city.tunes.on.yoga;return[o.g.gain.value,o.f.frequency.value]})()"; r=pg.evaluate(G); pg.evaluate("city.inside('slobby')"); st(200); most(8); f=pg.evaluate(G); ok('softer and muffled from the front room',0<f[0]<r[0]*.5 and f[1]<r[1]*.2,(r,f)); pg.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philbrook Museum of Art'))"); st(330); most(6); f=most(4); ok('and gone once you leave',f<.004,f)
     ok('no errors',not E,E); b.close()
 sys.exit(1 if bad else 0)
