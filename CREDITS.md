@@ -13,8 +13,9 @@ The code is under the [MIT License](LICENSE). These parts have their own terms.
 | Brick, concrete and asphalt | `src/tex.jpg`, `src/tex.avif` | [ambientCG](https://ambientcg.com), CC0 |
 | Storm wind and rain curves | in `src/storm.js` | Made with [CM1](https://www2.mmm.ucar.edu/people/bryan/cm1/), MIT License, copyright (c) 2024 George Bryan |
 | Typeface | `src/archivo.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1, copyright The Archivo Project Authors. This copy leaves out letters and widths we don't use |
+| People on the street and how they walk | `src/folk.bin` | Made from the [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatar library, [MIT License](src/folk-LICENSE.txt), copyright (c) 2020 Microsoft. Simplified by `tools/folk`. One of them wears the Tulsa flag |
 | 3D engine | installed from npm | [three.js](https://threejs.org), MIT License |
-| Flag of Tulsa | `site/flag.svg` | Designed by Jordan Winn, CC0 |
+| Flag of Tulsa | `site/flag.svg`, and a shirt in `src/folk.bin` | Designed by Jordan Winn, CC0 |
 | Weather | fetched live | National Weather Service, Aviation Weather Center |
 | GitHub logo | `site/github-mark.svg` | From GitHub's [Octicons](https://github.com/primer/octicons). A trademark of GitHub, Inc., used here to link to this project on GitHub. |
 

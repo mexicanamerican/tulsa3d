@@ -49,7 +49,7 @@ function packed() {
   D.far = [0, 1, 2, 3, 4, 5].map(c => R.map((r, i) => c < 2 ? r[c] - (i ? R[i - 1][c] : 0) : r[c]));
   return gzipSync(JSON.stringify(D), { level: 9 });
 }
-const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
+const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
 const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => read(`src/${f}.js`)).join('\n')));
 fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
@@ -57,7 +57,7 @@ fs.writeFileSync(OUT + '_headers', '/f/*\n  Cache-Control: public, max-age=31536
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
 const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), out_ = [['', 'Philbrook Museum of Art'], ...read('src/salt.js').matchAll(/\bid\('([^']+)'/g)].map(m => m[1]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
-fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...out_, ...stops, ...land].map(n => [slug(n), n]))));
+fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...out_, ...stops, ...land, 'Tulsa Flag Guy'].map(n => [slug(n), n]))));
 
 // every building's ID, name and outline, so photos sent in can be matched to one (finder.js)
 {

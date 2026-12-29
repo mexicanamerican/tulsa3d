@@ -19,9 +19,9 @@ with sync_playwright() as p:
         r=g.evaluate("""([i,j])=>{const out=[];for(const p of city.PLACES.slice(i,j)){city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');arriveAt(p);const c=document.querySelector('#nm').textContent===p.n||p.also===document.querySelector('#nm').textContent,B=shown();const q=B.map(b=>{city.eye.in&&city.outside();if(b!==B[0]){city.mode==='street'&&city.setMode('orbit');arriveAt(p)}return[b,...press(p,()=>document.querySelector('#'+b).click()),city.mode,city.eye.in]});out.push([p.n,c,q])}return out}""",[i,i+40])
         for name,card,q in r:
             if not card: nocard.append(name)
-            for b_,far,up,mode,inn in q:   # one place sits in a gap between buildings, and the closest spot to stand is a street a little farther off
+            for b_,far,up,mode,inn in q:   # the man in the flag shirt walks on, and one place sits in a gap between buildings, and the closest spot to stand is a street a little farther off
                 walks+=1
-                if up>12 or far>15 and name!='Big Brothers Big Sisters of Oklahoma': out.append((name,b_,far,up))
+                if up>12 or far>15 and name not in('Big Brothers Big Sisters of Oklahoma','Tulsa Flag Guy'): out.append((name,b_,far,up))
     ok('choosing any place ends at its card',not nocard,nocard[:9]); ok(f'no button on any card flies you out and back ({n} places, {walks} buttons)',not out,out[:12])
     D="city.PLACES.find(p=>p.n===%r)"
     for name,inn in (('BOK Center','bok'),("Cain's Ballroom",'cains'),('Philtower','phil'),('Philcade','phc'),('Pythian Building','pyt'),('The Blue Dome','dome'),('Boston Avenue Church','church'),('Mayo Hotel','mayo'),('Union Depot','depot'),('Salt Yoga','salt')):

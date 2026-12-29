@@ -2,6 +2,7 @@
 // s: one line under the name. x: two to four short sentences. from: where the facts come from, so anyone can check them.
 // Want to add one? See "Tell a building's story" in CONTRIBUTING.md.
 const HISTORY={
+ 'Tulsa Flag Guy':{s:'One man, one shirt, a new street every visit',x:'He loves this town and he dressed for it. Nobody knows where he\u2019s going, least of all him.'},
  'BOK Tower':{s:'1976, 667 feet',x:'John Williams admired New York\u2019s World Trade Center, so he hired its architect, Minoru Yamasaki, for his own company. The first plan was a pair of 30-story twins. It became one 52-story tower instead, and it was the tallest building in Oklahoma until 2011.',
   from:['https://en.wikipedia.org/wiki/BOK_Tower']},
  'Center of the Universe':{s:'On the Boston Avenue pedestrian bridge',x:'Stand on the small concrete circle and speak. Your voice comes back louder than you sent it, and people outside the ring barely notice. The tall steel piece beside it is Artificial Cloud, by Bob Haozous.',from:[]},

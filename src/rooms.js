@@ -18,6 +18,7 @@ const ROOMS={
  salt:{r:900,far:2650,up:()=>[saltPaint,...utHand,()=>uticaSquare(scene),()=>saltFront(scene),()=>saltInside(scene)],what:()=>[utG,saltG]},
  pyt:{r:300,far:430,up:()=>[...pySteps],what:()=>[pyG,pyI]},
  phb:{r:1300,far:2850,up:()=>[...vbSteps],what:()=>[vbG,vbI]},
+ folk:{up:()=>[folkFetch,folkBuild],what:()=>[folkG]},   // the people on the street: fetched when you come down near it
  church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
@@ -29,12 +30,12 @@ const freeMoment=async()=>{do await nextFrame();while(!someoneWaits()&&(flight||
 // a file asked for in the seconds while an update goes out can come back missing, and the browser would remember that. So the second try uses a fresh address
 const fetchRoom=(k,again='')=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=FILES[k]+again;s.onload=ok;s.onerror=()=>{s.remove();again?no(Error('could not load '+FILES[k])):fetchRoom(k,'?'+Date.now()).then(ok,no)};document.head.append(s)});
 async function openRoom(k){const r=ROOMS[k];if(!r.here){await fetchRoom(k);r.here=true}
-  if(!r.built){for(const f of r.up()){await freeMoment();f();for(const g of r.what())if(g)g.visible=false}r.built=true}
-  await warmRoom(k);r.ok=true;r.seen=roomTick;if(k==='bok')shadowAt=null}
+  if(!r.built){for(const f of r.up()){await freeMoment();await f();for(const g of r.what())if(g)g.visible=false}r.built=true}
+  await warmRoom(k);r.ok=true;r.seen=roomTick;if(k==='folk'){folkG.visible=true;shadowAt=null}if(k==='bok')shadowAt=null}
 // its materials are prepared by the graphics chip on the side, then each piece is drawn once, very small
 async function warmRoom(k){const r=ROOMS[k],groups=r.what(),t=tiny();R.setRenderTarget(t);const made=groups.map(g=>R.compileAsync(g,camera,scene));R.setRenderTarget(null);await Promise.all(made);
-  const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o);if(o.castShadow)o.customDepthMaterial=landShadow()});
-  for(const o of parts){await freeMoment();drawOnce(t,q=>q===o,groups)}
+  const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o);if(o.castShadow)o.customDepthMaterial=o.userData.depth||landShadow()});
+  for(const o of parts){await freeMoment();if(k==='folk')R.shadowMap.needsUpdate=true;drawOnce(t,q=>q===o,groups)}
   t.dispose();r.cold=false}
 async function openRooms(){if(roomBusy)return;roomBusy=true;while(roomLine.length){const k=roomLine.shift(),r=ROOMS[k];r.busy=true;try{r.ok?r.cold&&await warmRoom(k):await openRoom(k)}catch(e){console.warn('room',k,e);r.lost=!r.ok}r.busy=false}roomBusy=false}
 // someone is headed for this one
@@ -43,7 +44,7 @@ const wake=r=>{if(r.gone){r.gone=false;r.back()}};
 // now and then: what has come near is fetched, and what was left behind lets go, except for the last few places you were. Nothing has to be built again:
 // the shapes stay in ordinary memory, and three.js hands them back to the graphics chip the next time they are drawn
 const KEEP=3;let roomTick=0;
-function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position;let more=false;
+function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing)&&!q.ok&&!q.lost&&!q.busy&&!roomLine.includes('folk')){roomLine.unshift('folk');more=true}
   for(const d of DOORS){const k=d.in,r=ROOMS[k],p=d.p,m=Math.hypot(c.x-p[0],-c.z-p[1],Math.max(0,c.y-30)),near=r.r||150;r.m=m;if(m<near||eye.in===k){r.seen=roomTick;if((!r.ok||r.cold)&&!r.lost&&!r.busy&&!roomLine.includes(k)){wake(r);roomLine.push(k);more=true}}}
   if(more)openRooms();if(flight||blend)return;
   const old=Object.keys(ROOMS).filter(k=>{const r=ROOMS[k];return r.ok&&!r.cold&&!r.busy&&!roomLine.includes(k)}).sort((a,b)=>ROOMS[b].seen-ROOMS[a].seen).slice(KEEP);for(const k of old){const r=ROOMS[k];if(roomTick-r.seen>600&&r.m>(r.far||250))letGo(k)}}

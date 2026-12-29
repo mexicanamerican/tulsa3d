@@ -25,5 +25,9 @@ with sync_playwright() as p:
     ok('a car stops for you, and drives on when you step out of the way',q and q['near']>2.6 and q['v']<.3 and q['then']>3,q)
     q=g.evaluate("(()=>{const G=[...carFull,...carNear].map(m=>m.geometry);return{full:carFull.reduce((n,m)=>n+m.count,0),near:carNear.reduce((n,m)=>n+m.count,0),tris:G.map(o=>o.index.count/3),bad:G.some(o=>['position','normal'].some(a=>o.attributes[a].array.some(v=>v!==v)))}})()")
     ok('the few cars beside you are drawn in full and the rest lighter, with no broken corners',q['full']<=8 and q['full']+q['near']>0 and not q['bad'] and max(q['tris'][:3])<18000 and max(q['tris'][3:])<3500,q)
+    # the man in the flag shirt: found by name, followed until you leave him
+    q=g.evaluate("""()=>{const st=n=>{for(let i=0;i<n;i++)city.step(.04)},w=city.flagGuy;city.setMode('orbit');st(90);const f=city.findPlaces('flag guy')[0];city.goPlace(f);st(200);let far=0,hid=0,went=0,x=w.x,y=w.y;for(let i=0;i<2500;i++){city.step(.04);const c=city.cam;far=Math.max(far,Math.hypot(c.x-w.x,c.y-w.y));went+=Math.hypot(w.x-x,w.y-y);x=w.x;y=w.y;const p=city.cam3();if(city.heightAt(p[0],-p[2])>1)hid++}
+      const r={n:f.n,only:city.walkers.filter(q=>q.flag).length,on:city.chasing,far,went,hid,card:document.querySelector('#nm').textContent,says:document.querySelector('#nx2').textContent,drawn:city.folkIM[10].near.count};document.querySelector('#px').click();st(200);r.stays=city.chasing;city.goPlace(city.PLACES.find(p=>p.n==='Philtower'));st(5);r.off=!city.chasing;return r}""")
+    ok('you can find the man in the flag shirt and stay with him, and leave him when you like',q['n']=='Tulsa Flag Guy' and q['only']==1 and q['on'] and q['far']<1.5 and q['went']>40 and q['hid']<125 and q['card']==q['n'] and 'near' in q['says'] and q['drawn']==1 and q['stays'] and q['off'],q)
     ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)
