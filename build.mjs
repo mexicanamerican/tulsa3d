@@ -32,7 +32,7 @@ const BY = `Created by ${MAKER.link ? `<a href="${MAKER.link}" target="_blank" r
 // Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
 const keep = (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
 fs.mkdirSync(OUT + 'f'); fs.mkdirSync(OUT + 'sound');
-const PARTS = ['shaders', 'slope', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'philtower', 'bluedome', 'church','mayo','depot', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
+const PARTS = ['shaders', 'slope', 'recipes', 'city', 'people', 'arena', 'street', 'cains', 'philtower', 'bluedome', 'church','mayo','depot', 'salt', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
 const ROOMS = fs.readdirSync('src/rooms').filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 // The parts and the rooms share one set of names, so they stay as written and only the insides of functions are shortened.
 // Checking them all together first catches a name used twice.
@@ -47,8 +47,8 @@ for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/
 fs.writeFileSync(OUT + '_headers', '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
-const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
-fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...stops, ...land].map(n => [slug(n), n]))));
+const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), out_ = [...read('src/salt.js').matchAll(/\bid\('([^']+)'/g)].map(m => m[1]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
+fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...out_, ...stops, ...land].map(n => [slug(n), n]))));
 
 // every building's ID, name and outline, so photos sent in can be matched to one (finder.js)
 {
@@ -58,6 +58,7 @@ fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse
   const own = { 60964213: 'BOK Center', 60964211: 'Mid-Continent Tower', 4127376: '320 South Boston' }; // modelled by hand, so they aren't in the packed list
   const spots = B.map((b, i) => [IDS[i], b[5], ...open_(steps(b[3][0]))]).filter(s => Math.hypot(s[2], s[3]) < 1700);
   for (const [k, i, , g] of JSON.parse(read('data/tulsa.json')).f) if (k === 'a' && own[i]) spots.push([i, own[i], ...open_(g[0][0].map(one))]);
+  spots.push([250034172, 'Salt Yoga, Utica Square', 2169.3, -2263.2, 2206.8, -2263.5, 2207.4, -2166.8, 2171, -2166.7]);   // outside downtown
   // places people know by a name the map doesn't have, each put on the building that stands there
   const known = { 'The Blue Dome': [314, 359], 'Union Depot': [-19.5, 451] }, mid = s => { let x = 0, y = 0, n = (s.length - 2) / 2; for (let i = 2; i < s.length; i += 2) { x += s[i] / n; y += s[i + 1] / n; } return [x, y]; };
   for (const n in known) { const s = spots.map(q => [Math.hypot(mid(q)[0] - known[n][0], mid(q)[1] - known[n][1]), q]).sort((a, b) => a[0] - b[0])[0]; if (s[0] < 45) s[1][1] = s[1][1] && s[1][1] !== n ? `${s[1][1]}, ${n}` : n; }

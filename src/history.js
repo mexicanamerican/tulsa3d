@@ -9,6 +9,10 @@ const HISTORY={
   from:['https://en.wikipedia.org/wiki/Tulsa_Union_Depot','https://www.hmdb.org/m.asp?m=171464','https://jazzdepotlive.com/halloffame/',
    // the two waiting rooms: where they were, the 1907 law, and the 1955 ruling (297 I.C.C. 335)
    'https://www.tulsapeople.com/city-desk/iconic-tulsa-union-depot/article_36462b36-bccd-11eb-8138-cbc28a602f59.html','https://teachinglegalhistory.unl.edu/s/oer/item/2256','https://law.justia.com/cases/federal/district-courts/FSupp/203/20/1636380/']},
+ 'Salt Yoga':{s:'1708 Utica Square',x:'A hot yoga studio, started by two friends in 2013. The name comes from the Bible: \u201cYou are the salt of the earth.\u201d It\u2019s on the quiet west side of Utica Square, behind the bank drive-through, where most people never look.',
+  from:['https://saltyogatulsa.com/tulsa-yoga-our-story/','https://saltyogatulsa.com/salt-yoga-utica-square/']},
+ 'Utica Square':{s:'1952, 21st and Utica',x:'Tulsa\u2019s first suburban shopping center opened here on May 22, 1952, when this was the edge of town. Walt Helmerich\u2019s company bought it in 1964 and planted the trees that people come back for. It\u2019s the first place in Tulsa3D outside downtown.',
+  from:['https://uticasquare.com/our-story/','https://en.wikipedia.org/wiki/Utica_Square','https://gtrnews.com/utica-square-a-beloved-tulsa-destination/']},
  "Cain's Ballroom":{s:'1924, 423 North Main Street',x:'It went up as a garage. Daddy Cain made it a dance academy in 1930, and from 1935 Bob Wills and the Texas Playboys made it the home of Western swing. In January 1978 the Sex Pistols played one of their seven American shows here.',
   from:['https://cainsballroom.com/venue-info/history','https://www.news9.com/ooo/route66roadtrip/cains-ballroom-tulsa-music-history']},
  'Greenwood':{s:'Black Wall Street',x:'By 1921 most of Tulsa\u2019s 10,000 or so Black residents lived here, with their own newspapers, churches, library and businesses. On May 31 and June 1, white mobs burned it down, more than 1,000 homes and businesses. Estimates of the dead run from 50 to 300. Thousands spent that winter in tents, and they rebuilt.',
