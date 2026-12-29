@@ -10,16 +10,18 @@ WHO=['Male_Adult_08','Female_Adult_17','Male_Adult_12','Female_Adult_09','Wood_M
 # kind, recording, seconds between bounces, and how many frames between the ones we keep. One bounce is two beats
 DANCE=[('m_dancing_cool',.87),('m_dancing_neutral',.90),('m_dancing_aggressive',.97),('f_dancing_cool',.81),('f_dancing_neutral',.93),('f_dancing_affective',1.07)]
 CHEER=['m_cheer_04','m_cheer_05','f_cheer_04','f_cheer_05'];CLAP=['m_claphands_01','m_claphands_02','f_claphands_01','f_claphands_02']
+STAND=['m_idle_neutral_01','f_idle_neutral_01']
 SIT=[('m_sit_chair_breathe_01',[1,6]),('m_sit_chair_idle_neutral_01',[3,30]),('m_sit_chair_idle_neutral_02',[7,20]),('m_sit_chair_idle_relaxed_01',[8,25]),('f_sit_chair_breathe_01',[1,8]),('f_sit_chair_idle_neutral_01',[3,22]),('f_sit_chair_idle_neutral_02',[7,18]),('f_sit_chair_idle_relaxed_01',[8,28])]
-for n in[d[0] for d in DANCE]+CHEER+CLAP+[s[0] for s in SIT]: shutil.copy(SRC/(n+'.max.fbx'),WORK)
+for n in[d[0] for d in DANCE]+CHEER+CLAP+[s[0] for s in SIT]+STAND: shutil.copy(SRC/(n+'.max.fbx'),WORK)
 JS="""async([who,names])=>{const keep=n=>/Pelvis|Spine|Neck|Head$|Clavicle|Arm|Hand|Thigh|Calf|Foot$|Toe0/i.test(n),out={},bind={};const q=new T.Quaternion(),t=new T.Vector3(),s=new T.Vector3(),flat=M=>{M.decompose(t,q,s);return[q.x,q.y,q.z,q.w,t.x/100,t.y/100,t.z/100]};let m,B;const O={};
- const get=async w=>{const o=await load(w+'.fbx');o.traverse(q=>{if(q.isSkinnedMesh)m=q});B=m.skeleton.bones.filter(b=>keep(b.name));bind[w]={n:B.map(b=>b.name),v:B.map(b=>flat(m.skeleton.boneInverses[m.skeleton.bones.indexOf(b)].clone().multiply(m.bindMatrix)))};return O[w]=[o,B]};for(const w of who)await get(w);
- for(const n of names){const[o,B]=O[n[0]=='m'?who[0]:who[1]],a=await load(n+'.max.fbx'),mx=new T.AnimationMixer(o),c=a.animations[0];mx.clipAction(c).play();const N=Math.floor(c.duration*30),F=[];for(let f=0;f<N;f++){mx.setTime(f/30);o.updateMatrixWorld(true);for(const b of B)F.push(...flat(b.matrixWorld))}mx.stopAllAction();out[n]={N,F,n:B.map(b=>b.name)}}return{out,bind}}"""
+ const get=async w=>{const o=await load(w+'.fbx');o.traverse(q=>{if(q.isSkinnedMesh)m=q});B=m.skeleton.bones.filter(b=>keep(b.name));bind[w]={n:B.map(b=>b.name),v:B.map(b=>flat(m.skeleton.boneInverses[m.skeleton.bones.indexOf(b)].clone().multiply(m.bindMatrix)))};return O[w]=[o,B]};for(const w of who)await get(w);const hands={};for(const w of who.slice(0,2)){let m;O[w][0].traverse(q=>{if(q.isSkinnedMesh)m=q});const g=m.geometry,S=m.skeleton,v=new T.Vector3();hands[w]={L:[],R:[]};for(let i=0;i<g.attributes.position.count;i++){let b=0,e=0;for(let k=0;k<4;k++){const c=g.attributes.skinWeight.getComponent(i,k);if(c>e){e=c;b=g.attributes.skinIndex.getComponent(i,k)}}const n=S.bones[b].name;for(const s of['L','R'])if(new RegExp('_'+s+'_(Hand|Finger[1-4])').test(n)){let q=S.bones[b];while(!/Hand$/.test(q.name))q=q.parent;v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(m.bindMatrix).applyMatrix4(S.boneInverses[S.bones.indexOf(q)]);hands[w][s].push(v.x/100,v.y/100,v.z/100)}}}
+ for(const n of names){const[o,B]=O[n[0]=='m'?who[0]:who[1]],a=await load(n+'.max.fbx'),mx=new T.AnimationMixer(o),c=a.animations[0];mx.clipAction(c).play();const N=Math.floor(c.duration*30),F=[];for(let f=0;f<N;f++){mx.setTime(f/30);o.updateMatrixWorld(true);for(const b of B)F.push(...flat(b.matrixWorld))}mx.stopAllAction();out[n]={N,F,n:B.map(b=>b.name)}}return{out,bind,hands}}"""
 import contextlib,io
-allm=[d[0] for d in DANCE]+CHEER+CLAP+[s[0] for s in SIT];F={}
+import band
+allm=[d[0] for d in DANCE]+CHEER+CLAP+[s[0] for s in SIT]+STAND;F={}
 for i in range(0,len(allm),3):
     with contextlib.redirect_stdout(io.StringIO()): r=go(JS,[WHO if i==0 else WHO[:2],allm[i:i+3]])
-    if i==0: bind=r['bind']
+    if i==0: bind=r['bind'];hands={w:{k:np.array(v).reshape(-1,3) for k,v in q.items()} for w,q in r['hands'].items()}
     for n,v in r['out'].items(): F[n]=np.array(v['F']).reshape(v['N'],-1,7)[:,[v['n'].index('Bip01_'+b) for b in NAMES]]
 def cont(A):
     for f in range(1,len(A)): A[f,:,:4]*=np.where((A[f,:,:4]*A[f-1,:,:4]).sum(1)<0,-1,1)[:,None]
@@ -52,9 +54,13 @@ for n,ts in SIT:
     A=cont(F[n].copy());i=[int(t*30) for t in ts];
     # lounge: feet too far out for a row of seats
     for t in i: a=A[[t,min(t+45,len(A)-1)]].copy();a[:,:,4]-=a[:,:1,4];a[:,:,6]-=a[:,:1,6];M.append(['sit' if max(a[:,16,6].max(),a[:,20,6].max())<.50 else 'lounge',n[0],sum(map(len,rows)),2,0,0]);rows.append(a)
+# the band
+rig=[]
+for q in band.build(F['m_idle_neutral_01'][40],F['f_idle_neutral_01'][40],F['m_sit_chair_breathe_01'][30],band.Hands(hands[WHO[0]]),band.Hands(hands[WHO[1]])):
+    M.append(['band','mf'[q['k']%2],sum(map(len,rows)),len(q['rows']),4,0,q['k']]);rows.append(cont(q['rows']));flat=lambda F:{a:np.round(b,4).tolist() for a,b in F.items()} if F else None;rig.append(dict(name=q['name'],k=q['k'],hold={a:[flat(f),band.I[b] if b else -1] for a,(f,b) in q['hold'].items()}))
 R=np.concatenate(rows);qf=np.round(R[:,:,:4]*32767).astype('<i2');tl=R[:,:,4:].reshape(-1,3);a,b=tl.min(0),tl.max(0);tq=np.round((R[:,:,4:]-a)/(b-a)*65535).astype('<u2')
 # frame to frame very little changes, so the differences squeeze better
 dq=np.diff(qf,axis=0,prepend=np.zeros_like(qf[:1])).astype('<i2');dt=np.diff(tq.astype('<i4'),axis=0,prepend=0).astype('<i2')
-H=json.dumps(dict(license='Movements: Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox. '+(BOX/'LICENSE.md').read_text().strip(),rows=len(R),a=a.round(6).tolist(),b=b.round(6).tolist(),moves=M),separators=(',',':')).encode();H+=b' '*(-len(H)%4)
+H=json.dumps(dict(license='Movements: Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox. '+(BOX/'LICENSE.md').read_text().strip(),rows=len(R),a=a.round(6).tolist(),b=b.round(6).tolist(),moves=M,rig=rig),separators=(',',':')).encode();H+=b' '*(-len(H)%4)
 BI=np.array([[bind[w]['v'][bind[w]['n'].index('Bip01_'+k)] for k in NAMES] for w in WHO],'<f4')
 raw=struct.pack('<I',len(H))+H+BI.tobytes()+dq.transpose(1,2,0).tobytes()+dt.transpose(1,2,0).tobytes();out=gzip.compress(raw,9,mtime=0);open(ROOT/'src/moves.bin','wb').write(out);print('rows',len(R),'raw',len(raw),'file',len(out))

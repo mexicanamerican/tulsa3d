@@ -94,6 +94,7 @@ with sync_playwright() as p:
         if g.evaluate("!!ROOMS.dancers.ok"): break
     st(40); q=g.evaluate("[dancers.list.length,dancers.shown,dancers.set.flat().filter(o=>o.visible).reduce((a,o)=>a+o.count,0),dancersG.visible]"); ok("Cain's fills with dancers after the hall is ready",q[0]>150 and q[1]>60 and q[1]==q[2] and q[3],q)
     q=g.evaluate("dancers.list.every(d=>(d.z===.5||cainsFoot(d.x,d.y,d.z+.1)!==null)&&d.a.every(Number.isFinite)&&d.m.every(Number.isFinite))"); ok('everyone is standing on the floor, apart from the two at the sound desk',q)
+    q=g.evaluate("fanRig.map(q=>[q.name,...Object.keys(q.hold)]).flat().join(' ')"); ok('six players are on the stage with their instruments',q=='flattop guitar archtop guitar fiddle fiddle bow bass bass drums stickR stickL steel bar' and g.evaluate("dancersG.children.length")>50,q)
     g=visit('/city/bok-center'); st(40); g.evaluate("city.inside('seats')"); g.wait_for_timeout(300)
     for i in range(1200):
         st(20); g.wait_for_timeout(60)

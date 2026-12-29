@@ -1,17 +1,17 @@
 // ---------- crowds ----------
 // The people from the street, dancing at Cain's and in the seats at the BOK Center. How they move was recorded from real people (Microsoft Rocketbox, MIT License).
 // src/moves.bin, made by tools/folk/moves.py, holds each movement once. Here it is hung on every person.
-let fansRaw,fanK=[];
+let fansRaw,fanRig,fanK=[];
 async function fansOpen(){if(fanK.length)return;const r=await fetch(FILES.moves);if(!r.ok)throw Error('no moves');const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
   const at=4+n,P=folkIM.length-1,R=H.rows,B=new Float32Array(b,at,P*154),dq=new Int16Array(b,at+P*616,R*88),dt=new Int16Array(b,at+P*616+R*176,R*66),W=new Float32Array(R*154);
   for(let j=0;j<22;j++){for(let c=0;c<4;c++)for(let i=0,v=0;i<R;i++){v=v+dq[(j*4+c)*R+i]<<16>>16;W[(i*22+j)*7+c]=v/32767}for(let c=0;c<3;c++)for(let i=0,v=0;i<R;i++){v=v+dt[(j*3+c)*R+i]&65535;W[(i*22+j)*7+4+c]=H.a[c]+v/65535*(H.b[c]-H.a[c])}}
-  fansRaw={H,B,W,P}}
+  fansRaw={H,B,W,P};fanRig=H.rig}
 // one person's bones through every movement danced by someone like them
-function fanBones(k){const{H,B,W}=fansRaw,g=k%2?'f':'m',mine=H.moves.filter(q=>q[1]===g),n=mine.reduce((a,q)=>a+q[3],0),D=new Float32Array(n*176),mv={dance:[],cheer:[],clap:[],sit:[],lounge:[]};let y=0;
+function fanBones(k){const{H,B,W}=fansRaw,g=k%2?'f':'m',mine=H.moves.filter(q=>q[1]===g&&(q[6]??k)===k),n=mine.reduce((a,q)=>a+q[3],0),D=new Float32Array(n*176),mv={dance:[],cheer:[],clap:[],sit:[],lounge:[],band:[]};let y=0;
   for(const[kind,,at,rows,beats,off]of mine){mv[kind].push([y,rows,beats,off]);for(let i=0;i<rows;i++,y++)for(let j=0;j<22;j++){const w=((at+i)*22+j)*7,b=(k*22+j)*7,o=(y*22+j)*8,[x,Y,z,s]=[W[w],W[w+1],W[w+2],W[w+3]],[p,q,r,t]=[B[b],B[b+1],B[b+2],B[b+3]],v=[B[b+4],B[b+5],B[b+6]];
       D[o]=s*p+x*t+Y*r-z*q;D[o+1]=s*q-x*r+Y*t+z*p;D[o+2]=s*r+x*q-Y*p+z*t;D[o+3]=s*t-x*p-Y*q-z*r;const c=[Y*v[2]-z*v[1]+s*v[0],z*v[0]-x*v[2]+s*v[1],x*v[1]-Y*v[0]+s*v[2]];
       D[o+4]=v[0]+2*(Y*c[2]-z*c[1])+W[w+4];D[o+5]=v[1]+2*(z*c[0]-x*c[2])+W[w+5];D[o+6]=v[2]+2*(x*c[1]-Y*c[0])+W[w+6]}}
-  const t=new THREE.DataTexture(D,44,n,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;fanK[k]={mv,un:{...folkIM[k].un,tB:{value:t}}};if(k===fansRaw.P-1)fansRaw=null}
+  const t=new THREE.DataTexture(D,44,n,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;fanK[k]={mv,D,un:{...folkIM[k].un,tB:{value:t}}};if(k===fansRaw.P-1)fansRaw=null}
 const fanSteps=()=>[fansOpen,...Array.from({length:10},(_,k)=>()=>fanK[k]||fanBones(k))];
 // aM: the first row of a movement, how many rows, how many beats it lasts (0: a way of sitting, which only sways) and where in it this person is
 const ACT=BONES+`attribute vec4 aM;attribute vec2 aT;attribute float aW;varying vec2 vT;varying float vS,vQ;uniform float uBt,uSw;
