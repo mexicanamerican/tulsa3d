@@ -45,4 +45,4 @@ The city opens first, with about 810 KB to download. Everything else comes later
 
 On. Cloudflare Web Analytics is free, sets no cookies and collects no personal data. The numbers are in the Cloudflare dashboard under Web Analytics. Each place has its own address, so they also show which places people open from a link.
 
-Only tulsa3d.com is counted, not copies. Open `https://tulsa3d.com/me` once on each phone, computer or browser you use, and it is left out from then on. A note on the page confirms it. Putting `?me` on the end of any address does the same, and so does opening `/review`. To stop counting, set `on: false` in `COUNT` in `build.mjs`.
+Only tulsa3d.com is counted, not copies. Open `https://tulsa3d.com/me` once on each phone, computer or browser you use, and it is left out from then on. A note on the page confirms it. Putting `?me` on the end of any address does the same, and so does opening `/review`. To stop counting, set `on: false` in `COUNT` in `build.mjs`. In the city, that browser also gets a small number under the info button: how many times a second the picture is drawn. Tap it for more. Visitors never see or download it.
