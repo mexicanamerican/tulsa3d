@@ -32,7 +32,7 @@ const BY = `Created by ${MAKER.link ? `<a href="${MAKER.link}" target="_blank" r
 // Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
 const keep = (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
 fs.mkdirSync(OUT + 'f'); fs.mkdirSync(OUT + 'sound');
-const PARTS = ['shaders', 'slope', 'tiles', 'recipes', 'city', 'people', 'arena', 'cars', 'street', 'cains', 'philtower', 'philcade', 'pythian', 'bluedome', 'church','mayo','depot', 'salt', 'philbrook', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
+const PARTS = ['shaders', 'slope', 'tiles', 'recipes', 'city', 'town', 'people', 'arena', 'cars', 'street', 'cains', 'philtower', 'philcade', 'pythian', 'bluedome', 'church','mayo','depot', 'salt', 'philbrook', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
 const ROOMS = fs.readdirSync('src/rooms').filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 // The parts and the rooms share one set of names, so they stay as written and only the insides of functions are shortened.
 // Checking them all together first catches a name used twice.

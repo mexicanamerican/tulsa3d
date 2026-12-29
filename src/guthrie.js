@@ -3,6 +3,7 @@
 const GU=[.9177,.3973],GV=[-.3973,.9177],GC=[-132.75,726.65],gp=(s,t)=>[GC[0]+GU[0]*s+GV[0]*t,GC[1]+GU[1]*s+GV[1]*t],gbox=(a,b,c,d)=>[gp(a,c),gp(b,c),gp(b,d),gp(a,d)];
 const UG={uGB:{value:0}},green={near:0};let gBeams;
 const GPAL=`uniform float uT,uN,uGB;vec3 gpal(float x){x=fract(x);vec3 a=vec3(1.,.12,.42),b=vec3(.30,.16,1.),c=vec3(.05,.62,1.),d=vec3(1.,.50,.10);return x<.25?mix(a,b,x*4.):x<.5?mix(b,c,x*4.-1.):x<.75?mix(c,d,x*4.-2.):mix(d,a,x*4.-3.);}`;
+const greenWalkers=[];   // the band's crowd on the green: they stand and listen, after dark
 function greenUp(){const S=(c,s=10)=>({s,c:rgb(c),sd:5}),metal=S(0xb4babd),dark=S(0x24272a),vine=S(0x3c5a2b),conc=S(0x9a958b);
   // stage: deck, back wall, tall canopy over the middle, a long low trellis with green rooms either side
   prism([gbox(-9.4,9.4,1,12.6)],0,1.1,S(0x4a4640));mark(gbox(-9.4,9.4,1,12.6),3);prism([gbox(-9.4,9.4,.6,1.1)],1.1,7.4,dark);
@@ -25,7 +26,7 @@ function greenUp(){const S=(c,s=10)=>({s,c:rgb(c),sd:5}),metal=S(0xb4babd),dark=
   // strings of bulbs from the stage canopy out over the lawn
   for(let k=-3;k<=3;k++){const a=gp(k*3,13.6),b=gp(k*9,58);prism([circ(...b,.08,6)],0,6.6,metal);for(let i=1;i<18;i++){const t=i/18;light(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(8.2,6.5,t)-Math.sin(t*3.1416)*1.9,[1,.74,.38],.4)}}
   // five players and the people who came to hear them, once it is dark
-  const put=(s,t,z,back)=>{const p=gp(s,t),d=back?GV:[-GV[0],-GV[1]],j=(luck()-.5)*.6;walkers.push(person(...p,{h:Math.atan2(d[1],d[0])+j,z,nt:1,amp:back?.18:luck()*.3}))};
+  const put=(s,t,z,back)=>{const p=gp(s,t),d=back?GV:[-GV[0],-GV[1]],j=(luck()-.5)*.6;greenWalkers.push(newWalker(...p,{h:Math.atan2(d[1],d[0])+j,z,nt:1,amp:back?.18:luck()*.3}))};
   for(const[s,t]of[[-3.4,9.7],[0,9.7],[3.4,9.7],[-5.6,7],[5.6,7]])put(s,t,1.1,1);
   for(let i=0;i<(touch?52:110);i++){const t=16.5+Math.pow(luck(),1.5)*34,s=(luck()-.5)*(20+t*.7);if(Math.abs(s+3)<2.2&&t>24)continue;put(s,t,0,0)}
 }

@@ -162,25 +162,12 @@ void main(){vec4 m=viewMatrix*onLand(vec4(position,1.));float d=-m.z;gl_Position
  vA=a*(k==3.?1.:uN*step(fract(sin(dot(floor(position.xz/118.),vec2(12.99,78.23)))*4375.5),uPw+.02))*exp(-pow(d*uFog*.8,1.3));vC=c;}`;
 const PF=`varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*5.)*.55+smoothstep(.34,.12,r)*2.6;gl_FragColor=vec4(vC*a*vA*(1.-smoothstep(.85,1.,r)),1.);}`;
 function points(p,c,d,dyn){const g=new THREE.BufferGeometry(),A=(n,a)=>{const b=new THREE.BufferAttribute(a instanceof Float32Array?a:new Float32Array(a),3);if(dyn)b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,b)};A('position',p);A('aC',c);A('aD',d);const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,vertexShader:PV,fragmentShader:PF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.frustumCulled=false;m.renderOrder=20;return m}
-// ---------- traffic ----------
-const cars=[];let carIM,carPts;
-let ways=[],waysF=0;   // where cars drive, and how many a minute they carry between them
-// put a car on a street, going one of the ways it runs, in one of its lanes, at its own pace
-function sendCar(c,r,s){if(c.r)c.r.on.splice(c.r.on.indexOf(c),1);r.on.push(c);const ln=r.c===0?Math.max(1,Math.floor((r.w-4)/3.7)):r.o?Math.max(1,Math.floor(r.w/3.5)):Math.max(1,Math.floor(r.w/2/3.5)),j=luck()*ln|0;c.r=r;c.dir=r.o?1:luck()<.5?1:-1;c.o=r.o?(j-(ln-1)/2)*3.5:1.9+j*3.4;c.i=1;c.s=s??(c.dir>0?0:r.len);c.top=(r.c===0?25:9)+luck()*5;c.pace=1;c.v??=c.top}
-function traffic(scene,n){ways=routes.filter(r=>r.c===0||r.w>7);const tot=ways.reduce((s,r)=>{r.on=[];r.share=r.len*(r.c===0?1.8:1);waysF+=r.flow=r.c===0?50:11;return s+r.share},0);
-  for(const r of ways){const k=Math.max(1,Math.round(n*r.share/tot));for(let i=0;i<k&&cars.length<n;i++){const c={};sendCar(c,r,luck()*r.len);cars.push(c)}}
-  for(let i=cars.length-1;i>0;i--){const j=luck()*(i+1)|0;[cars[i],cars[j]]=[cars[j],cars[i]]}
-  carIM=motors.far(cars.length,0);
-  const m=cars.length*4;carPts=points(new Float32Array(m*3),new Float32Array(m*3),new Float32Array(m*3),true);scene.add(carIM,carPts)}
-const _m=new THREE.Matrix4();
-function drive(dt,cam){const town=ROOMS.folk.ok;if(town)flow();const pa=carPts.geometry.attributes.position.array,ca=carPts.geometry.attributes.aC.array,da=carPts.geometry.attributes.aD.array;
+// ---------- the moving cars, drawn ----------  where they are is up to town.js
+let carIM,carPts;const _m=new THREE.Matrix4();
+function carShapes(scene,n){carIM=motors.far(n,0);const m=n*4;carPts=points(new Float32Array(m*3),new Float32Array(m*3),new Float32Array(m*3),true);scene.add(carIM,carPts)}
+function drawCars(){const cam=camera.position,pa=carPts.geometry.attributes.position.array,ca=carPts.geometry.attributes.aC.array,da=carPts.geometry.attributes.aD.array;
   let shown=0;const E=camera.matrixWorldInverse.elements,tw=camera.aspect*Math.tan(camera.fov*Math.PI/360)*1.25,inView=(x,z,s)=>{const h=z+land(x,-s)-U.uLc.value,d=-(E[2]*x+E[6]*h+E[10]*s+E[14]);return d>-20&&Math.abs(E[0]*x+E[4]*h+E[8]*s+E[12])<d*tw+30};
-  const afoot=mode==='street'&&!eye.in&&eg.z<1,ox=afoot?eg.x:cam.x,oy=afoot?eg.y:-cam.z;
-  cars.forEach((c,n)=>{let r=c.r,want=c.top*c.pace;if(luck()<dt*.15)c.pace=.7+luck()*.4;
-    for(const q of r.on)if(q!==c&&q.dir===c.dir&&q.o===c.o){const g=(q.s-c.s)*c.dir;if(g>0&&g<7+c.v*1.1)want=Math.min(want,g<7?0:q.v*.95)}   // keep back from the car in front
-    if(c.px!==undefined&&c.pz<1&&Math.abs(c.px-ox)<110&&Math.abs(c.py-oy)<110){const stop=(x,y)=>{const a=(x-c.px)*c.dx+(y-c.py)*c.dy,b=Math.abs((y-c.py)*c.dx-(x-c.px)*c.dy);if(a>0&&a<6.5+c.v*c.v/13&&b<2.5)want=0};for(const w of crossing)stop(w.x,w.y);if(afoot)stop(eg.x,eg.y)}   // and wait for anyone in the road, you included
-    if(town)want=heed(c,want);c.v+=clamp(want-c.v,-9*dt,3*dt);c.wt=c.v<.3?(c.wt||0)+dt:0;c.s+=c.v*c.dir*dt;
-    if((c.s>r.len||c.s<0)&&town&&turnOff(c))r=c.r;else if(c.s>r.len||c.s<0){let t=luck()*waysF;r=ways.find(q=>(t-=q.flow)<=0)||ways[0];sendCar(c,r)}while(c.i<r.L.length-1&&r.L[c.i]<c.s)c.i++;while(c.i>1&&r.L[c.i-1]>c.s)c.i--;const a=r.p[c.i-1],b=r.p[c.i],l=r.L[c.i]-r.L[c.i-1]||1,t=(c.s-r.L[c.i-1])/l,fx=(b[0]-a[0])/l*c.dir,fy=(b[1]-a[1])/l*c.dir;let dx=fx,dy=fy,x=lerp(a[0],b[0],t)+dy*c.o,y=lerp(a[1],b[1],t)-dx*c.o;if(c.turn)[x,y,dx,dy]=steer(c,x,y,dx,dy,dt);const z=r.z?lerp(r.z[c.i-1],r.z[c.i],t)+.1:0;
-    c.px=x;c.py=y;c.pz=z;c.dx=dx;c.dy=dy;_m.set(dx,0,dy,x,0,1,0,z,-dy,0,dx,-y,0,0,0,1);if(inView(x,z,-y)){carIM.geometry.attributes.aI.array[shown]=n;carIM.setMatrixAt(shown++,_m)}const f=((cam.x-x)*dx+(-cam.z-y)*dy)/(Math.hypot(cam.x-x,-cam.z-y)||1),h=clamp(f*1.5+.25,0,1),q=clamp(-f*1.5+.25,0,1);
+  town.cars.forEach(({px:x,py:y,pz:z,dx,dy},n)=>{_m.set(dx,0,dy,x,0,1,0,z,-dy,0,dx,-y,0,0,0,1);if(inView(x,z,-y)){carIM.geometry.attributes.aI.array[shown]=n;carIM.setMatrixAt(shown++,_m)}
+    const f=((cam.x-x)*dx+(-cam.z-y)*dy)/(Math.hypot(cam.x-x,-cam.z-y)||1),h=clamp(f*1.5+.25,0,1),q=clamp(-f*1.5+.25,0,1);
     const LT=CARS[carKind(n)].lt;for(let k=0;k<4;k++){const e=(n*4+k)*3,front=k<2,sd=k%2?LT[4]:-LT[4],o=front?LT[0]:LT[1],g=front?h*1.5:q;pa[e]=x+dx*o-dy*sd;pa[e+1]=z+(front?LT[2]:LT[3]);pa[e+2]=-(y+dy*o+dx*sd);ca[e]=front?g:g*1.2;ca[e+1]=front?g*.93:g*.05;ca[e+2]=front?g*.8:g*.03;da[e]=front?.62:.46;da[e+1]=0}});
   carIM.count=shown;carIM.instanceMatrix.needsUpdate=carIM.geometry.attributes.aI.needsUpdate=true;for(const k of['position','aC','aD'])carPts.geometry.attributes[k].needsUpdate=true}

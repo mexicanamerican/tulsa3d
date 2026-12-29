@@ -4,6 +4,7 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent/'public'
 ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 REPORT=b'METAR KTUL 271253Z 34017G29KT 10SM CLR 02/M02 A3017 RMK AO2 T00221022'
 SENT=[]   # what the photo form posted
+HANDLE=(pathlib.Path(__file__).resolve().parent/'city.js').read_bytes()
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
     def do_GET(self):
@@ -11,6 +12,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         elif self.path=='/api/photo': self.reply('application/json',b'{"key":"test"}')
         else:
             if self.path.startswith('/city/'): self.path='/city/'   # a link to one place opens the same page
+            if self.path.split('?')[0]=='/city/':   # the page as visitors get it, plus the tests' handle on it
+                self.reply('text/html; charset=utf-8',(ROOT/'city/index.html').read_bytes().replace(b'</body>',b'<script>'+HANDLE+b'</script></body>')); return
             super().do_GET()
     def do_POST(self):
         SENT.append(self.rfile.read(int(self.headers['content-length']))); self.reply('application/json',b'{"message":"Got it."}')
