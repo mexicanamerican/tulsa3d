@@ -63,14 +63,15 @@ function carMat(D){plateTex??=plates();
   const m=mat({side:THREE.DoubleSide,vd:'attribute float aP,aW;attribute vec3 aG;varying float vP,vMv;varying vec3 vPt,vL,vG;varying vec2 vF;uniform vec4 kA;'+PAINT,vm:'vP=aP;vG=aG;vL=transformed;vF=instanceMatrix[0].xz;vPt=paint(floor(abs(aW)));vMv=aW<0.?0.:1.;',
    fd:`varying float vP,vMv;varying vec3 vPt,vL,vG;varying vec2 vF;uniform vec4 kA,kF,kD,kG,kS;uniform vec3 kH;uniform sampler2D tPl;
 float bx(vec2 p,vec2 c,vec2 h,float r){vec2 q=abs(p-c)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-float ln(float d,float w){float f=fwidth(d)*.75;return(1.-smoothstep(w,w+f+.0008,abs(d)))*min(1.,w*3./max(f,1e-5));}
+float ln(float d,float w){float f=fwidth(d)*1.1;return(1.-smoothstep(max(0.,w-f*.4),w+f+.0008,abs(d)))*min(1.,w*1.9/max(f,1e-5));}   // a line thinner than a pixel fades, so it can't blink
 float fil(float d){float f=fwidth(d);return 1.-smoothstep(-f*.5,f*.5+1e-5,d);}
 vec3 inC(vec3 v){return vec3(dot(v.xz,vF),v.y,dot(v.xz,vec2(-vF.y,vF.x)));}
 // what the metal in the paint gathers: sky above, walls across the street, pavement below, and the lamps along the curb
 vec3 soft(vec3 d){vec3 s=skyR(vec3(d.x,max(d.y*.8+.12,.05),d.z)),L=street(vW.xz),c=mix(s*.55,s,smoothstep(.05,.55,d.y));c=mix(c,vec3(.075)*uDay+L*.10,smoothstep(.06,-.22,d.y));vec3 l=inC(d);
  return c+L*2.6*(pow(max(dot(l,vec3(.026,.640,.768)),0.),9.)+pow(max(dot(l,vec3(-.05,.640,-.768)),0.),9.));}
 // what the clear coat and the glass mirror: the city itself up close, sky and ground farther off
-vec3 crisp(vec3 d,float far){float k=max(smoothstep(.006,.022,length(fwidth(d))),smoothstep(24.,34.,far));vec3 q=k<1.?cityR(vW+vec3(0.,.3,0.),d):vec3(0.),s=skyR(vec3(d.x,max(d.y,.02),d.z));return mix(q,mix(mix(s*.5,s,smoothstep(.10,.30,d.y)),vec3(.06)*uDay+street(vW.xz)*.10,smoothstep(.02,-.02,d.y)),k);}
+vec3 crisp(vec3 d,float far){float k=max(max(smoothstep(.004,.018,length(fwidth(d))),smoothstep(24.,34.,far)),uN*.86);   // lit windows would jump about in a curved hood, so at night they are only a hint
+ vec3 q=k<1.?min(cityR(vW+vec3(0.,.3,0.),d),vec3(1.1)):vec3(0.),s=skyR(vec3(d.x,max(d.y,.02),d.z));return mix(q,mix(mix(s*.5,s,smoothstep(.10,.30,d.y)),vec3(.06)*uDay+street(vW.xz)*.10,smoothstep(.02,-.02,d.y)),k);}
 // seats behind the glass, or the light through the far window
 vec3 inside(vec3 p,vec3 d,vec3 w){vec3 c=vec3(.012)*uDay+street(vW.xz)*.012;float best=9.,h=kS.z;
  for(int i=0;i<2;i++){float X=i==0?kS.x:kS.y,t=(X-p.x)/(abs(d.x)<1e-4?1e-4:d.x);if(t>0.&&t<best){vec3 q=p+d*t;q.y-=h;float z=abs(q.z)-.36,s=min(bx(vec2(z,q.y),vec2(0.,.86),vec2(.235,.245),.10),bx(vec2(z,q.y),vec2(0.,1.185),vec2(.125,.075),.05));if(i==1)s=min(s,bx(q.zy,vec2(0.,.80),vec2(.60,.22),.08));if(s<0.){best=t;c=mix(vec3(.075,.070,.066),vec3(.030),smoothstep(-.08,0.,s))*(uDay*.9+.03)*(i==0?1.:.7);}}}
@@ -90,7 +91,7 @@ vec3 inside(vec3 p,vec3 d,vec3 w){vec3 c=vec3(.012)*uDay+street(vW.xz)*.012;floa
    if(k9>.5&&k9<1.5){float a=min(length(p.xy-vec2(kA.y,T)),dw);float cl=max(fil(a-T-.125)*step(.5,az),fil(sy-.300));c=mix(c,vec3(.014),cl);md*=1.-cl;coat*=1.-cl*.95;seam*=1.-cl*.7;}
    // ----- the face: a slim dark band from lamp to lamp, one wide intake below -----
    float X=x-kF.x,Y=y-kF.y;if(X>1.75){vec2 q=vec2(az,Y);
-    float gr=bx(q,vec2(0.,.622+.023-kG.z+.022*smoothstep(.2,.62,az)),vec2(.535,kG.z),.020),ge=ln(gr,k9>1.5?.0035:.0018),m=fil(gr);if(m>0.){float b=fract((Y-.60)/(k9>.5?.026:.0155));c=mix(c,mix(vec3(.022),vec3(.006)+.05*smoothstep(.10,.28,b)*(1.-smoothstep(.62,.80,b))*smoothstep(0.,.12,abs(fract(p.z/.085+.5)-.5)*2.),near),m);md*=1.-m;coat*=1.-m*.75;}md=mix(md,S*.75,ge);coat*=1.-ge*.6;
+    float gr=bx(q,vec2(0.,.622+.023-kG.z+.022*smoothstep(.2,.62,az)),vec2(.535,kG.z),.020),ge=ln(gr,k9>1.5?.0035:.0018),m=fil(gr);if(m>0.){float b=fract((Y-.60)/(k9>.5?.026:.0155));c=mix(c,mix(vec3(.022),vec3(.006)+.05*smoothstep(.10,.28,b)*(1.-smoothstep(.62,.80,b))*smoothstep(0.,.12,abs(fract(p.z/.085+.5)-.5)*2.),near),m);md*=1.-m;coat*=1.-m*.75;}md=mix(md,S*.42,ge);coat*=1.-ge*.6;
     float lo=fil(bx(q,vec2(0.,.385),vec2(.50-.55*(Y-.385),k9>1.5?.050:.088),.035)),si=fil(bx(q,vec2(.735+.10*(Y-.40),.400),vec2(.022,.085),.018))*step(2.12,X)*step(k9,1.5);
     c=mix(c,vec3(.008)+.018*mix(.5,step(.5,fract((Y-.26)/.0245)),near),lo);c=mix(c,vec3(.008),si);md*=(1.-lo)*(1.-si);coat*=(1.-lo)*(1.-si);
     if(k9>1.5){float bp=fil(max(abs(Y-.385)-.11,-X+2.0))*(1.-lo);c=mix(c,vec3(.10),bp);md=mix(md,S*.55,bp);}
@@ -120,7 +121,7 @@ vec3 inside(vec3 p,vec3 d,vec3 w){vec3 c=vec3(.012)*uDay+street(vW.xz)*.012;floa
  else{md=vec3(0.);
   if(P==2){float r=vG.y,sd=smoothstep(.4,.8,abs(dot(N.xz,vec2(-vF.y,vF.x)))),a=vG.x;c=vec3(.021)*(1.-.35*sd*near*(ln(r-.268,.0012)+ln(r-.305,.0012)+step(.5,fract(a*24.))*step(.309,r)*step(r,.322)*.5));c*=1.-(1.-sd)*step(.33,r)*.5*near*max(step(.80,fract(p.z*34.)),step(.86,fract(a*30.+abs(p.z)*8.)));}
   else if(P==3){c=vec3(.14);md=mix(S,vec3(dot(S,vec3(.333))),.6)*.52;coat=.2;}else if(P==5){c=vec3(.05);md=S*.10;}else if(P==4)c=vec3(.009);else if(P==6){md=S*.85;coat=.2;}else if(P==7){c=texture2D(tPl,vG.xy).rgb*.8;e+=c*uN*vMv*.5;}else{c=vec3(0.);md=skyR(vec3(R.x,abs(R.y),R.z))*.8;}}
- diffuseColor.rgb=c;glow+=md+e+c*street(vW.xz)*(.32+.68*smoothstep(-.3,1.,N.y));if(coat>.05)glow+=crisp(R,camD)*F*coat*mix(.45,1.,smoothstep(.15,.6,p.y));SPC=coat*.5;SPN=N;}`});
+ diffuseColor.rgb=c;glow+=md+e+c*street(vW.xz)*(.32+.68*smoothstep(-.3,1.,N.y));if(coat>.05)glow+=crisp(R,camD)*F*coat*mix(.45,1.,smoothstep(.15,.6,p.y));SPC=coat*.22;SPN=N;}`});
   const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);Object.assign(s.uniforms,K);s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  if(aP>1.5&&aP<3.5){float a=-dot(instanceMatrix[3].xz,instanceMatrix[0].xz)/kA.z*step(0.,aW)+floor(abs(aW))*2.4,c=cos(a),s=sin(a);transformed.xy-=vec2(aG.z,kA.z);transformed.xy=mat2(c,s,-s,c)*transformed.xy+vec2(aG.z,kA.z);objectNormal.xy=mat2(c,s,-s,c)*objectNormal.xy;}`)};const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>'car'+k;return m}
 

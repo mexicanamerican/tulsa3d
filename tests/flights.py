@@ -42,5 +42,10 @@ with sync_playwright() as p:
             worst=[max(worst[0],r['jolt']),max(worst[1],r['spin'])]
             if r['jolt']>30 or r['hit'] or r['turns']>1 or r['spin']>5: rough.append((name,start,{k:round(v,1) for k,v in r.items()}))
     ok(f'every flight is smooth and clears every roof ({n} places, from the air and from the street)',not rough,(len(rough),sorted(rough,key=lambda q:-q[2]['spin'])[:7],sorted(rough,key=lambda q:-q[2]['jolt'])[:7],[round(x,1) for x in worst]))
+    # lifting off, landing and going places turn you no more than they have to
+    q=g.evaluate("""()=>{const D=180/Math.PI,look=()=>{const d=city.camera.getWorldDirection(new city.V3());return Math.atan2(d.x,-d.z)},turned=f=>{let a=look(),s=0,a0=a;f();for(let i=0;i<260;i++){city.step(.03);const b=look();let d=b-a;d-=Math.round(d/6.28319)*6.28319;s+=Math.abs(d);a=b;if(!city.trip()&&i>12)break}let n=a-a0;n-=Math.round(n/6.28319)*6.28319;return Math.round((s-Math.abs(n))*D)};
+      const stand=(x,y,a)=>{city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');settle();city.setMode('street',[x,y,a]);settle()},up=document.querySelector('#ud'),out=[];for(const[x,y,a]of[[-29,10,.6],[-29,10,3],[330,-220,5],[-100,480,1.5]]){stand(x,y,a);out.push(turned(()=>up.click()),turned(()=>up.click()))}
+      const p=city.PLACES.find(q=>q.n==='The Max'),s=city.SIGNS.find(q=>q.n==='The Max');stand(s.x+s.wall.n[0]*16,s.y+s.wall.n[1]*16,0);const c=city.cam3();city.goPlace(p);const flew=!!city.trip();for(let i=0;i<80;i++)city.step(.03);const e=city.cam3();return{extra:out,flew,moved:Math.hypot(e[0]-c[0],e[2]-c[2]),card:document.querySelector('#nm').textContent}}""")
+    ok('flying up and landing never spin you around',max(q['extra'])<40,q); ok('standing right in front of a place, you only turn your head',not q['flew'] and q['moved']<.5 and q['card']=='The Max',q)
     ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)

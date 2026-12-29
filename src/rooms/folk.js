@@ -3,7 +3,7 @@
 // src/folk.bin holds, for each one: the shape, a lighter shape for farther off, one picture, and 22 bones through a recorded walk and a way of standing.
 // Where they are and what they are doing is decided in src/people.js. This only draws them.
 let folkRaw=null;
-async function folkFetch(){let r=await fetch(FILES.people);if(!r.ok)r=await fetch(FILES.people+'?'+Date.now());if(!r.ok)throw Error('no people');const b=await r.arrayBuffer();
+async function folkOpen(){const b=folkFile||await folkFetch();
   const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let at=4+n+H.gz;const geo=await new Response(new Blob([new Uint8Array(b,4+n,H.gz)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const pics=H.who.map(w=>{const p=new Blob([new Uint8Array(b,at,w.pic)],{type:'image/webp'});at+=w.pic;return p}),imgs=[];for(const p of pics){const i=new Image(),u=URL.createObjectURL(p);i.src=u;await i.decode();URL.revokeObjectURL(u);imgs.push(i)}folkRaw={H,geo,imgs}}
 // move each corner with the bones it hangs on, a little of the walk and a little of the standing, by how much this person is moving
@@ -29,4 +29,4 @@ vec3 dye(float q){float h=fract(q*.713)*8.;return h<1.?vec3(.40,.055,.05):h<2.?v
     const dm=landShadow().clone(),dk=landShadow().onBeforeCompile;dm.onBeforeCompile=s=>{dk(s);s.vertexShader=defs+s.vertexShader;pose_(s)};dm.customProgramCacheKey=()=>'folkd';dm.side=THREE.DoubleSide;
     const make=(I,c)=>{const g=new THREE.BufferGeometry(),A=(a,d,z,y)=>g.setAttribute(a,new THREE.BufferAttribute(d,z,y));A('position',p,3);A('normal',n,3,true);A('aT',t,2,true);A('aB',B,4);A('aK',kk,3,true);g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('aI',new THREE.InstancedBufferAttribute(new Float32Array(c*4),4));const q=new THREE.InstancedMesh(g,m,c);q.frustumCulled=false;q.castShadow=true;q.receiveShadow=true;q.userData.depth=dm;q.count=1;folkG.add(q);return q};
     folkIM.push({near:make(near,FOLKN),far:make(far,FOLKF),step:w.step/H.nw,nw:H.nw,rest:w.rest/H.ni,ni:H.ni})});
-  scene.add(folkG);folkRaw=null}
+  scene.add(folkG);folkRaw=folkFile=null}

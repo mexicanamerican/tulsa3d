@@ -18,7 +18,7 @@ const ROOMS={
  salt:{r:900,far:2650,up:()=>[saltPaint,...utHand,()=>uticaSquare(scene),()=>saltFront(scene),()=>saltInside(scene)],what:()=>[utG,saltG]},
  pyt:{r:300,far:430,up:()=>[...pySteps],what:()=>[pyG,pyI]},
  phb:{r:1300,far:2850,up:()=>[...vbSteps],what:()=>[vbG,vbI]},
- folk:{up:()=>[folkFetch,folkBuild],what:()=>[folkG]},   // the people on the street: fetched when you come down near it
+ folk:{up:()=>[folkOpen,folkBuild],what:()=>[folkG]},   // the people on the street: fetched when you come down near it
  church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
@@ -44,7 +44,7 @@ const wake=r=>{if(r.gone){r.gone=false;r.back()}};
 // now and then: what has come near is fetched, and what was left behind lets go, except for the last few places you were. Nothing has to be built again:
 // the shapes stay in ordinary memory, and three.js hands them back to the graphics chip the next time they are drawn
 const KEEP=3;let roomTick=0;
-function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing)&&!q.ok&&!q.lost&&!q.busy&&!roomLine.includes('folk')){roomLine.unshift('folk');more=true}
+function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing)&&!q.ok&&!q.busy&&roomTick-(q.wait||-1e9)>600&&!q.coming){q.coming=true;folkFetch().then(()=>{roomLine.push('folk');openRooms()}).catch(e=>{console.warn('people',e);q.coming=false;q.wait=roomTick})}
   for(const d of DOORS){const k=d.in,r=ROOMS[k],p=d.p,m=Math.hypot(c.x-p[0],-c.z-p[1],Math.max(0,c.y-30)),near=r.r||150;r.m=m;if(m<near||eye.in===k){r.seen=roomTick;if((!r.ok||r.cold)&&!r.lost&&!r.busy&&!roomLine.includes(k)){wake(r);roomLine.push(k);more=true}}}
   if(more)openRooms();if(flight||blend)return;
   const old=Object.keys(ROOMS).filter(k=>{const r=ROOMS[k];return r.ok&&!r.cold&&!r.busy&&!roomLine.includes(k)}).sort((a,b)=>ROOMS[b].seen-ROOMS[a].seen).slice(KEEP);for(const k of old){const r=ROOMS[k];if(roomTick-r.seen>600&&r.m>(r.far||250))letGo(k)}}

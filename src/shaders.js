@@ -42,8 +42,8 @@ vec3 cityR(vec3 o,vec3 d){
  vec2 u=P.xz/${HR}.+.5;float e=2.5/${HR}.;vec2 gr=vec2(textureLod(uHT,u+vec2(e,0),1.).a-textureLod(uHT,u-vec2(e,0),1.).a,textureLod(uHT,u+vec2(0,e),1.).a-textureLod(uHT,u-vec2(0,e),1.).a);
  vec2 n=length(gr)>.004?-normalize(gr):-normalize(d.xz);vec3 al=q.rgb*q.rgb*1.05;vec3 c;
  if(rf){c=vec3(.26)*(amb+uSunC*max(uSun.y,0.)*.30);}
- else{float a=dot(P.xz,vec2(n.y,-n.x));vec2 w=vec2(a/3.1,P.y/3.8),f=fract(w);float lod=smoothstep(140.,520.,t);float m=mix(step(.26,f.x)*step(f.x,.76)*step(.28,f.y)*step(f.y,.80),.27,max(lod,RB))*step(P.y,tp-2.);
-  float sun=max(dot(n,uSun.xz),0.);c=al*(amb*.8+uSunC*sun*.32);float on=mix(step(h1(floor(w)+tp),.36*uLit),.36*uLit,lod)*pw(P.xz);
+ else{float a=dot(P.xz,vec2(n.y,-n.x));vec2 w=vec2(a/3.1,P.y/3.8),f=fract(w);float lod=smoothstep(140.,520.,t);float m=mix(smoothstep(.12,.38,f.x)*smoothstep(.88,.62,f.x)*smoothstep(.14,.40,f.y)*smoothstep(.94,.68,f.y),.27,max(lod,RB))*step(P.y,tp-2.);
+  float sun=max(dot(n,uSun.xz),0.);c=al*(amb*.8+uSunC*sun*.32);float on=mix(step(h1(floor(w)+tp),.36*uLit),.36*uLit,max(lod,.5))*pw(P.xz);
   c=mix(c,mix(sk*.28+.01,vec3(1.,.76,.48)*1.05,on),m);c+=al*streetL(P.xz+n*3.,2.)*exp(-P.y/8.)*.9+al*uN*.018;}
  return mix(c,skyc(vec3(d.x,.03,d.z)),1.-exp(-pow(t*uFog,1.35)));}
 `;

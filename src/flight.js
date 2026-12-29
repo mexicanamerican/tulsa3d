@@ -34,10 +34,13 @@ function route(A,B){let best=curve(A,B);const D=Math.hypot(B[0]-A[0],B[1]-A[1]),
 const along=(r,t)=>{const s=t*r.len;let a=0,b=r.n;while(b-a>1){const m=(a+b)>>1;r.L[m]<=s?a=m:b=m}const k=clamp((s-r.L[a])/((r.L[b]-r.L[a])||1),0,1);return[lerp(r.X[a],r.X[b],k),lerp(r.Y[a],r.Y[b],k),lerp(r.H[a],r.H[b],k)]};
 // set off from wherever the camera is now
 const trip=(sec=0)=>({p:[camera.position.x,-camera.position.z,camera.position.y],q:aim(camera.getWorldDirection(tripDir)),t:0,sec:Infinity,want:sec,rt:null,sh:0});
-// where to look along the way: turn to the place, keep it in view, then settle into the view at the end. Worked out ahead, so passing close by never whips you around
-function gaze(tr,a1,p1){const n=100,s=tr.see||tr.end,A=[],Q=[];let b=tr.q[0],c=tr.q[1],seen=false;for(let i=0;i<=n;i++){const q=along(tr.rt,ease(i/n)),dx=s[0]-q[0],dy=s[1]-q[1],d=Math.hypot(dx,dy);if(d>(tr.see?8:25)){b=near2(b,Math.atan2(dx,dy));c=clamp(Math.atan2(s[2]-q[2],d),-1,.45);seen=true}const w=seen?ease(i/n/.45):0;A.push(lerp(tr.q[0],b,w));Q.push(lerp(tr.q[1],c,w))}
-  const e=near2(b,a1);for(let i=0;i<=n;i++){const w=ease((i/n-.6)/.4);A[i]=lerp(A[i],e,w);Q[i]=lerp(Q[i],p1,w)}
-  tr.A=soft(A,11);tr.Q=soft(Q,11);tr.a1=e;tr.p1=p1}
+// where to look along the way. Turn as little as possible: either look at the place as it goes by, whichever way around is shorter, or, when that would
+// mean turning past it and back again (as when lifting off backwards), just swing straight to the view at the end. Worked out ahead, so nothing whips you around
+function gaze(tr,a1,p1){const n=100,s=tr.see||tr.end,near=tr.see?8:25,B=[],P=[];let b=null,c=0;for(let i=0;i<=n;i++){const q=along(tr.rt,ease(i/n)),dx=s[0]-q[0],dy=s[1]-q[1],d=Math.hypot(dx,dy);if(d>near){const t=Math.atan2(dx,dy);b=b===null?near2(tr.q[0],t):near2(b,t);c=clamp(Math.atan2(s[2]-q[2],d),-1,.45)}B.push(b);P.push(c)}
+  const make=k=>{const A=[],Q=[],see=k!==null&&b!==null,e=near2(see?b+k*2*Math.PI:tr.q[0],a1);for(let i=0;i<=n;i++){const w=ease(i/n/.45),v=ease((i/n-.6)/.4),t=ease(i/n);A.push(see&&B[i]!==null?lerp(lerp(tr.q[0],B[i]+k*2*Math.PI,w),e,v):lerp(tr.q[0],e,t));Q.push(see&&B[i]!==null?lerp(lerp(tr.q[1],P[i],w),p1,v):lerp(tr.q[1],p1,t))}
+    const o={A:soft(A,11),Q:soft(Q,11),e,turn:0};for(let i=1;i<=n;i++)o.turn+=Math.abs(o.A[i]-o.A[i-1]);return o};
+  let best=make(null);best.turn+=.35;for(const k of[0,1,-1]){const o=make(k);if(o.turn<best.turn)best=o}
+  tr.A=best.A;tr.Q=best.Q;tr.a1=best.e;tr.p1=p1}
 // move PP and LL, which hold the pose at the far end, back along the way there
 function travel(tr){const[a1,p1]=aim(LL),B=[PP.x,-PP.z,PP.y];if(!tr.rt){tr.rt=route(tr.p,B);tr.end=B;tr.sec=calm?.01:tr.want||clamp(1.8+tr.rt.len/290,1.8,5.4);gaze(tr,a1,p1)}
   const e=ease(tr.t),q=along(tr.rt,e),k=clamp(tr.t,0,1)*100,i=Math.min(99,k|0),f=k-i;for(let i=0;i<3;i++)q[i]+=(B[i]-tr.end[i])*e;
