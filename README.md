@@ -48,6 +48,7 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 | `src/recipes.js` | What each building looks like. Most contributions land here. |
 | `src/history.js` | The story each place tells when you get there, with sources |
 | `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
+| `src/cars.js`, `src/street.js` | the sedan, SUV and pickup, drawn from numbers, and the trees, signals and signs along the curb |
 | `src/pythian.js`, `src/rooms/pyt.js` | the Pythian Building: the terra cotta fronts, the tiled lobby, the stair and the balcony |
 | `src/philcade.js`, `src/rooms/phc.js` | the Philcade: the carved street fronts, the gold arcade, and the tunnel to the Philtower |
 | `src/philbrook.js`, `src/rooms/phb.js` | Philbrook Museum of Art: the hill, the villa, the gardens and the rooms you can walk into |

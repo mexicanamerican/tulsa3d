@@ -146,8 +146,8 @@ function uticaSquare(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,
     // ivy coming over the top
     for(let i=0;i<150;i++){const h=q=>Math.abs(Math.sin(i*q*12.9+q)*43.7)%1,t=h(1.3)*2-1,b=-31.6+t*3.1,z=4.25-h(2.7)*(2.9-2.3*Math.abs(t)),r=.13+.13*h(3.1);lathe([w+.02+.12*h(4.3),b],[[.01,z-r],[r,z],[.01,z+r*.8]],5,k.leaf)}
     for(const b of[-22,-45]){lathe([-47.9,b],[[.16,0],[.12,.4],[.085,.5],[.07,7.6]],8,k.steel);B(-48.4,-46.9,b-.16,b+.16,7.5,7.72,k.steel);flat(-47.9,-47.0,b-.13,b+.13,7.49,k.lamp,1,false)}}
-  // a white coupe somebody parked nose to the wall
-  {const g=carParts({L:4.5,y:.66,wb:[-1.36,1.36],body:[[-2.2,.24],[-2.26,.62],[-2.18,.98,.10],[-1.5,1.00,.3],[.7,.86,.5],[1.75,.70,.4],[2.22,.48,.14],[2.24,.24]],cab:[[-1.75,.94,.1],[-.55,1.20,.6],[-.05,1.23,.5],[.35,1.19,.4],[1.35,.80,.1]],w:1.5}),p=utW(-44.2,-31.4),m=new THREE.Mesh(g,mat({color:`vec3 c=vP<.5?vec3(.74):vP<1.5?vec3(.012,.014,.017):vP<2.5?vec3(.03):vP<3.5?vec3(.7):vP<4.5?vec3(.25,.01,.01):vP<5.5?vec3(.015):vec3(.4);vec3 R=reflect(-V,N);float F=.05+.6*pow(1.-max(dot(V,N),0.),4.);diffuseColor.rgb=c;AOv*=mix(.45,1.,smoothstep(.1,.9,vH));glow+=skyR(vec3(R.x,max(R.y,.02),R.z))*F*smoothstep(.0,.3,R.y)*step(vP,1.5)+c*uN*.05;SPC=vP<1.5?.5:.03;`,vd:'attribute float aP;varying float vP,vH;',vm:'vP=aP;vH=position.y;',fd:'varying float vP,vH;'}));m.position.set(p[0],.03,-p[1]);m.rotation.y=PI;m.castShadow=m.receiveShadow=true;utG.add(m)}
+  // a white car somebody parked nose to the wall
+  {const g=carGeo(CARS[0],1),p=utW(-44.2,-31.4);g.setAttribute('aW',new THREE.InstancedBufferAttribute(new Float32Array([-8.5]),1));const m=partMesh(g,carMat(CARS[0]),1,true);m.setMatrixAt(0,new THREE.Matrix4().makeRotationY(3.14159).setPosition(p[0],.03,-p[1]));utG.add(m)}
   const m=K.mesh(utMat());m.castShadow=m.receiveShadow=true;utG.add(m);utG.visible=false;scene.add(utG)}
 // ---------- Salt's side of the block ----------
 let saltGlass=null;

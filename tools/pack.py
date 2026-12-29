@@ -6,6 +6,9 @@ import shapely
 from shapely.geometry import LineString,Polygon,MultiLineString,box,Point
 D=json.load(open('data/tulsa.json')); F=D['f']; Q=5
 q=lambda v:int(round(v*Q)); rnd=lambda i,s=0:int(hashlib.md5(f'{i}{s}'.encode()).hexdigest()[:8],16)/2**32
+# the map draws this garage over the office beside it, and the two walls flickered: stop it at the office's back wall
+for f in F:
+    if f[1]==20802516: f[3][0][0]=[436.8,544,456,497.5,506.7,519.4,487.8,565,436.8,544]
 pts=lambda r:list(zip(r[::2],r[1::2]))
 def enc(p):
     o=[];lx=ly=0

@@ -23,5 +23,7 @@ with sync_playwright() as p:
     q=g.evaluate("""()=>{const free=c=>(c.dir>0?c.r.L[c.i]-c.s:c.s-c.r.L[c.i-1])>45&&!c.r.z&&c.r.c>0&&c.v>8&&Math.hypot(c.px,c.py)<900&&city.openGround(c.px+c.dx*24,c.py+c.dy*24)&&c.s+c.dir*60>0&&c.s+c.dir*60<c.r.len;let c;for(let i=0;i<4000&&!c;i++){city.step(.04);c=city.cars.find(free)}
       if(!c)return null;const x=c.px+c.dx*24,y=c.py+c.dy*24;city.setMode('orbit');city.setMode('street',[x,y,0]);Object.assign(city.eg,{x,y,z:0});Object.assign(city.eye,city.eg);let near=99;for(let i=0;i<150;i++){city.step(.04);near=Math.min(near,Math.hypot(c.px-x,c.py-y))}const v=c.v;Object.assign(city.eg,{x:x-c.dy*9,y:y+c.dx*9});Object.assign(city.eye,city.eg);for(let i=0;i<100;i++)city.step(.04);return{near,v,then:c.v}}""")
     ok('a car stops for you, and drives on when you step out of the way',q and q['near']>2.6 and q['v']<.3 and q['then']>3,q)
+    q=g.evaluate("(()=>{const G=[...carFull,...carNear].map(m=>m.geometry);return{full:carFull.reduce((n,m)=>n+m.count,0),near:carNear.reduce((n,m)=>n+m.count,0),tris:G.map(o=>o.index.count/3),bad:G.some(o=>['position','normal'].some(a=>o.attributes[a].array.some(v=>v!==v)))}})()")
+    ok('the few cars beside you are drawn in full and the rest lighter, with no broken corners',q['full']<=8 and q['full']+q['near']>0 and not q['bad'] and max(q['tris'][:3])<18000 and max(q['tris'][3:])<3500,q)
     ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)
