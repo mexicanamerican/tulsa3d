@@ -19,7 +19,7 @@ const UTIN=[[1.3,1.38,.56],[1.3,2.66,.56],[.80,2.02,.3],[.75,4.0,.6],[.75,5.15,.
 const UTG=[[.95,.95],[5.6,-1.25]],UTL=Math.hypot(4.65,2.2),UTU=[4.65/UTL,-2.2/UTL],UTN_=[-UTU[1],UTU[0]],UTA=Math.atan2(-UTN_[1],-UTN_[0]),UTGP=(s,d)=>[.95+UTU[0]*s+UTN_[0]*d,.95+UTU[1]*s+UTN_[1]*d],utGd=(a,b)=>(a-.95)*UTN_[0]+(b-.95)*UTN_[1],utGs=(a,b)=>(a-.95)*UTU[0]+(b-.95)*UTU[1];
 function utFoot(x,y){const[a,b]=utL(x,y);if(a<-6||a>12.6||b<-28||b>19)return;
   for(const[p,q,r]of UTPOST)if(Math.hypot(a-p,b-q)<r)return null;
-  if(a>.3&&b>5.55&&b<12.7){if(b<6.25)return a>4.82&&a<5.58?0:null;return a<1.25||a>11.85||b>12.1?null:0}   // the yoga room, and the way into it
+  if(a>.3&&b>5.55&&b<12.7){if(b<6.25)return a>4.82&&a<5.58?0:null;return a<1.25||a>11.85||b>12.1||a>11.45&&b<6.95?null:0}   // the yoga room, and the way into it
   if(a>-1.15&&a<0&&(b<-4.6&&b>-7.5||b<-8.7&&b>-11||b<-21.9&&b>-26.2||b>11.4&&b<14.6||b>15.6&&b<18.1))return null;   // the stone planters, the barber shop's window, its bench
   if(a<-.3&&b>-10.3||a<-1.15)return 0;                                               // the sidewalk, right up to the shop fronts and the brick wall
   {const g=utGd(a,b),q=utGs(a,b);if(q>1.62&&q<2.28&&g>-.32&&g<.34)return 0;if(b<.72&&b>-4.4&&a<8.6&&g<-.26)return a>5.4&&b>-2.35||a>3.1&&b<-3.75||q>2.6&&q<4.3&&g>-1?null:0;   // the covered entry, its bench and its rail, and the door in the slant
@@ -39,5 +39,5 @@ let saltG=null,utG=null;
 // every frame: is anyone near. The front room can be seen through its windows, so it is drawn from outside too
 function saltStep(){const p=camera.position,[a,b]=utL(p.x,-p.z);salt.near=Math.hypot(a,b);const ok=!!ROOMS.salt.ok;if(ok&&utFarM&&utFar.length){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of utFar)utFarM.setMatrixAt(i,M);utFarM.instanceMatrix.needsUpdate=true;utFar.length=0;shadowAt=null}
   if(utG)utG.visible=ok&&salt.near<2600;if(saltG){saltG.visible=ok&&(eye.in==='salt'||salt.near<42&&!eye.in);if(saltG.visible)SLM.uCam.value.set(p.x,p.y+U.uLc.value-PADS.salt.z,p.z)}
-  const y=b>5.95;tunes.play('yoga',mode==='street'&&eye.in==='salt'?y?.6:.2:0,y?16e3:700)}   // a singing bowl and an om in the yoga room, muffled through the wall from the front room
+  const y=b>5.95;tunes.play('yoga',mode==='street'&&eye.in==='salt'?y?.6:.2:0,y?16e3:700)}   // om and a singing bowl in the yoga room, muffled through the wall from the front room
 const SLM={uCam:{value:new V3()},uSl:U.uSun,uDay:U.uDay,uN:U.uN,uZen:U.uZen,uHor:U.uHor,uSunC:U.uSunC,uSt:U.uSt,uFlA:U.uFlA,tS:{value:null}};

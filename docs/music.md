@@ -8,9 +8,9 @@ Real recordings, all free for anyone to use. The files are in `site/music/`, mad
 | `sailors-hornpipe.mp3` | Sailor's Hornpipe (traditional) | The Rogue Bluegrass Band | [Internet Archive](https://archive.org/details/TheRogueBluegrassBand) | The band released it to the public domain |
 | `going-down-the-road.mp3` | Going Down the Road (traditional) | The Rogue Bluegrass Band | [Internet Archive](https://archive.org/details/TheRogueBluegrassBand) | The band released it to the public domain |
 | `change-my-mind.mp3` | Change My Mind, by Matthew G. Ascione | Max Impact, United States Air Force Band, from *Connected* (2008) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Change_My_Mind_-_Max_Impact_-_United_States_Air_Force_Band.mp3) | Song, performance and recording are works of the U.S. government |
-| `om.mp3` | An om, chanted three times, between two strokes of a singing bowl. Heard in the yoga room at Salt | The chant: Ashishprajapati. The bowl, a large one made in India: Rimych | Freesound: [the chant](https://freesound.org/people/Ashishprajapati/sounds/511613/), [the bowl](https://freesound.org/people/Rimych/sounds/616335/) | Both released to the public domain (CC0) |
+| `om.mp3` | Om, chanted seven times, with strokes of a singing bowl. Heard in the yoga room at Salt | The chant: deepbimali. The bowl, a large one made in India: Rimych | [Internet Archive](https://archive.org/details/OmMantraChantingSoothingVoice.mp3) for the chant, [Freesound](https://freesound.org/people/Rimych/sounds/616335/) for the bowl | The chant: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We cut a piece out of it and mixed in the bowl, slowed a little to match the voice. The bowl: public domain (CC0) |
 
-None of these musicians has anything to do with this project, and nothing here means they endorse it. In `om.mp3` one recording of the chant is heard three times, very slightly faster or slower, with a little echo added.
+None of these musicians has anything to do with this project, and nothing here means they endorse it.
 
 ## Add a song
 

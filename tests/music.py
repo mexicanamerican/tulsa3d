@@ -38,6 +38,6 @@ with sync_playwright() as p:
         m=0
         for _ in range(n): st(4); pg.wait_for_timeout(200); m=max(m,pg.evaluate(LVL))
         return round(m,4)
-    most(6); y=most(); ok('Salt: a singing bowl and an om in the yoga room',y>.02 and on('yoga')=='om',(y,got)); G="(()=>{const o=city.tunes.on.yoga;return[o.g.gain.value,o.f.frequency.value]})()"; r=pg.evaluate(G); pg.evaluate("city.inside('slobby')"); st(200); most(8); f=pg.evaluate(G); ok('softer and muffled from the front room',0<f[0]<r[0]*.5 and f[1]<r[1]*.2,(r,f)); pg.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philbrook Museum of Art'))"); st(330); most(6); f=most(4); ok('and gone once you leave',f<.004,f)
+    most(6); y=most(); ok('Salt: om and a singing bowl in the yoga room',y>.02 and on('yoga')=='om',(y,got)); G="(()=>{const o=city.tunes.on.yoga;return[o.g.gain.value,o.f.frequency.value]})()"; r=pg.evaluate(G); pg.evaluate("city.inside('slobby')"); st(200); most(8); f=pg.evaluate(G); ok('softer and muffled from the front room',0<f[0]<r[0]*.5 and f[1]<r[1]*.2,(r,f)); pg.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philbrook Museum of Art'))"); st(330); most(6); f=most(4); ok('and gone once you leave',f<.004,f)
     ok('no errors',not E,E); b.close()
 sys.exit(1 if bad else 0)
