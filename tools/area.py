@@ -14,7 +14,7 @@ import heights as H
 LAT,LON,KY,KX=H.LAT,H.LON,H.KY,H.KX; m2=lambda lon,lat:((np.asarray(lon)-LON)*KX,(np.asarray(lat)-LAT)*KY); g2=lambda x,y:(LON+x/KX,LAT+y/KY)
 W,S=g2(X0,Y0); E,N=g2(X1,Y1); os.makedirs(OUT,exist_ok=True); UA={'User-Agent':'tulsa3d (github.com/mexicanamerican/tulsa3d)'}
 # --- outlines
-q=f'[out:json][timeout:90];(nwr["building"]({S},{W},{N},{E});nwr["building:part"]({S},{W},{N},{E});way["highway"]({S},{W},{N},{E});way["barrier"]({S},{W},{N},{E});nwr["amenity"]({S},{W},{N},{E});nwr["shop"]({S},{W},{N},{E});node["natural"="tree"]({S},{W},{N},{E}););out geom;'
+q=f'[out:json][timeout:90];(nwr["building"]({S},{W},{N},{E});nwr["building:part"]({S},{W},{N},{E});way["highway"]({S},{W},{N},{E});way["barrier"]({S},{W},{N},{E});nwr["amenity"]({S},{W},{N},{E});nwr["shop"]({S},{W},{N},{E});nwr["natural"]({S},{W},{N},{E});nwr["waterway"]({S},{W},{N},{E});nwr["water"]({S},{W},{N},{E});nwr["leisure"]({S},{W},{N},{E});nwr["landuse"]({S},{W},{N},{E});nwr["tourism"]({S},{W},{N},{E});nwr["man_made"]({S},{W},{N},{E});nwr["historic"]({S},{W},{N},{E}););out geom;'
 for u in('https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'):
     try:
         r=requests.post(u,data={'data':q},headers=UA,timeout=120); r.raise_for_status(); D=r.json()['elements']; break
