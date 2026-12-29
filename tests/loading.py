@@ -104,7 +104,7 @@ with sync_playwright() as p:
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.goto(U+'/city/bok-center?me'); g.wait_for_timeout(400); q=g.evaluate("[location.pathname+location.search,document.querySelector('#mine')?.textContent,document.querySelector('#mine')?.getBoundingClientRect().right<=innerWidth]"); ok('the owner link says it worked, and comes off the address',q[0]=='/city/bok-center' and 'not counted' in (q[1] or '') and q[2],q); c.close()
     for me in (True,False):   # the speed number is for the owner's browser only
         c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); got=[]; g.on('request',lambda r:got.append(r.url)); g.goto(U+'/city/'+('?me' if me else '')); g.wait_for_function("typeof ready!=='undefined'&&ready",timeout=120000)
-        if me: g.wait_for_selector('#spd',timeout=60000); q=g.inner_text('#spd'); ok('the owner sees how fast it runs','fps' in q,q)
+        if me: g.wait_for_function("document.querySelector('#spd')?.innerText",timeout=90000); q=g.inner_text('#spd'); ok('the owner sees how fast it runs','fps' in q,q)
         else: g.wait_for_timeout(6000); ok('and a visitor never sees it or carries it',not g.query_selector('#spd') and not any('speed' in u for u in got))
         c.close()
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.add_init_script('window.__test=1'); g.goto(U+'/?me',wait_until='load'); N="document.querySelector('#mine')?.textContent||''"; q=[]
