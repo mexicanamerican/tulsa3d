@@ -15,10 +15,10 @@ function nextPlace(w){
   if(w.home){for(let n=0;n<8;n++){const t=luck()*6.283,r=1.5+luck()*w.far,X=w.home[0]+Math.cos(t)*r,Y=w.home[1]+Math.sin(t)*r;if(clearWay(w.x,w.y,X,Y,w.in?lobbyFloor:openGround)){w.tx=X;w.ty=Y;return}}w.rest=3+luck()*5;return}
   // over the street: from the end of the sidewalk, unless the way is clear from where they stand
   const over=()=>{w.e=w.to;w.to=undefined;w.cross=true;[w.tx,w.ty]=ENDS[w.e]};if(w.to!==undefined)return over();
-  if(!w.cross){const c=corners(w.e);if(c.length&&luck()<.85){w.to=c[luck()*c.length|0];const t=(herdT+(w.to>>1)%2*9)%20;if(t>7)w.rest=20-t+luck()*2.5;if(clearWay(w.x,w.y,...ENDS[w.to],openGround))return over();[w.tx,w.ty]=ENDS[w.e];return}}
+  if(!w.cross){const c=corners(w.e);if(c.length&&luck()<.85){w.to=c[luck()*c.length|0];if(ROOMS.folk.ok)w.rest=walkSign(w,ENDS[w.to]);if(clearWay(w.x,w.y,...ENDS[w.to],openGround))return over();[w.tx,w.ty]=ENDS[w.e];return}}
   w.cross=false;w.e^=1;atEnd(w)}
-// everyone has their own spot to stand near a corner, a few steps back along the sidewalk. People cross together, in turns, so the cars get theirs
-let herdT=0;const atEnd=w=>{const a=ENDS[w.e],b=ENDS[w.e^1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),s=Math.min(w.id*.61%1*4,l*.2)/l;w.tx=lerp(a[0],b[0],s);w.ty=lerp(a[1],b[1],s)};
+// everyone has their own spot to stand near a corner, a few steps back along the sidewalk. People cross with the light, so the cars get their turn
+const atEnd=w=>{const a=ENDS[w.e],b=ENDS[w.e^1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),s=Math.min(w.id*.61%1*4,l*.2)/l;w.tx=lerp(a[0],b[0],s);w.ty=lerp(a[1],b[1],s)};
 function crowdOnFoot(){const W=[],R_=roads.filter(r=>!r.z&&r.c>0&&r.c<5&&Math.hypot(...r.p[0])<1400);
   // a sidewalk that would run down the middle of another street, as beside a divided one, is no sidewalk
   const inRoad=(x,y,own)=>R_.some(r=>{if(r===own)return false;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],u=r.p[i][0]-a[0],v=r.p[i][1]-a[1],t=clamp(((x-a[0])*u+(y-a[1])*v)/(u*u+v*v||1),0,1);if(Math.hypot(x-a[0]-u*t,y-a[1]-v*t)<r.w/2-.2)return true}return false});
@@ -31,21 +31,7 @@ function crowdOnFoot(){const W=[],R_=roads.filter(r=>!r.z&&r.c>0&&r.c<5&&Math.hy
   {const e=luck()*ENDS.length|0,a=ENDS[e],b=ENDS[e^1],t=luck();flagGuy=person(lerp(a[0],b[0],t),lerp(a[1],b[1],t),{e,tx:a[0],ty:a[1],rest:0,v:1.3,h:Math.atan2(a[1]-b[1],a[0]-b[0]),flag:1});W.unshift(flagGuy)}
   walkers.push(...W)}
 const WALKN=touch?120:190,WALKR=touch?130:180,CROWD=touch?80:120,crossing=[];   // crossing: who is in the road near you, so cars can wait
-// The sidewalks around you stay lively. People from far across town are given a new place to walk near you, but never where you would see them appear:
-// behind you, around a corner, or farther off than people are drawn. When you have only just arrived they can be anywhere, and more of them ahead of you
-let herdN=0,herdAt=null;
-function gather(){if(herdN++%12||camera.position.y>260&&!flight||eye.in)return;const p=camera.position,[x,y]=mode==='street'?[eg.x,eg.y]:flight?[flight.to.x,flight.to.y]:[p.x+LL.x*50,-p.z-LL.z*50];
-  const fresh=!herdAt||Math.hypot(x-herdAt[0],y-herdAt[1])>45||!!(flight||blend)||!ROOMS.folk.ok;herdAt=[x,y];
-  const free=walkers.filter(w=>w.e!==undefined&&!w.flag),R_=WALKR-10,off=(X,Y)=>Math.hypot(X-x,Y-y),fx=LL.x,fy=-LL.z,fl=Math.hypot(fx,fy)||1,cone=Math.cos(Math.atan(Math.tan(camera.fov*D2/2)*Math.max(camera.aspect,.5))+.12);
-  // open: nothing stands between you and that spot.  ahead: it is in front of you
-  const h=mode==='street'?eg.h:2,open=(X,Y)=>{const a=X-x,b=Y-y,l=Math.hypot(a,b);for(let s=3;s<l;s+=3)if(heightAt(x+a*s/l,y+b*s/l)>lerp(h,1.7,s/l)+.5)return false;return true},ahead=(X,Y)=>((X-p.x)*fx+(Y+p.z)*fy)/(Math.hypot(X-p.x,Y+p.z)||1)/fl>cone;
-  const near=free.filter(w=>off(w.x,w.y)<R_),street=near.filter(w=>open(w.x,w.y)),need=Math.max(CROWD-near.length,CROWD*.6-street.length|0);if(need<=0)return;
-  const far=free.filter(w=>off(w.x,w.y)>WALKR+30&&Math.hypot(w.x-p.x,w.y+p.z)>WALKR+30),S=[];
-  for(let i=0;i<ENDS.length;i+=2){const a=ENDS[i],b=ENDS[i+1],u=b[0]-a[0],v=b[1]-a[1],t=clamp(((x-a[0])*u+(y-a[1])*v)/(u*u+v*v),0,1);if(off(a[0]+u*t,a[1]+v*t)<R_)S.push(i)}if(!S.length)return;
-  for(const w of far.slice(0,fresh?need:Math.min(need,5)))for(let n=0;n<24;n++){const i=S[luck()*S.length|0],a=ENDS[i],b=ENDS[i+1],t=luck(),X=lerp(a[0],b[0],t),Y=lerp(a[1],b[1],t),d=off(X,Y),front=ahead(X,Y),o=d<WALKR+25&&open(X,Y);
-    if(d<5||d>WALKR+25||!fresh&&front&&o&&d<WALKR+2||!o&&luck()<.85||fresh&&(!front&&luck()<.5||luck()*150<d)||free.some(q=>Math.abs(q.x-X)+Math.abs(q.y-Y)<3))continue;
-    const k=off(...a)<off(...b)?0:1,e=i+(d>50===luck()<.75?k:1-k);Object.assign(w,{x:X,y:Y,e,cross:false,to:undefined,rest:0});atEnd(w);w.h=Math.atan2(w.ty-Y,w.tx-X);break}}   // from far off, most come your way
-function stroll(dt){const M=_m,p=camera.position,drawn=ROOMS.folk.ok&&folkG,L=[],R2=WALKR**2,ez=1-Math.exp(-dt*7),you=mode==='street'?eg:null;crossing.length=0;herdT+=dt;gather();
+function stroll(dt){const M=_m,p=camera.position,drawn=ROOMS.folk.ok&&folkG,L=[],R2=WALKR**2,ez=1-Math.exp(-dt*7),you=mode==='street'?eg:null;crossing.length=0;if(ROOMS.folk.ok)gather();
   for(const w of walkers){if(w.nt&&U.uN.value<.35)continue;let go=0;
     if(!w.nt){if(w.rest>0)w.rest-=dt;else{const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.08){nextPlace(w);if(w.home)w.rest=1+luck()*9;else if(!w.cross&&luck()<.2)w.rest=1+luck()*4}else{const s=Math.min(d,w.v*dt);w.x+=dx/d*s;w.y+=dy/d*s;go=1;w.ph=(w.ph||0)+s;let t=Math.atan2(dy,dx)-w.h;t-=Math.round(t/6.28319)*6.28319;w.h+=t*ez;if(!w.home&&!w.cross&&luck()<dt*.012)w.rest=2+luck()*6}}
       w.amp+=(go-w.amp)*ez}

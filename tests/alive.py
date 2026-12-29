@@ -35,6 +35,13 @@ with sync_playwright() as p:
         walkers.forEach((w,k)=>{const q=P[k];if(Math.hypot(w.x-q[0],w.y-q[1])>3){moved++;for(const[X,Y]of[[w.x,w.y],q]){const a=X-c.x,b=Y+c.z,l=Math.hypot(a,b);if(l<WALKR&&(a*LL.x-b*LL.z)/l>.93){let hid=false;for(let s=3;s<l;s+=3)if(heightAt(c.x+a*s/l,-c.z+b*s/l)>2.2)hid=true;if(!hid)pop++}}}q[0]=w.x;q[1]=w.y})}
       const t=performance.now();for(let i=0;i<60;i++){herdN=0;gather()}return{few,moved,pop,ms:+((performance.now()-t)/60).toFixed(2)}}""")
     ok('there are people on every street you walk down, and none of them pops up in front of you',min(q['few'])>=30 and q['moved']>0 and q['pop']==0,q)
+    # there is traffic wherever you stand downtown. It stops for red, moves again, and no car appears or vanishes in front of you
+    q=g.evaluate("""()=>{city.setTime(12);const out={near:[],pop:0,wait:0,red:0,ms:0};for(const[a,b]of[[60,-190],[-60,60],[330,300]]){city.setMode('street');for(let i=0;i<60;i++)city.step(.04);const[x,y,h]=nearestStreet(a,b,0);Object.assign(eg,{x:x+9,y:y+9,z:0,a:h,p:.03,h:1.7});Object.assign(eye,eg);for(let i=0;i<20;i++)city.step(.04);
+       const P=cars.map(c=>[c.px,c.py]),see=(X,Y)=>{const a=X-eye.x,b=Y-eye.y,l=Math.hypot(a,b);if(l>220||(a*LL.x-b*LL.z)/l<.94)return false;for(let s=3;s<l;s+=3)if(heightAt(eye.x+a*s/l,eye.y+b*s/l)>2.2)return false;return true};let n=0;
+       for(let i=0;i<1100;i++){eg.a+=.004;city.step(.04);cars.forEach((c,k)=>{const q=P[k];if(Math.hypot(c.px-q[0],c.py-q[1])>4&&c.r.c>0&&(see(c.px,c.py)||see(...q)))out.pop++;q[0]=c.px;q[1]=c.py;if(Math.hypot(c.px-x,c.py-y)<200&&c.pz<1){n++;out.wait=Math.max(out.wait,c.wt);
+         for(const g of stopsOn(c.r)){const d=(g.s-c.s)*c.dir;if(d<g.h-2&&d>g.h-4&&c.v>3&&!c.turn){const p=lightFor(c.dx,c.dy);if(p>.55)out.red++}}}})}out.near.push(Math.round(n/1100))}
+       const t=performance.now();for(let i=0;i<60;i++)drive(.016,camera.position);out.ms=+((performance.now()-t)/60).toFixed(2);out.wait|=0;return out}""")
+    ok('there is traffic on every street, it stops for red, and no car vanishes in front of you',min(q['near'])>=12 and q['pop']<=1 and q['wait']<75 and q['red']<=2,q)
     # what is out of view is passed over, and leaving it out changes nothing in the picture
     q=g.evaluate("""()=>{const T=[],gl=R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,info=R.info,shot=()=>{const p=new Uint8Array(w*h*4);U.uT.value=5;draw();gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p},out=[];
      scene.traverse(o=>{if(o.isMesh&&Object.hasOwn(o,'intersectsFrustum')&&o.boundingSphere)T.push(o)});city.setMode('street');for(let i=0;i<60;i++)city.step(.04);
