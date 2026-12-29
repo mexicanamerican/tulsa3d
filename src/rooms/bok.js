@@ -1,10 +1,5 @@
 // ---------- inside the BOK Center: lobby, concourse, bowl, ice, crowd and scoreboard ----------
 // Loaded by rooms.js once the city is on screen. The outside, the floors you can walk on and the glass wall are in ../arena.js
-// the players on the ice
-const SKATE=()=>[...limb([-.12,.98,0],[.14,1.42,0],.19,.235,0,12,true,1.3),ball(.30,1.70,0,.125,.14,.115,6,12),ball(.36,1.65,0,.085,.09,.08,1,10),
- ...limb([.12,1.44,-.27],[.34,1.14,-.32],.105,.085,0,8),...limb([.34,1.14,-.32],[.62,.98,-.12],.08,.07,0,8),ball(.66,.96,-.10,.085,.085,.075,5,8),...limb([.12,1.44,.27],[.30,1.20,.34],.105,.085,0,8),...limb([.30,1.20,.34],[.52,1.12,.12],.08,.07,0,8),ball(.55,1.10,.10,.085,.085,.075,5,8),
- ...limb([-.10,.98,-.13],[.16,.56,-.16],.155,.12,3,9),...limb([.16,.56,-.16],[.08,.16,-.18],.10,.075,4,8),...limb([-.10,.98,.13],[-.06,.54,.20],.155,.12,3,9),...limb([-.06,.54,.20],[-.36,.18,.28],.10,.075,4,8),
- ...limb([-.03,.09,-.18],[.26,.09,-.18],.055,.05,5,7),...limb([-.48,.12,.30],[-.20,.09,.30],.055,.05,5,7),...limb([.50,1.16,.10],[1.32,.06,-.22],.017,.017,5,5),...limb([1.30,.045,-.22],[1.62,.045,-.12],.03,.028,5,5)];
 const INT={vd:'attribute vec4 aI;attribute vec4 aJ;varying vec4 vI;varying vec4 vJ;',vm:'vI=aI;vJ=aJ;',fd:SATIN+`varying vec4 vI;varying vec4 vJ;uniform sampler2D uIce,uScr,uFeed;uniform float uEv,uHs;
 vec3 TX(float l,vec2 u){return texture(uTX,vec3(u,l)).rgb/.4;}
 const vec2 AC=vec2(${AC[0]}.,${-AC[1]}.);vec2 toL(vec2 p){p-=AC;float c=${Math.cos(AX).toFixed(5)},s=${Math.sin(AX).toFixed(5)};return vec2(p.x*c-p.y*s,-(p.x*s+p.y*c));}   // world xz to rink axes
@@ -183,17 +178,18 @@ function paintScreens(t){scrT=t;const x=screenCv.getContext('2d'),S=1024;x.fillS
   {const[y,h]=Y(.75,.87);x.fillStyle='#06122e';x.fillRect(0,y,S,h);x.fillStyle='#5fb0ff';x.font='900 74px Archivo';x.textAlign='center';x.textBaseline='middle';x.fillText('TULSA',170,y+h*.52);x.fillStyle='#fff';x.fillText('MAKE SOME NOISE',650,y+h*.52,560)}
   {const[y,h]=Y(.875,1);x.fillStyle='#f4f4f2';x.fillRect(0,y,S,h);x.textAlign='center';x.textBaseline='middle';x.font='900 70px Archivo';x.fillStyle='#14294f';x.fillText('BOK CENTER',210,y+h*.52,360);x.fillStyle='#8c1f2c';x.fillText('TULSA HOCKEY',620,y+h*.52,380);x.fillStyle='#1d6b4f';x.fillText('918',920,y+h*.52)}
   screenTx.needsUpdate=true}
-// seats, and twelve skaters. The people in the seats are in fans.js
+// the seats. The people in them, and the players on the ice, are in fans.js
 function arenaSeats(){const rigM=(color,vd='',vm='',fd='',p={})=>{const m=mat({...p,color:`AOv=0.;SHD=0.;${color}glow+=diffuseColor.rgb*rig(vW,N);`,vd,vm,fd:INT.fd.slice(INT.fd.indexOf('uniform sampler2D uIce'))+fd}),o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);Object.assign(s.uniforms,UA)};const key=m.customProgramCacheKey();m.customProgramCacheKey=()=>'rig'+key;return m};arena.rigM=rigM;
   // local axes: +x points away from the ice (the seat back), y up, z along the row
   const sg=mergeB([[noFace(bxg(-.02,.42,0,.40,.09,.46),[0,3,4,5]),0],[noFace(bxg(.20,.66,0,.06,.46,.46).rotateZ(-.12),[3]),0]]),M=new THREE.Matrix4(),n=seatList.length;
   seatIM=new THREE.InstancedMesh(sg,rigM('diffuseColor.rgb=vP>.5?vec3(.035,.04,.05):vec3(.030,.085,.24)*(.85+.3*fract(vP2*7.13));','attribute float aP;varying float vP,vP2;','vP=aP;vP2=float(gl_InstanceID)*.137;','varying float vP,vP2;'),n);seatList.forEach((s,i)=>{const c=Math.cos(s[3]),d=Math.sin(s[3]);M.set(c,0,d,s[0],0,1,0,s[2],-d,0,c,-s[1],0,0,0,1);seatIM.setMatrixAt(i,M)});seatIM.frustumCulled=false;bowlGroup.add(seatIM);
   arena.seats=n;
-  skIM=new THREE.InstancedMesh(mergeB(SKATE()),rigM('float tm=step(5.5,vQ);vec3 a=tm<.5?vec3(.045,.08,.20):vec3(.70);diffuseColor.rgb=vP<.5?a*(abs(vO.y-1.12)<.035?.0:1.)+(abs(vO.y-1.12)<.035?(tm<.5?vec3(.34,.04,.06):vec3(.04,.16,.12)):vec3(0.)):vP<1.5?vec3(.45,.28,.2):vP<3.5?(tm<.5?vec3(.05,.05,.08):vec3(.03,.10,.08)):vP<4.5?a:vP<5.5?vec3(.035):(tm<.5?vec3(.04,.07,.18):vec3(.68));','attribute float aP;varying float vP,vQ;varying vec3 vO;','vP=aP;vQ=float(gl_InstanceID);vO=position;','varying float vP,vQ;varying vec3 vO;'),12);skIM.frustumCulled=false;bowlGroup.add(skIM);
-  for(let i=0;i<12;i++)skaters.push({x:0,y:0,a:0,ph:i*1.7})}
+  for(let i=0;i<12;i++)skaters.push({x:0,y:0,a:0,ph:i*.37%1,v:0,w:0})}
 const puck=[0,0];
-function playHockey(t,dt){const pa=t*.33;puck[0]=Math.sin(pa*1.3)*22+Math.sin(pa*3.7)*4;puck[1]=Math.sin(pa*1.9+1)*8+Math.cos(pa*4.3)*2;const M=new THREE.Matrix4();skaters.forEach((s,i)=>{const tm=i<6?0:1,g=i%6===5;let x,y;if(g){x=(tm?1:-1)*25.9;y=clamp(puck[1]*.12,-.7,.7)}else{const k=i%6,o=k/5*6.28+tm*.6+t*.12;const near=.30+.5*h01(i+3);x=lerp(Math.cos(o)*17*(tm?1:.9),puck[0]+Math.cos(o*2+t*.5)*3.4,near);y=lerp(Math.sin(o)*8,puck[1]+Math.sin(o*3+t*.4)*2.8,near);x=clamp(x,-28,28);y=clamp(y,-11.5,11.5)}
-    const vx=x-s.x,vy=y-s.y;s.x+=vx*Math.min(1,dt*3);s.y+=vy*Math.min(1,dt*3);const want=g?(tm?Math.PI:0):Math.hypot(vx,vy)>.02?Math.atan2(vy,vx):s.a;s.a+=(near2(s.a,want)-s.a)*Math.min(1,dt*4);const p=outL(s.x,s.y),a=s.a+AX,c=Math.cos(a),d=Math.sin(a),h=ZF+.05+Math.abs(Math.sin(t*4+s.ph))*.02;M.set(c,0,d,p[0],0,1.06,0,h,-d,0,c,-p[1],0,0,0,1);skIM.setMatrixAt(i,M)});skIM.instanceMatrix.needsUpdate=true}
+function playHockey(t,dt){const pa=t*.33;puck[0]=Math.sin(pa*1.3)*22+Math.sin(pa*3.7)*4;puck[1]=Math.sin(pa*1.9+1)*8+Math.cos(pa*4.3)*2;skaters.forEach((s,i)=>{const tm=i<6?0:1,g=i%6===5;let x,y;if(g){x=(tm?1:-1)*25.9;y=clamp(puck[1]*.12,-.7,.7)}else{const k=i%6,o=k/5*6.28+tm*.6+t*.12;const near=.30+.5*h01(i+3);x=lerp(Math.cos(o)*17*(tm?1:.9),puck[0]+Math.cos(o*2+t*.5)*3.4,near);y=lerp(Math.sin(o)*8,puck[1]+Math.sin(o*3+t*.4)*2.8,near);x=clamp(x,-28,28);y=clamp(y,-11.5,11.5)}
+    const vx=x-s.x,vy=y-s.y,ox=s.x,oy=s.y,oa=s.a;s.x+=vx*Math.min(1,dt*3);s.y+=vy*Math.min(1,dt*3);const want=g?(tm?Math.PI:0):Math.hypot(vx,vy)>.02?Math.atan2(vy,vx):s.a;s.a+=(near2(s.a,want)-s.a)*Math.min(1,dt*4);if(dt>0){const sp=Math.hypot(s.x-ox,s.y-oy)/dt,tn=(s.a-oa)/dt;s.v+=(sp-s.v)*Math.min(1,dt*4);s.w+=(clamp(tn*s.v*.035,-.34,.34)-s.w)*Math.min(1,dt*4)}s.ph=(s.ph+dt*(g?.30:clamp(s.v/5.2,.16,1.5)))%1;
+    // up on the blades, leaning into the turns
+    const p=outL(s.x,s.y),a=s.a+AX,c=Math.cos(a),d=Math.sin(a),h=ZF+.05+.058,k=1.03,r=g?0:s.w,C=Math.cos(r)*k,S=Math.sin(r)*k;s.m=[c*k,0,-d*k,0,-d*S,C,-c*S,0,d*C,S,c*C,0,p[0],h,-p[1],1]})}
 // ---------- the walk through it ----------  one stop at a time, in order
 INNER.bok=[
  {n:'Main lobby',s:'BOK Center',eye:E_('lobby'),pan:.05,x:'You came in from Denver Avenue. The glass wall beside you is 103 feet tall and leans out five degrees.'},

@@ -1,4 +1,4 @@
-"""The six players on the stage at Cain's. Nobody recorded them: each starts from a recorded way of standing or sitting, then the arms are bent until the hands
+"""The six players on the stage at Cain's, and the hockey players at the BOK Center (at the end). Nobody recorded them: each starts from a recorded way of standing or sitting, then the arms are bent until the hands
 are where they belong on the instrument, a little further along for every step of four beats. Everything is written in the player's own space: forward, up, right."""
 import numpy as np
 N=['Pelvis','Spine','Spine1','Spine2','Neck','Head','L_Clavicle','L_UpperArm','L_Forearm','L_Hand','R_Clavicle','R_UpperArm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','L_Toe0','R_Thigh','R_Calf','R_Foot','R_Toe0'];I={n:i for i,n in enumerate(N)}
@@ -77,3 +77,33 @@ def build(stand,stand_f,sit,H,Hf):
         s=.13*np.sin(2*np.pi*b/4);p=max(0,np.cos(2*np.pi*b*1.0))**2;arm(P,h,'L',[.34,.835,-.13+s],[-.3,-.45,-.8],[.80,-.30,.50],[0,-1,0]);arm(P,h,'R',[.33,.845+.018*p,.27],[-.3,-.45,.8],[.86,-.35,-.36],[0,-1,-.15])
     play('steel',8,st,steel,sway=.01,lean=.16,head=.22,hold=dict(bar=(None,'L_Hand')))
     return out
+
+# ---- on the ice ----  one full stride, left then right, for everyone who skates, and a goalie's crouch
+def leg(P,side,ankle,knee,yaw,pitch,rest):
+    """bend one leg: the ankle goes to a spot, the knee leans toward knee, and the foot keeps its shape, turned and tipped"""
+    a,b,c,t=[I[side+n] for n in('_Thigh','_Calf','_Foot','_Toe0')];S,E,h=P[a,4:].copy(),P[b,4:].copy(),P[c,4:].copy();T=W(ankle);l1,l2=np.linalg.norm(E-S),np.linalg.norm(h-E);d=T-S;D=np.linalg.norm(d);m=min(D,(l1+l2)*.99);d/=D;T=S+d*m
+    x=(l1*l1-l2*l2+m*m)/(2*m);r=np.sqrt(max(0,l1*l1-x*x));e=W(knee);e=unit(e-d*(e@d));E2=S+d*x+e*r;spin(P,[a],S,turn(E-S,E2-S));P[b,:4]=qm(turn(h-E,T-E2),P[b,:4]);P[b,4:]=E2
+    q=qm(axis(W([0,1,0]),yaw),axis(W([0,0,1]),pitch));off=rest[t,4:]-rest[c,4:];P[c,:4]=qm(q,rest[c,:4]);P[c,4:]=T;P[t,:4]=qm(q,rest[t,:4]);P[t,4:]=T+qr(q,off)
+def hold(P,H,side,at_,along,elbow,flip):
+    """a hand closed around a shaft that runs along a direction"""
+    d=unit(along);out=unit(np.cross(d,[0,1,0]))*flip;arm(P,H,side,at_,elbow,unit(out*.75+d*.45),unit(np.cross(d,out))*flip*-1)
+def hockey(stand,H):
+    base=stand.copy();base[:,4]-=base[0,4];base[:,6]-=base[0,6];ay=base[I['L_Foot'],5];skate=[];goal=[];sticks={}
+    def crouch(down,lean,side=0,hips=.22):
+        P=base.copy();P[:,5]-=down;P[:,4]-=side;c=P[0,4:].copy();q=axis(W([0,0,1]),-hips);spin(P,[0]+UP+[14,15,16,17,18,19,20,21],c,q);spin(P,UP,P[1,4:].copy(),axis(W([0,0,1]),-lean));spin(P,[4,5],P[4,4:].copy(),axis(W([0,0,1]),(lean+hips)*.42));spin(P,[5],P[5,4:].copy(),axis(W([0,0,1]),(lean+hips)*.40));return P
+    ez=lambda t:t*t*(3-2*t)
+    for s in range(STEPS):
+        b=s/STEPS;P=crouch(.215+.02*np.cos(4*np.pi*b),.50,side=.055*np.cos(2*np.pi*b))
+        for side,sg,ph in(('L',-1,b),('R',1,(b+.5)%1)):
+            if ph<.55: t=ez(ph/.55);f,r,u,yaw,pit=.16-.54*t,.075+.30*t,0,.15+.50*t,-.04*t
+            else: t=ez((ph-.55)/.45);f,r,u,yaw,pit=-.38+.54*t,.375-.30*t,.15*np.sin(np.pi*t),.65-.50*t,-.34*np.sin(np.pi*t)
+            leg(P,side,[f,ay+u,sg*r],[1,.15,sg*.22],-sg*yaw,pit,base)
+        top=np.array([.36,.985,-.10+.02*np.sin(2*np.pi*b)]);tip=np.array([1.12,.02,.42+.13*np.sin(2*np.pi*b)]);d=unit(tip-top)
+        hold(P,H,'L',top+d*.03,d,[-.4,-.2,-.9],-1);hold(P,H,'R',top+d*.36,d,[-.5,-.1,.9],1);skate.append(P)
+        if s==0: sticks['skate']=dict(top=top.tolist(),tip=tip.tolist())
+    for s in range(STEPS):
+        w=2*np.pi*s/STEPS;P=crouch(.30+.012*np.sin(2*w),.42,side=.03*np.sin(w),hips=.30)
+        for side,sg in(('L',-1),('R',1)): leg(P,side,[.02,ay,sg*.36],[1,0,sg*.02],-sg*.42,0,base)
+        top=np.array([.50,.80,.40]);tip=np.array([.80,.05,.10]);d=unit(tip-top);arm(P,H,'L',[.46,.80+.02*np.sin(w),-.52],[-.3,-.5,-.9],[.10,.93,-.35],[.95,-.05,.25]);hold(P,H,'R',top+d*.22,d,[-.4,-.1,.9],1);goal.append(P)
+        if s==0: sticks['goal']=dict(top=top.tolist(),tip=tip.tolist())
+    return dict(skate=np.array(skate),goal=np.array(goal)),sticks

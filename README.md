@@ -50,7 +50,7 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 | `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
 | `src/cars.js`, `src/street.js` | the sedan, SUV and pickup, drawn from numbers, and the trees, signals and signs along the curb |
 | `src/people.js`, `src/rooms/folk.js`, `tools/folk` | the people on foot, where they go and how they are drawn, and the one in the Tulsa flag shirt you can follow |
-| `src/rooms/fans.js`, `src/moves.bin`, `tools/folk/moves.py`, `tools/folk/band.py` | the band at Cain's and the crowds: dancing and clapping in time with the song at Cain's, and in the seats at the BOK Center. The movements were recorded from real people |
+| `src/rooms/fans.js`, `src/moves.bin`, `tools/folk/moves.py`, `tools/folk/band.py` | the band at Cain's and the crowds: dancing and clapping in time with the song at Cain's, in the seats at the BOK Center, and the hockey players there. The movements were recorded from real people |
 | `src/pythian.js`, `src/rooms/pyt.js` | the Pythian Building: the terra cotta fronts, the tiled lobby, the stair and the balcony |
 | `src/philcade.js`, `src/rooms/phc.js` | the Philcade: the carved street fronts, the gold arcade, and the tunnel to the Philtower |
 | `src/philbrook.js`, `src/rooms/phb.js` | Philbrook Museum of Art: the hill, the villa, the gardens and the rooms you can walk into |

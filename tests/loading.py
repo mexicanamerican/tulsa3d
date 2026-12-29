@@ -100,6 +100,7 @@ with sync_playwright() as p:
         st(20); g.wait_for_timeout(60)
         if g.evaluate("!!ROOMS.seated.ok"): break
     st(40); q=g.evaluate("[seated.list.length,seated.shown,seated.set.flat().filter(o=>o.visible).reduce((a,o)=>a+o.count,0),seatedG.visible]"); ok('the seats at the BOK Center fill up after the bowl is ready',q[0]>5000 and q[1]>40 and q[2]>40 and q[3],q)
+    q=g.evaluate("(()=>{const a=skaters.map(s=>[s.x,s.y,s.ph]);for(let i=0;i<40;i++)city.step(.04);return[ICE.reduce((n,t)=>n+t.ids.length,0),skaters.filter((s,i)=>Math.hypot(s.x-a[i][0],s.y-a[i][1])>1).length,skaters.every(s=>s.m.every(Number.isFinite)&&Math.abs(s.x)<31&&Math.abs(s.y)<14)]})()"); ok('two teams are on the ice, skating',q[0]==12 and q[1]>=8 and q[2],q)
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.goto(U+'/city/bok-center?me'); g.wait_for_timeout(400); q=g.evaluate("[location.pathname+location.search,document.querySelector('#mine')?.textContent,document.querySelector('#mine')?.getBoundingClientRect().right<=innerWidth]"); ok('the owner link says it worked, and comes off the address',q[0]=='/city/bok-center' and 'not counted' in (q[1] or '') and q[2],q); c.close()
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.add_init_script('window.__test=1'); g.goto(U+'/?me',wait_until='load'); N="document.querySelector('#mine')?.textContent||''"; q=[]
     for path in ('/','/city/','/city/union-depot'): g.goto(U+path,wait_until='load'); g.wait_for_timeout(250); q.append(g.evaluate(N))

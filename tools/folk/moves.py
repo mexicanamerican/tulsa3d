@@ -58,9 +58,12 @@ for n,ts in SIT:
 rig=[]
 for q in band.build(F['m_idle_neutral_01'][40],F['f_idle_neutral_01'][40],F['m_sit_chair_breathe_01'][30],band.Hands(hands[WHO[0]]),band.Hands(hands[WHO[1]])):
     M.append(['band','mf'[q['k']%2],sum(map(len,rows)),len(q['rows']),4,0,q['k']]);rows.append(cont(q['rows']));flat=lambda F:{a:np.round(b,4).tolist() for a,b in F.items()} if F else None;rig.append(dict(name=q['name'],k=q['k'],hold={a:[flat(f),band.I[b] if b else -1] for a,(f,b) in q['hold'].items()}))
+# the hockey players: every man can skate
+ice,sticks=band.hockey(F['m_idle_neutral_01'][40],band.Hands(hands[WHO[0]]))
+for n,q in ice.items(): M.append([n,'m',sum(map(len,rows)),len(q),1,0]);rows.append(cont(q))
 R=np.concatenate(rows);qf=np.round(R[:,:,:4]*32767).astype('<i2');tl=R[:,:,4:].reshape(-1,3);a,b=tl.min(0),tl.max(0);tq=np.round((R[:,:,4:]-a)/(b-a)*65535).astype('<u2')
 # frame to frame very little changes, so the differences squeeze better
 dq=np.diff(qf,axis=0,prepend=np.zeros_like(qf[:1])).astype('<i2');dt=np.diff(tq.astype('<i4'),axis=0,prepend=0).astype('<i2')
-H=json.dumps(dict(license='Movements: Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox. '+(BOX/'LICENSE.md').read_text().strip(),rows=len(R),a=a.round(6).tolist(),b=b.round(6).tolist(),moves=M,rig=rig),separators=(',',':')).encode();H+=b' '*(-len(H)%4)
+H=json.dumps(dict(license='Movements: Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox. '+(BOX/'LICENSE.md').read_text().strip(),rows=len(R),a=a.round(6).tolist(),b=b.round(6).tolist(),moves=M,rig=rig,sticks=sticks),separators=(',',':')).encode();H+=b' '*(-len(H)%4)
 BI=np.array([[bind[w]['v'][bind[w]['n'].index('Bip01_'+k)] for k in NAMES] for w in WHO],'<f4')
 raw=struct.pack('<I',len(H))+H+BI.tobytes()+dq.transpose(1,2,0).tobytes()+dt.transpose(1,2,0).tobytes();out=gzip.compress(raw,9,mtime=0);open(ROOT/'src/moves.bin','wb').write(out);print('rows',len(R),'raw',len(raw),'file',len(out))

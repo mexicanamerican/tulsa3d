@@ -23,7 +23,7 @@ const ROOMS={
  church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]},
  // the crowds come after the room they are in. Both are in rooms/fans.js
  dancers:{file:'fans',needs:['folk','cains'],up:()=>[...fanSteps(),cainsCrowd,cainsBand],what:()=>[dancersG]},
- seated:{file:'fans',needs:['folk','bok'],big:()=>seatPic,back:()=>seatPics(),up:()=>[...fanSteps(),seatPics,seatCrowd],what:()=>[seatedG]}};
+ seated:{file:'fans',needs:['folk','bok'],big:()=>seatPic,back:()=>seatPics(),up:()=>[...fanSteps(),seatPics,seatCrowd,iceTeams],what:()=>[seatedG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
 let roomLine=window.__test&&!LAZY?Object.keys(ROOMS):[],roomBusy=false,waiting=null;
