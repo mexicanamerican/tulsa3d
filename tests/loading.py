@@ -76,5 +76,8 @@ with sync_playwright() as p:
     for path in ('/?me','/city/?me','/city/bok-center?me','/?Me','/city/?%20me'): ok(f'{path}: not counted',counted(path,False)==(0,False))
     ok('/city/?menu=1: counted like anyone',counted('/city/?menu=1',False)==(1,True)); ok('the owner link, then the plain address: still not counted',counted('/?me',False,'/city/')==(0,False))
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.goto(U+'/city/bok-center?me'); g.wait_for_timeout(400); q=g.evaluate("[location.pathname+location.search,document.querySelector('#mine')?.textContent,document.querySelector('#mine')?.getBoundingClientRect().right<=innerWidth]"); ok('the owner link says it worked, and comes off the address',q[0]=='/city/bok-center' and 'not counted' in (q[1] or '') and q[2],q); c.close()
+    c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.add_init_script('window.__test=1'); g.goto(U+'/?me',wait_until='load'); N="document.querySelector('#mine')?.textContent||''"; q=[]
+    for path in ('/','/city/','/city/union-depot'): g.goto(U+path,wait_until='load'); g.wait_for_timeout(250); q.append(g.evaluate(N))
+    ok('after the owner link, every page says it is not counted',q==['Not counted']*3,q); c.close(); c=b.new_context(); g=c.new_page(); g.goto(U+'/',wait_until='load'); g.wait_for_timeout(300); ok('and nobody else ever sees that',g.evaluate(N)==''); c.close()
     ok('and not on a copy running somewhere else',not any('beacon.min' in x for x in got)); ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)
