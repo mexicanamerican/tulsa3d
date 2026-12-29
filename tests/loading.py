@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from server import serve,ARGS,ROOT
 bad=[]
 def ok(n,c,x=''): print('PASS' if c else 'FAIL',n,x); c or bad.append(n)
-U=serve(); ROOMS=('bok','cains','phil','dome','church','mayo','depot','salt')
+U=serve(); ROOMS=('bok','cains','phil','phc','dome','church','mayo','depot','salt')
 with sync_playwright() as p:
 
     b=p.chromium.launch(args=ARGS+['--autoplay-policy=user-gesture-required'])
@@ -26,14 +26,14 @@ with sync_playwright() as p:
     st=lambda n:g.evaluate(f"for(let i=0;i<{n};i++)city.step(.04)"); done=lambda *k:g.wait_for_function("k=>k.every(k=>city.rooms[k].ok)",arg=list(k),timeout=60000)
     hint=lambda:g.text_content('#hint')
     # an ordinary visit
-    slow.update(bok='hold',cains='hold',phil='hold',dome='hold',church='hold',mayo='hold',depot='hold',salt='hold'); g=visit()
+    slow.update(bok='hold',cains='hold',phil='hold',phc='hold',dome='hold',church='hold',mayo='hold',depot='hold',salt='hold'); g=visit()
     ok('the city is on screen before any room has arrived',not g.evaluate("Object.values(city.rooms).some(r=>r.ok)") and g.is_visible('#go') and not any(f.endswith('.mp3') for f in got),got)
     g.evaluate("city.step(.02);city.draw()"); slow.clear(); let_go(); done(*ROOMS); ok('then all three rooms follow by themselves',True)
     n=g.evaluate("city.R.info.programs.length"); g.tap('#go'); st(120)
-    for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
+    for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('parc','phc'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
     g.context.close()
     # in a hurry on a slow connection: straight to a door that has not loaded
-    slow.update(bok='hold',phil='hold',cains='hold',dome='hold',church='hold',mayo='hold',depot='hold',salt='hold'); g=visit(); g.tap('#go'); st(20); g.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philtower'))"); st(260); g.tap('#pgi'); st(400)
+    slow.update(bok='hold',phil='hold',phc='hold',cains='hold',dome='hold',church='hold',mayo='hold',depot='hold',salt='hold'); g=visit(); g.tap('#go'); st(20); g.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philtower'))"); st(260); g.tap('#pgi'); st(400)
     ok('a room that is still on its way: you wait at the door and are told so',not g.evaluate('city.eye.in') and 'Opening the doors' in hint(),hint())
     q=g.evaluate("(()=>{const d=city.doors.find(d=>d.in==='phil');return Math.hypot(city.eg.x-d.p[0],city.eg.y-d.p[1])})()"); ok('right outside it',q<14,round(q,1))
     slow.clear(); let_go(); g.wait_for_timeout(200); done('phil'); st(260); ok('and walk in as soon as it is ready',g.evaluate('city.eye.in')=='phil' and 'Opening' not in hint(),hint())

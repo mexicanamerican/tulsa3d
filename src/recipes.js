@@ -54,7 +54,7 @@ const HERO={
  324093534:{k:0xc6bda8,r:{bw:4,fh:4,ww:.1,wh:.1,tx:1}},   // the walls you see are drawn by hand in depot.js
  60965486:{k:0x67463c,r:{bw:3.65,fh:3.35,ww:.33,wh:.53,n:1,gap:0,my:2,rec:.24,fr:0xd8cfbd,sp:0x67463c,tx:0,b:[17,1,0xddd2ba,1],c:[13.2,0,0xe0d6c0],lit:.40,cool:.05,bl:.7},cn:[[70,.2,.1,0xe0d6c0]]},
  60965508:{k:0xa9855e,r:{bw:3.3,fh:3.7,ww:.58,wh:.54,n:2,gap:.4,chan:1,rec:.3,my:2,sp:0x96734f,fr:0x6a655c,tx:0,b:[13.5,3,0xd9ccb1,1],c:[8,3,0xcdb48c],cor:2.2,fl:.9},cn:[[92,1.1,1.6,0xdccfb6],[13.6,.7,1,0xd9ccb1]]},
- 4251986:{k:0x9e7a55,r:{bw:3.4,fh:3.65,ww:.56,wh:.54,n:2,gap:.5,my:2,rec:.25,fr:0x5f5a52,tx:0,b:[13,3,0xd6c8ac,1],c:[4.6,1,0xe2d8c3],cor:1.6,fl:.6},cn:[[13,.6,.9,0xd6c8ac]],cr:0xe6ddca},
+ 4251986:{k:0xac8a63,mass:()=>PCMASS(),r:{bw:4.656,fh:3.42,ww:.62,wh:.56,n:2,gap:.36,mx:1,my:2,rec:.22,t:DK,F:.12,fr:0x20242a,tx:0,b:[11.05,3,0xcdb89a,1],c:[3.3,1,0xa98a68],fl:.5,bl:.6},face:{w:{bw:5.79}},cn:[[11.05,.30,.35,0xcdb89a]]},
  107780287:{k:0x5e3d36,r:{bw:3.6,fh:3.6,ww:.62,wh:.52,n:2,gap:.14,my:2,rec:.25,fr:0x55524c,tx:0,b:[9,3,0xcabd9f,1],c:[4,1,0xd2c6aa],cor:1.4,fl:.4},cn:[[40,1.5,1.6,0xd2c6aa],[9,.6,.8,0xcabd9f]]},
  251657114:{k:0x7a4334,r:{bw:4.4,fh:3.6,ww:.62,wh:.56,n:2,gap:.35,chan:1,rec:.3,my:2,sp:0xd5c9ae,fr:0xcfc6b2,tx:0,b:[9.4,2,0xd3c5a8,1],c:[4.6,1,0xdccfb4],cor:1.8,fl:.4,lit:.42,cool:.1},cn:[[41,1.6,1.9,0xdccfb4],[9.4,.7,1,0xd3c5a8]]},
  60965485:{k:0xb59a78,r:{bw:3.3,fh:3.65,ww:.54,wh:.52,n:2,gap:.5,my:2,fr:0x4a463f,tx:0,b:[8.6,1,0xc9bca2,1],c:[4.4,1,0xbda383],cor:1.2,bl:.5},cn:[[40,1.2,1.5,0xcabda5],[35.6,.45,.7,0xcabda5],[8.6,.5,.8,0xc9bca2]]},

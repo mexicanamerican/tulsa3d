@@ -78,10 +78,10 @@ function buildings(D){const kit=[];
   for(const[h,s,c,rs,sd,name,oid,pc]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
     if(name===BDWING){const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false});continue}   // drawn by hand in bluedome.js
     if(name==="Boston Avenue United Methodist Church")continue;                                                   // and in church.js
-    const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],H=Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
+    const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],ms=he?.mass?.(),H=ms?ms[0].z:Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
     if(he){id=wallOf(he).id;k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
     // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
-    const all=pc?pc.map(([z,u,...r])=>({z:z&&Math.max(2.3,z/5-sh),u:u&&u/5-sh,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}],pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
+    const all=ms||(pc?pc.map(([z,u,...r])=>({z:z&&Math.max(2.3,z/5-sh),u:u&&u/5-sh,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}]),pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
     LIFT=ft.L;for(const{z,u,r}of all){const a=Math.abs(area(r[0])),lo=he?.low?.find(q=>z<q[0])?.[1]||he;
       if(!z){LIFT=null;mark(r[0],.6);LIFT=ft.L;continue}
       if(u){prism(r,u-1.5,z,{s:10,c:rgb(d0(RC[id].d,k)).map(v=>v*.9),sd});mark(r[0],z,name,col);ledge(r[0],z,.12,.4,rgb(0xb3ada1),sd);continue}
@@ -90,7 +90,7 @@ function buildings(D){const kit=[];
       const g=d.ww*d.wh;mark(r[0],z,name,d.bw&&s!==5?cl.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):cl,r.slice(1));
       const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!lo?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
       if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh});if(name&&z===H)info[info.length-1].tag=1}
-      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom"].includes(name)});
+      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom",'Philcade'].includes(name)});
       if(lo?.cn)lo.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
       else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
       if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}

@@ -2,7 +2,7 @@
 
 # Tulsa3D
 
-Downtown Tulsa in your browser, running on the city's real time, sun and weather. Fly over it, land on a street, and walk into the BOK Center, Cain's Ballroom, the Mayo Hotel, Union Depot, the Philtower lobby, the Blue Dome or Boston Avenue Church. Two miles southeast, Utica Square is there too, with Salt Yoga open inside. A little farther south is Philbrook: the villa, its rooms, and the gardens all the way down to the temple. It works on a phone.
+Downtown Tulsa in your browser, running on the city's real time, sun and weather. Fly over it, land on a street, and walk into the BOK Center, Cain's Ballroom, the Mayo Hotel, Union Depot, the Philtower and Philcade lobbies (with the 1929 tunnel under 5th Street between them), the Blue Dome or Boston Avenue Church. Two miles southeast, Utica Square is there too, with Salt Yoga open inside. A little farther south is Philbrook: the villa, its rooms, and the gardens all the way down to the temple. It works on a phone.
 
 **[tulsa3d.com](https://tulsa3d.com)** · **[Enter the city](https://tulsa3d.com/city/)** · **[How to help](CONTRIBUTING.md)**
 
@@ -48,6 +48,7 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 | `src/recipes.js` | What each building looks like. Most contributions land here. |
 | `src/history.js` | The story each place tells when you get there, with sources |
 | `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
+| `src/philcade.js`, `src/rooms/phc.js` | the Philcade: the carved street fronts, the gold arcade, and the tunnel to the Philtower |
 | `src/philbrook.js`, `src/rooms/phb.js` | Philbrook Museum of Art: the hill, the villa, the gardens and the rooms you can walk into |
 | `src/arena.js`, `src/cains.js`, `src/philtower.js`, `src/bluedome.js`, `src/church.js`, `src/mayo.js`, `src/depot.js`, `src/salt.js` | The outsides, doors and floors of the BOK Center, Cain's Ballroom, the Philtower, the Blue Dome, Boston Avenue Church, the Mayo Hotel, Union Depot and Salt Yoga at Utica Square |
 | `src/rooms/`, `src/rooms.js` | Their insides, one file each, fetched after the city is on screen |

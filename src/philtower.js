@@ -10,7 +10,7 @@ const PSOFA=[[PBC[1],0],[PBC[3],0]],PPOT=[[17.75,2.45],[23.05,2.45]],PBIN=[[16.3
 function philFoot(x,y){const[u,v]=phL(x,y);if(u<-.2&&u>-3&&Math.abs(v)<2.25)return 0;   // under the arch: the coarse height map puts a sliver of wall across it
   if(u<-.2||u>43.4||Math.abs(v)>15.1)return;
   if(u<PHX+.15){if(Math.abs(v)>2.25)return null;return u>PHX-.35&&(v>-.32||v<-1.5)?null:0}
-  if(v<-2.6)return Math.abs(u-PBC[2])<1.6&&v>-13.6?PHZ:null;if(v>2.6)return Math.abs(u-PBC[0])<1.75&&v<4.4?PHZ:null;
+  if(v<-2.6)return Math.abs(u-PBC[2])<1.6&&v>-13.6||u>18.5&&u<19&&Math.abs(v+8.6)<.70&&roomReady('phc')?PHZ:null;if(v>2.6)return Math.abs(u-PBC[0])<1.75&&v<4.4?PHZ:null;
   if(u>35.9||u<PB0&&Math.abs(v)>2.2)return null;if(u<PHX+1.1&&v<-1.55)return null;
   for(const[a,b]of PSOFA)if(Math.hypot(u-a,v+b)<1.2)return null;for(const[a,b]of[...PPOT,...PBIN])if(Math.hypot(u-a,v+b)<.5)return null;return PHZ}
 const PSPOT=(u,v,a,p)=>{const q=phW(u,v);return{x:q[0],y:q[1],z:PHZ,a:PHE+a,p,in:'phil'}};

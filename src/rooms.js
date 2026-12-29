@@ -6,6 +6,7 @@
 const ROOMS={
  bok:{up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
  phil:{up:()=>[philAtlas,philCarve,()=>philInside(scene)],what:()=>[philG]},
+ phc:{up:()=>[...pcSteps],what:()=>[pcG,pcI,pcU]},
  cains:{up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
  dome:{up:()=>[domeAtlas,()=>domeInside(scene)],what:()=>[domeG]},
  mayo:{up:()=>[()=>mayoInside(scene)],what:()=>[mayoG]},
