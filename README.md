@@ -51,7 +51,7 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 | `src/philcade.js`, `src/rooms/phc.js` | the Philcade: the carved street fronts, the gold arcade, and the tunnel to the Philtower |
 | `src/philbrook.js`, `src/rooms/phb.js` | Philbrook Museum of Art: the hill, the villa, the gardens and the rooms you can walk into |
 | `src/arena.js`, `src/cains.js`, `src/philtower.js`, `src/bluedome.js`, `src/church.js`, `src/mayo.js`, `src/depot.js`, `src/salt.js` | The outsides, doors and floors of the BOK Center, Cain's Ballroom, the Philtower, the Blue Dome, Boston Avenue Church, the Mayo Hotel, Union Depot and Salt Yoga at Utica Square |
-| `src/rooms/`, `src/rooms.js` | Their insides, one file each, fetched after the city is on screen |
+| `src/rooms/`, `src/rooms.js` | Their insides, one file each, fetched when you come near one, and let go again after you leave |
 | `src/live.js`, `src/storm.js`, `src/clock.js` | Real time, sun and weather, the 2023 Father's Day storm, the Centennial Clock |
 | `src/shaders.js` | Windows, reflections, water and sky |
 | `src/app.js` | Camera, controls and the interface |

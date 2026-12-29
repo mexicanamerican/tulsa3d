@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from server import serve,ARGS,ROOT
 bad=[]
 def ok(n,c,x=''): print('PASS' if c else 'FAIL',n,x); c or bad.append(n)
-U=serve(); ROOMS=('bok','cains','phil','phc','dome','church','mayo','depot','salt')
+U=serve(); ROOMS=('bok','cains','phil','phc','dome','church','mayo','depot','salt','phb')
 with sync_playwright() as p:
 
     b=p.chromium.launch(args=ARGS+['--autoplay-policy=user-gesture-required'])
@@ -26,14 +26,14 @@ with sync_playwright() as p:
     st=lambda n:g.evaluate(f"for(let i=0;i<{n};i++)city.step(.04)"); done=lambda *k:g.wait_for_function("k=>k.every(k=>city.rooms[k].ok)",arg=list(k),timeout=60000)
     hint=lambda:g.text_content('#hint')
     # an ordinary visit
-    slow.update(bok='hold',cains='hold',phil='hold',phc='hold',dome='hold',church='hold',mayo='hold',depot='hold',salt='hold'); g=visit()
+    g=visit(); roomsGot=lambda:[x.split('.')[0] for x in got if x.split('.')[0] in ROOMS]
     ok('the city is on screen before any room has arrived',not g.evaluate("Object.values(city.rooms).some(r=>r.ok)") and g.is_visible('#go') and not any(f.endswith('.mp3') for f in got),got)
-    g.evaluate("city.step(.02);city.draw()"); slow.clear(); let_go(); done(*ROOMS); ok('then all three rooms follow by themselves',True)
+    st(200); g.wait_for_timeout(600); ok('nobody downloads a building just for opening the page',not roomsGot(),roomsGot()); g.evaluate("for(const k in city.rooms)headFor(k)"); done(*ROOMS); ok('every one of them opens when asked',True)
     n=g.evaluate("city.R.info.programs.length"); g.tap('#go'); st(120)
-    for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('parc','phc'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
+    for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('parc','phc'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt'),('vhall','phb')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
     g.context.close()
     # in a hurry on a slow connection: straight to a door that has not loaded
-    slow.update(bok='hold',phil='hold',phc='hold',cains='hold',dome='hold',church='hold',mayo='hold',depot='hold',salt='hold'); g=visit(); g.tap('#go'); st(20); g.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philtower'))"); st(260); g.tap('#pgi'); st(400)
+    slow.update({k:'hold' for k in ROOMS}); g=visit(); g.tap('#go'); st(20); g.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philtower'))"); st(260); g.tap('#pgi'); st(400)
     ok('a room that is still on its way: you wait at the door and are told so',not g.evaluate('city.eye.in') and 'Opening the doors' in hint(),hint())
     q=g.evaluate("(()=>{const d=city.doors.find(d=>d.in==='phil');return Math.hypot(city.eg.x-d.p[0],city.eg.y-d.p[1])})()"); ok('right outside it',q<14,round(q,1))
     slow.clear(); let_go(); g.wait_for_timeout(200); done('phil'); st(260); ok('and walk in as soon as it is ready',g.evaluate('city.eye.in')=='phil' and 'Opening' not in hint(),hint())
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     slow.update(phil='hold'); g=visit(); g.tap('#go'); g.evaluate("(()=>{const d=city.doors.find(d=>d.in==='phil');city.setMode('street',[...d.far,d.a+Math.PI]);for(let i=0;i<200;i++)city.step(.04);for(let i=0;i<60;i++)city.wkf(.3)})()"); st(20)
     ok('a doorway you cannot see through yet does not let you walk into nothing',not g.evaluate('city.eye.in')); slow.clear(); let_go(); done('phil'); g.evaluate("for(let i=0;i<60;i++)city.wkf(.3)"); st(20); ok('and lets you in once it is there',g.evaluate('city.eye.in')=='phil'); g.context.close()
     # the file never comes
-    slow.update(phil='fail'); g=visit(); g.tap('#go'); st(120); done('bok','cains'); g.evaluate("city.enterBy(city.doors.find(d=>d.in==='phil'))"); st(200); g.wait_for_timeout(400); st(60)
+    slow.update(phil='fail'); g=visit(); g.tap('#go'); st(120); g.evaluate("city.enterBy(city.doors.find(d=>d.in==='phil'))"); st(200); g.wait_for_timeout(400); st(60)
     ok('if a room cannot load, it says so and leaves you free to move',"didn\u2019t load" in hint() and not g.evaluate('city.seq') and not g.evaluate('city.eye.in'),hint())
     slow.clear(); g.evaluate("city.enterBy(city.doors.find(d=>d.in==='phil'))"); done('phil'); st(300); ok('trying again works',g.evaluate('city.eye.in')=='phil'); g.context.close()
     # a link to one place
@@ -54,8 +54,18 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':300,'height':520},is_mobile=True,has_touch=True); g=c.new_page(); g.on('pageerror',lambda e:E.append(str(e))); g.goto(U+path); g.wait_for_function('window.city',timeout=120000); g.wait_for_timeout(6000)
         cam=g.evaluate('city.cam3()'); im=Image.open(io.BytesIO(g.screenshot())).convert('L').crop((0,90,300,300)); lo,hi=im.getextrema()
         ok(f'{path} opened for real shows the city, not a black screen',all(isinstance(v,(int,float)) and v==v for v in cam) and hi-lo>60,(cam,lo,hi)); c.close()
+    # what you come near is fetched, what you leave behind lets go of the graphics chip, and it is all still there when you come back
+    g=visit(); g.tap('#go'); st(150); g.evaluate("(()=>{const d=city.doors.find(d=>d.in==='mayo');city.setMode('street',[...d.far,d.a+Math.PI])})()")
+    for _ in range(40): st(20); g.wait_for_timeout(60)
+    q=roomsGot(); ok('standing outside the Mayo fetches the Mayo, and nothing across the river or at the church','mayo' in q and not {'church','salt','phb','cains','depot'}&set(q),q); done('mayo')
+    PIC="()=>{for(let n=0;n<2;n++){city.outside();for(let i=0;i<4;i++)city.step(.03);city.inside('mlobby');for(let i=0;i<60;i++)city.step(.03)}city.draw();return document.querySelector('canvas').toDataURL()}"; import base64
+    for k,r in (('droom','dome'),('cpews','church'),('dhall','depot'),('floor','cains'),('slobby','salt')): g.evaluate(f"city.inside('{k}')"); done(r); st(60)
+    st(700); g.wait_for_timeout(300); st(60); q=g.evaluate("Object.keys(city.rooms).filter(k=>city.rooms[k].cold)"); ok('the places left behind let go','mayo' in q and 'salt' not in q,q)
+    from PIL import ImageChops,ImageStat; shot=lambda:Image.open(io.BytesIO(base64.b64decode(g.evaluate(PIC).split(',')[1]))).convert('L')
+    g.evaluate("city.inside('mlobby')"); st(120); g.wait_for_timeout(900); st(60); a=shot(); g.evaluate("letGo('mayo')"); c0=shot(); e=ImageStat.Stat(ImageChops.difference(a,c0)).mean[0]; ok('and coming back, the lobby looks just the same',e<3 and ImageStat.Stat(c0).stddev[0]>10,round(e,2))
+    st(120); g.wait_for_timeout(900); st(60); ok('and it is kept again',not g.evaluate("city.rooms.mayo.cold")); g.context.close()
     # storm sounds
-    g=visit(); done(*ROOMS); g.tap('#go'); st(60); g.tap('#snd'); st(60); g.wait_for_timeout(600); ok('sound on, on a calm day: no storm recordings are fetched',not any(x in got for x in ('pour.mp3','roof.mp3','howl.mp3')),[x for x in got if 'mp3' in x])
+    g=visit(); g.tap('#go'); st(60); g.tap('#snd'); st(60); g.wait_for_timeout(600); ok('sound on, on a calm day: no storm recordings are fetched',not any(x in got for x in ('pour.mp3','roof.mp3','howl.mp3')),[x for x in got if 'mp3' in x])
     g.evaluate('city.stormOn(true)'); L="()=>{const s=city.snd;if(!s.an){s.an=s.c.createAnalyser();s.an.fftSize=16384;s.last.connect(s.an)}const f=new Float32Array(16384);s.an.getFloatTimeDomainData(f);return Math.sqrt(f.reduce((a,v)=>a+v*v,0)/16384)}"; v=0
     for _ in range(80):
         st(10); g.wait_for_timeout(150); v=max(v,g.evaluate(L))
