@@ -47,5 +47,13 @@ with sync_playwright() as p:
       const stand=(x,y,a)=>{city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');settle();city.setMode('street',[x,y,a]);settle()},up=document.querySelector('#ud'),out=[];for(const[x,y,a]of[[-29,10,.6],[-29,10,3],[330,-220,5],[-100,480,1.5]]){stand(x,y,a);out.push(turned(()=>up.click()),turned(()=>up.click()))}
       const p=city.PLACES.find(q=>q.n==='The Max'),s=city.SIGNS.find(q=>q.n==='The Max');stand(s.x+s.wall.n[0]*16,s.y+s.wall.n[1]*16,0);const c=city.cam3();city.goPlace(p);const flew=!!city.trip();for(let i=0;i<80;i++)city.step(.03);const e=city.cam3();return{extra:out,flew,moved:Math.hypot(e[0]-c[0],e[2]-c[2]),card:document.querySelector('#nm').textContent}}""")
     ok('flying up and landing never spin you around',max(q['extra'])<40,q); ok('standing right in front of a place, you only turn your head',not q['flew'] and q['moved']<.5 and q['card']=='The Max',q)
+    # at every door the view stops over open street, not on the roof across from it
+    r=g.evaluate("""()=>DOORS.map(d=>{const v=doorView(d),c=Math.cos(v.p)*v.d,x=v.x+Math.sin(v.a)*c,y=v.y+Math.cos(v.a)*c,z=v.z+Math.sin(v.p)*v.d;let hid=0;for(let t=6;t<c;t+=2)if(heightAt(v.x+Math.sin(v.a)*t,v.y+Math.cos(v.a)*t)>v.z+Math.sin(v.p)*v.d*t/c)hid++;return[d.in,Math.round(heightAt(x,y)),Math.round(z),hid,Math.round(v.d)]})""")
+    ok('choosing a place you can go into never sets you on a neighbor',all(h+6<z and not hid and d>=26 for _,h,z,hid,d in r),r)
+    # a thumb that slips a little is still a tap, it lights the building up at once, and one touch is enough
+    xy=g.evaluate("""()=>{city.eye.in&&city.outside();city.mode==='street'&&city.setMode('orbit');settle();unpick();const q=DOORS.find(d=>d.in==='phil').p;Object.assign(goal,{x:q[0]+15,y:q[1],z:30,d:520,a:.6,p:.62});Object.assign(cam,goal);city.step(.03);const I=info.findIndex(i=>i&&i.name==='Philtower');for(let y=140;y<520;y+=8)for(let x=60;x<330;x+=8)if(ray(x,y)?.id===I&&ray(x+10,y+14)?.id===I)return[x,y]}""")
+    c=g.context.new_cdp_session(g); T=lambda t,*q:c.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':q[0],'y':q[1]}] if q else []})
+    T('touchStart',*xy); T('touchMove',xy[0]+5,xy[1]+4); T('touchMove',xy[0]+9,xy[1]+5); T('touchEnd'); g.wait_for_timeout(100); q=g.evaluate("(()=>{for(let i=0;i<4;i++)city.step(.03);return[document.querySelector('#nm').textContent,document.querySelector('#pick').classList.contains('on'),U.uPh.value.w>.3,U.uPc.value.z<.5]})()"); ok('one touch from a slipping thumb picks the Philtower, and it lights up gold',q==['Philtower',True,True,True],q)
+    q=g.evaluate("settle(),U.uPh.value.w"); ok('and the light goes out by itself',q==0,q)
     ok('no errors',not E,E[:3]); b.close()
 sys.exit(1 if bad else 0)

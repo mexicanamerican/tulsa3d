@@ -7,9 +7,9 @@ const luck=()=>window.__test===1?rnd():Math.random();
 const LMS=3400;                       // metres covered by the street-glow map
 const HR=2560,HRN=2048;                 // the slice of city that glass can reflect: metres, texels
 const U={uGd:{value:null},uLc:{value:0},uLs:{value:0},uT:{value:0},uN:{value:0},uLit:{value:0},uSun:{value:new V3(0,1,0)},uSunC:{value:new Color()},uZen:{value:new Color()},uHor:{value:new Color()},uGlow:{value:new Color()},uFog:{value:.00016},uLM:{value:null},uPx:{value:1},uDay:{value:1},
- uHT:{value:null},uHC:{value:null},uAO:{value:null},uTX:{value:null},uRC:{value:null},uSky:{value:null},uRQ:{value:1},uIn:{value:0},uSt:{value:0},uFr:{value:1e4},uWet:{value:0},uPw:{value:1},uRain:{value:0},uWind:{value:new THREE.Vector2()},uWd:{value:new THREE.Vector2()},uFlA:{value:new Color(0)},uAnti:{value:new Color()},uStC:{value:new Color(0)},uSet:{value:0},uRed:{value:0},uBo:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))},uHL:{value:0},uCl:{value:0},uTwr:{value:1},uSnG:{value:0}};
+ uHT:{value:null},uHC:{value:null},uAO:{value:null},uTX:{value:null},uRC:{value:null},uSky:{value:null},uRQ:{value:1},uIn:{value:0},uSt:{value:0},uFr:{value:1e4},uWet:{value:0},uPw:{value:1},uRain:{value:0},uWind:{value:new THREE.Vector2()},uWd:{value:new THREE.Vector2()},uFlA:{value:new Color(0)},uAnti:{value:new Color()},uStC:{value:new Color(0)},uSet:{value:0},uRed:{value:0},uPk:{value:new THREE.Vector4()},uPh:{value:new THREE.Vector4()},uPc:{value:new V3()},uBo:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))},uHL:{value:0},uCl:{value:0},uTwr:{value:1},uSnG:{value:0}};
 const COMMON=`
-uniform float uT,uN,uLit,uFog,uDay,uRQ,uIn,uSt,uFr,uWet,uPw,uRain,uSet,uRed,uHL,uCl,uTwr,uSnG;uniform vec2 uWind,uWd;uniform vec4 uBo[3];uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uFlA,uAnti,uStC;uniform sampler2D uLM,uSky,uHT,uHC,uAO;uniform sampler2D uRC;uniform mediump sampler2DArray uTX;varying vec3 vW;
+uniform float uT,uN,uLit,uFog,uDay,uRQ,uIn,uSt,uFr,uWet,uPw,uRain,uSet,uRed,uHL,uCl,uTwr,uSnG;uniform vec2 uWind,uWd;uniform vec4 uBo[3],uPk,uPh;uniform vec3 uPc;uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uFlA,uAnti,uStC;uniform sampler2D uLM,uSky,uHT,uHC,uAO;uniform sampler2D uRC;uniform mediump sampler2DArray uTX;varying vec3 vW;
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 // which city blocks still have power: blocks drop one at a time
@@ -21,7 +21,9 @@ vec3 skyc(vec3 d){float y=max(d.y,0.);float az=dot(normalize(d.xz+1e-5),normaliz
  if(uSet>.002)c=mix(c,dusk(y)*(1.-.45*uRed*uN),uSet*(.10+.90*smoothstep(.30,1.,az)));
  c+=uSunC*(pow(s,5.)*.10+pow(s,40.)*.22)*(1.-uN);c+=uGlow*exp(-y*11.)*(.25+.75*uPw);
  if(uSt>.002)c=mix(c,uStC*(.72+.5*exp(-y*4.)),uSt)+uFlA*(.35+.65*exp(-y*3.))*uSt;return c;}
-vec3 haze(vec3 c){vec3 v=vW-cameraPosition;float d=length(v);v/=d;float f=1.-exp(-pow(d*uFog,1.35));return mix(c,skyc(vec3(v.x,max(v.y,.015),v.z)),f);}
+vec3 haze(vec3 c){vec3 v=vW-cameraPosition;float d=length(v);v/=d;float f=1.-exp(-pow(d*uFog,1.35));c=mix(c,skyc(vec3(v.x,max(v.y,.015),v.z)),f);
+ if(uPh.w>0.&&vW.y>.4&&vW.y<uPh.z+9.){vec2 q=vW.xz-uPk.xy;q=uPh.xy-abs(vec2(q.x*uPk.z-q.y*uPk.w,-q.y*uPk.z-q.x*uPk.w));float e=min(q.x,q.y);if(e>0.)c=mix(c,uPc,min(.6,uPh.w*.34))+uPc*uPh.w*(.10+.30*exp(-e*.35))*(.35+.65*max(uDay,.25));}   // the building you just touched
+ return c;}
 vec3 streetL(vec2 p,float l){vec2 u=p/${LMS}.+.5;vec2 e=smoothstep(vec2(0.),vec2(.04),u)*smoothstep(vec2(0.),vec2(.04),1.-u);return pow(textureLod(uLM,u,l).rgb,vec3(1.5))*e.x*e.y*uN*1.9*pw(p);}
 vec3 street(vec2 p){vec2 u=p/${LMS}.+.5;vec2 e=smoothstep(vec2(0.),vec2(.04),u)*smoothstep(vec2(0.),vec2(.04),1.-u);return pow(texture2D(uLM,u).rgb,vec3(1.5))*e.x*e.y*uN*1.9*pw(p);}
 vec3 skyR(vec3 d){return textureLod(uSky,vec2(atan(d.z,d.x)*.1591549+.5,sqrt(clamp(d.y,0.,1.))),0.).rgb;}      // painted sky with clouds, looked up
