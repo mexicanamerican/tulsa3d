@@ -5,13 +5,14 @@
 // To add one: write src/rooms/NAME.js, add a NAME line here, and give it a door in app.js (DOORS). build.mjs finds the file by itself.
 //   r: how near is near, in metres. Leave it out for a place that shows nothing until you are at its door. More for one with an outside of its own
 //   far: how far away it can be let go, which has to be farther than it can be seen
+//   crowd: people who come in once the room is there.  needs: what has to be there first.  file: when it isn't called NAME
 //   big, back: a picture it draws for itself, too large to keep once you have left, and how to draw it again
 //   up: what to run, in order, once the file is here.  what: the groups it made, hidden until everything is ready
 const ROOMS={
  bok:{r:560,far:700,up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
  phil:{big:()=>UP.uV.value.renderTarget,back:()=>philCarve(),up:()=>[philAtlas,philCarve,()=>philInside(scene)],what:()=>[philG]},
  phc:{r:340,far:480,up:()=>[...pcSteps],what:()=>[pcG,pcI,pcU]},
- cains:{up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
+ cains:{crowd:'dancers',up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
  dome:{up:()=>[domeAtlas,()=>domeInside(scene)],what:()=>[domeG]},
  mayo:{up:()=>[()=>mayoInside(scene)],what:()=>[mayoG]},
  depot:{up:()=>[()=>depotInside(scene)],what:()=>[depotG]},
@@ -19,7 +20,9 @@ const ROOMS={
  pyt:{r:300,far:430,up:()=>[...pySteps],what:()=>[pyG,pyI]},
  phb:{r:1300,far:2850,up:()=>[...vbSteps],what:()=>[vbG,vbI]},
  folk:{up:()=>[folkOpen,folkBuild],what:()=>[folkG]},   // the people on the street: fetched when you come down near it
- church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]}};
+ church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]},
+ // the crowds come after the room they are in. Both are in rooms/fans.js
+ dancers:{file:'fans',needs:['folk','cains'],up:()=>[...fanSteps(),cainsCrowd],what:()=>[dancersG]}};
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
 let roomLine=window.__test&&!LAZY?Object.keys(ROOMS):[],roomBusy=false,waiting=null;
@@ -29,7 +32,8 @@ const someoneWaits=()=>Object.values(ROOMS).some(r=>r.soon&&!r.ok&&!r.lost);
 const freeMoment=async()=>{do await nextFrame();while(!someoneWaits()&&(flight||blend||glide||go))};
 // a file asked for in the seconds while an update goes out can come back missing, and the browser would remember that. So the second try uses a fresh address
 const fetchRoom=(k,again='')=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=FILES[k]+again;s.onload=ok;s.onerror=()=>{s.remove();again?no(Error('could not load '+FILES[k])):fetchRoom(k,'?'+Date.now()).then(ok,no)};document.head.append(s)});
-async function openRoom(k){const r=ROOMS[k];if(!r.here){await fetchRoom(k);r.here=true}
+const got_=new Set();
+async function openRoom(k){const r=ROOMS[k];for(const q of r.needs||[])if(!ROOMS[q].ok)await openRoom(q);const f=r.file||k;if(!got_.has(f)){await fetchRoom(f);got_.add(f)}
   if(!r.built){for(const f of r.up()){await freeMoment();await f();for(const g of r.what())if(g)g.visible=false}r.built=true}
   await warmRoom(k);r.ok=true;r.seen=roomTick;if(k==='folk'){folkG.visible=true;shadowAt=null}if(k==='bok')shadowAt=null}
 // its materials are prepared by the graphics chip on the side, then each piece is drawn once, very small
@@ -44,8 +48,9 @@ const wake=r=>{if(r.gone){r.gone=false;r.back()}};
 // now and then: what has come near is fetched, and what was left behind lets go, except for the last few places you were. Nothing has to be built again:
 // the shapes stay in ordinary memory, and three.js hands them back to the graphics chip the next time they are drawn
 const KEEP=3;let roomTick=0;
-function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing)&&!q.ok&&!q.busy&&roomTick-(q.wait||-1e9)>600&&!q.coming){q.coming=true;folkFetch().then(()=>{roomLine.push('folk');openRooms()}).catch(e=>{console.warn('people',e);q.coming=false;q.wait=roomTick})}
-  for(const d of DOORS){const k=d.in,r=ROOMS[k],p=d.p,m=Math.hypot(c.x-p[0],-c.z-p[1],Math.max(0,c.y-30)),near=r.r||150;r.m=m;if(m<near||eye.in===k){r.seen=roomTick;if((!r.ok||r.cold)&&!r.lost&&!r.busy&&!roomLine.includes(k)){wake(r);roomLine.push(k);more=true}}}
+function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing)&&!q.ok&&!q.busy&&roomTick-(q.wait||-1e9)>600&&!q.coming){q.coming=true;folkFetch().then(()=>{if(!q.ok&&!q.busy){roomLine.push('folk');openRooms()}}).catch(e=>{console.warn('people',e);q.coming=false;q.wait=roomTick})}
+  const call=(k,m,near)=>{const r=ROOMS[k];r.m=m;if(m>=near&&eye.in!==k)return;r.seen=roomTick;if((!r.ok||r.cold)&&!r.lost&&!r.busy&&!roomLine.includes(k)){wake(r);roomLine.push(k);more=true}};
+  for(const d of DOORS){const k=d.in,r=ROOMS[k],p=d.p,m=Math.hypot(c.x-p[0],-c.z-p[1],Math.max(0,c.y-30));call(k,m,r.r||150);if(r.crowd&&r.ok&&!r.cold)call(r.crowd,m,eye.in===k?1e9:60)}
   if(more)openRooms();if(flight||blend)return;
   const old=Object.keys(ROOMS).filter(k=>{const r=ROOMS[k];return r.ok&&!r.cold&&!r.busy&&!roomLine.includes(k)}).sort((a,b)=>ROOMS[b].seen-ROOMS[a].seen).slice(KEEP);for(const k of old){const r=ROOMS[k];if(roomTick-r.seen>600&&r.m>(r.far||250))letGo(k)}}
 function letGo(k){const r=ROOMS[k],pic=new Set();r.cold=true;for(const g of r.what())g?.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();for(const m of[o.material].flat())if(m?.uniforms)for(const u in m.uniforms){const t=m.uniforms[u].value;if(t?.isCanvasTexture)pic.add(t)}});pic.forEach(t=>t.dispose());if(r.big){r.big().dispose();r.gone=true}}

@@ -49,7 +49,7 @@ function packed() {
   D.far = [0, 1, 2, 3, 4, 5].map(c => R.map((r, i) => c < 2 ? r[c] - (i ? R[i - 1][c] : 0) : r[c]));
   return gzipSync(JSON.stringify(D), { level: 9 });
 }
-const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
+const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
 const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => read(`src/${f}.js`)).join('\n')));
 fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them

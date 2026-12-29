@@ -1,6 +1,6 @@
 """Makes src/folk.bin, the people on the street, from a copy of github.com/microsoft/Microsoft-Rocketbox.
   npm i --no-save meshoptimizer && python3 tools/folk/make.py PATH_TO_ROCKETBOX
-Each person is simplified twice (near and far), hung on 22 bones, given a recorded walk and a way of standing, and one picture."""
+Each person is simplified three times (near, middle and far), hung on 22 bones, given a recorded walk and a way of standing, and one picture."""
 import json,struct,gzip,io,glob,subprocess,sys,pathlib,shutil
 import numpy as np
 from PIL import Image
@@ -49,17 +49,17 @@ def one(k,path,wa,ia,dye):
     rec=np.concatenate([Pq,Uq,Nq,BI,Wq,M[:,None],(shirt*1)[:,None]],1);uq,I=np.unique(rec,axis=0,return_inverse=True);I=I.reshape(-1)
     p=lo+uq[:,:3]/65535*(hi-lo);at=np.concatenate([uq[:,5:8]/127,uq[:,3:5]/65535*[W/512,BS/512]],1)
     # heads and hands keep more of their corners
-    json.dump(dict(p=p.reshape(-1).tolist(),a=at.reshape(-1).tolist(),w=[.35,.35,.35,.7,.7],i=I.tolist(),near=3600,far=850),open(WORK/'s.json','w'));print(n,subprocess.run(['node',str(ROOT/'tools/folk/simplify.mjs'),str(WORK/'s.json'),str(WORK/'o.json')],capture_output=True,text=True).stdout.strip(),end=' ')
-    L=json.load(open(WORK/'o.json'));near,far=np.array(L['near']),np.array(L['far'])
+    json.dump(dict(p=p.reshape(-1).tolist(),a=at.reshape(-1).tolist(),w=[.35,.35,.35,.7,.7],i=I.tolist(),near=3600,mid=1900,far=850),open(WORK/'s.json','w'));print(n,subprocess.run(['node',str(ROOT/'tools/folk/simplify.mjs'),str(WORK/'s.json'),str(WORK/'o.json')],capture_output=True,text=True).stdout.strip(),end=' ')
+    L=json.load(open(WORK/'o.json'));near,mid,far=[np.array(L[k]) for k in('near','mid','far')]
     def hairlast(i): t=i.reshape(-1,3);m=uq[t[:,0],14]==2;return np.concatenate([t[~m],t[m]]).reshape(-1)
-    near,far=hairlast(near),hairlast(far);seen={};
-    for i in np.concatenate([far,near]):
+    near,mid,far=hairlast(near),hairlast(mid),hairlast(far);seen={};
+    for i in np.concatenate([far,mid,near]):
         if i not in seen: seen[i]=len(seen)
-    q=uq[list(seen)];near=np.array([seen[i] for i in near],'<u2');far=np.array([seen[i] for i in far],'<u2')
+    q=uq[list(seen)];near=np.array([seen[i] for i in near],'<u2');mid=np.array([seen[i] for i in mid],'<u2');far=np.array([seen[i] for i in far],'<u2')
     qf=np.round(F[:,:,:4]*32767).astype('<i2');tl=F[:,:,4:].reshape(-1,3);a,b_=tl.min(0),tl.max(0);tq=np.round((F[:,:,4:]-a)/(b_-a)*65535).astype('<u2')
     # each column on its own, so it squeezes well
-    blob=b''.join([q[:,0:3].astype('<u2').T.tobytes(),q[:,3:5].astype('<u2').T.tobytes(),q[:,5:8].astype('i1').T.tobytes(),q[:,8:11].astype('u1').T.tobytes(),q[:,11:14].astype('u1').T.tobytes(),q[:,15].astype('u1').tobytes()]);blob+=b'\0'*(len(blob)%2)+near.tobytes()+far.tobytes()+qf.tobytes()+tq.tobytes()
-    H=dict(nv=len(q),near=len(near),far=len(far),lo=lo.round(5).tolist(),hi=hi.round(5).tolist(),a=a.round(6).tolist(),b=b_.round(6).tolist(),step=round(float(np.linalg.norm(r['move']))/100,3),rest=round(s['D'],2),dye=dye,ml=round(ml,4),hd=round(BS/W,4),hy=round(HS/BS,4) if has else 1,geo=len(blob),pic=len(pic))
+    blob=b''.join([q[:,0:3].astype('<u2').T.tobytes(),q[:,3:5].astype('<u2').T.tobytes(),q[:,5:8].astype('i1').T.tobytes(),q[:,8:11].astype('u1').T.tobytes(),q[:,11:14].astype('u1').T.tobytes(),q[:,15].astype('u1').tobytes()]);blob+=b'\0'*(len(blob)%2)+near.tobytes()+mid.tobytes()+far.tobytes()+qf.tobytes()+tq.tobytes()
+    H=dict(nv=len(q),near=len(near),mid=len(mid),far=len(far),lo=lo.round(5).tolist(),hi=hi.round(5).tolist(),a=a.round(6).tolist(),b=b_.round(6).tolist(),step=round(float(np.linalg.norm(r['move']))/100,3),rest=round(s['D'],2),dye=dye,ml=round(ml,4),hd=round(BS/W,4),hy=round(HS/BS,4) if has else 1,geo=len(blob),pic=len(pic))
     print(len(q),'geo gz',len(gzip.compress(blob,9)),'pic',len(pic),'step',H['step'],'idle',H['rest']);return H,blob,pic
 R=[one(k,*w) for k,w in enumerate(WHO)]
 geo=gzip.compress(b''.join(r[1] for r in R),9,mtime=0);head=json.dumps(dict(license='Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox. '+(BOX/'LICENSE.md').read_text().strip(),nb=22,nw=NW,ni=NI,gz=len(geo),who=[r[0] for r in R]),separators=(',',':')).encode();head+=b' '*(-len(head)%4)
