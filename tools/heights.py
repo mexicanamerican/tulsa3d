@@ -95,5 +95,6 @@ def main():
     json.dump(res,open(OUT+'/heights.json','w'),separators=(',',':'))
     v=np.arange(-R+10,R,20.); X,Y=np.meshgrid(v,v); json.dump(dict(first=-R+10,step=20,n=len(v),dm=[int(round(q*10)) for q in at(X.ravel(),Y.ravel())]),open(OUT+'/ground.json','w'),separators=(',',':'))
     np.savez_compressed(OUT+'/surface.npz',top=top.astype(np.int32)); print('measured',sum('z' in r for r in res.values()),'of',len(res))
-if not LOCAL: far()
-if not os.environ.get('FAR'): main()
+if __name__=='__main__':
+    if not LOCAL: far()
+    if not os.environ.get('FAR'): main()

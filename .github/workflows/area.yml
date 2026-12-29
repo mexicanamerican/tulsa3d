@@ -1,0 +1,31 @@
+name: Study an area
+# Gathers what is public about a patch of Tulsa outside downtown (see tools/area.py) and leaves it on a branch called area-NAME.
+on:
+  workflow_dispatch:
+    inputs:
+      name: { description: 'A short name, small letters', required: true, default: utica }
+      box: { description: 'West, south, east, north, in metres from 5th and Boston', required: true, default: '2040 -2520 2620 -2080' }
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NAME: ${{ inputs.name }}
+      BOX: ${{ inputs.box }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          [[ "$NAME" =~ ^[a-z-]{2,20}$ && "$BOX" =~ ^[-0-9\ .]+$ ]]
+      - run: pip install numpy scipy shapely pyproj 'laspy[lazrs]' requests
+      - run: python tools/area.py out $BOX
+      - name: Leave it on its own branch
+        run: |
+          cd out && git init -q -b "area-$NAME"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Studied from OpenStreetMap, USGS lidar and NAIP"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "area-$NAME"
