@@ -30,7 +30,8 @@ let roomLine=window.__test&&!LAZY?Object.keys(ROOMS):[],roomBusy=false,waiting=n
 const nextFrame=()=>TEST&&!LAZY?Promise.resolve():new Promise(r=>requestAnimationFrame(r));
 const someoneWaits=()=>Object.values(ROOMS).some(r=>r.soon&&!r.ok&&!r.lost);
 // a free moment: the next frame, or if the camera is on its way somewhere, the first one after it gets there. Unless that is where it's going
-const freeMoment=async()=>{do await nextFrame();while(!someoneWaits()&&(flight||blend||glide||go))};
+// Someone who never stops walking still gets everything, only more slowly
+const freeMoment=async()=>{let n=0;do await nextFrame();while(!someoneWaits()&&(flight||blend||(glide||go)&&n++<6))};
 // a file asked for in the seconds while an update goes out can come back missing, and the browser would remember that. So the second try uses a fresh address
 const fetchRoom=(k,again='')=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=FILES[k]+again;s.onload=ok;s.onerror=()=>{s.remove();again?no(Error('could not load '+FILES[k])):fetchRoom(k,'?'+Date.now()).then(ok,no)};document.head.append(s)});
 const got_=new Set();
@@ -49,7 +50,7 @@ const wake=r=>{if(r.gone){r.gone=false;r.back()}};
 // now and then: what has come near is fetched, and what was left behind lets go, except for the last few places you were. Nothing has to be built again:
 // the shapes stay in ordinary memory, and three.js hands them back to the graphics chip the next time they are drawn
 const KEEP=3;let roomTick=0;
-function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing)&&!q.ok&&!q.busy&&roomTick-(q.wait||-1e9)>600&&!q.coming){q.coming=true;folkFetch().then(()=>{if(!q.ok&&!q.busy){roomLine.push('folk');openRooms()}}).catch(e=>{console.warn('people',e);q.coming=false;q.wait=roomTick})}
+function roomsNear(){roomTick++;if(!ready||TEST&&!LAZY||roomTick%30)return;const c=camera.position,q=ROOMS.folk;let more=false;if((c.y<170||mode==='street'||chasing||flight)&&!q.ok&&!q.busy&&roomTick-(q.wait||-1e9)>600&&!q.coming){q.coming=true;folkFetch().then(()=>{if(!q.ok&&!q.busy){roomLine.push('folk');openRooms()}}).catch(e=>{console.warn('people',e);q.coming=false;q.wait=roomTick})}
   const call=(k,m,near)=>{const r=ROOMS[k];r.m=m;if(m>=near&&eye.in!==k)return;r.seen=roomTick;if((!r.ok||r.cold)&&!r.lost&&!r.busy&&!roomLine.includes(k)){wake(r);roomLine.push(k);more=true}};
   for(const d of DOORS){const k=d.in,r=ROOMS[k],p=d.p,m=Math.hypot(c.x-p[0],-c.z-p[1],Math.max(0,c.y-30));call(k,m,r.r||150);if(r.crowd&&r.ok&&!r.cold)call(r.crowd,m,eye.in===k?1e9:60)}
   if(more)openRooms();if(flight||blend)return;
