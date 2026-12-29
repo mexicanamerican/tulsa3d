@@ -6,7 +6,9 @@ const HISTORY={
   from:['https://en.wikipedia.org/wiki/BOK_Tower']},
  'Center of the Universe':{s:'On the Boston Avenue pedestrian bridge',x:'Stand on the small concrete circle and speak. Your voice comes back louder than you sent it, and people outside the ring barely notice. The tall steel piece beside it is Artificial Cloud, by Bob Haozous.',from:[]},
  'Union Depot':{s:'1931, Tulsa\u2019s front door',x:'More than 60,000 people came to the opening in May 1931. At its peak 36 trains a day stopped here, and its waiting rooms were segregated. The last train left in 1967. It sat empty for years, was restored, and became the Jazz Depot, home of the Oklahoma Jazz Hall of Fame. It\u2019s closed for renovation now.',
-  from:['https://en.wikipedia.org/wiki/Tulsa_Union_Depot','https://www.hmdb.org/m.asp?m=171464','https://jazzdepotlive.com/halloffame/']},
+  from:['https://en.wikipedia.org/wiki/Tulsa_Union_Depot','https://www.hmdb.org/m.asp?m=171464','https://jazzdepotlive.com/halloffame/',
+   // the two waiting rooms: where they were, the 1907 law, and the 1955 ruling (297 I.C.C. 335)
+   'https://www.tulsapeople.com/city-desk/iconic-tulsa-union-depot/article_36462b36-bccd-11eb-8138-cbc28a602f59.html','https://teachinglegalhistory.unl.edu/s/oer/item/2256','https://law.justia.com/cases/federal/district-courts/FSupp/203/20/1636380/']},
  "Cain's Ballroom":{s:'1924, 423 North Main Street',x:'It went up as a garage. Daddy Cain made it a dance academy in 1930, and from 1935 Bob Wills and the Texas Playboys made it the home of Western swing. In January 1978 the Sex Pistols played one of their seven American shows here.',
   from:['https://cainsballroom.com/venue-info/history','https://www.news9.com/ooo/route66roadtrip/cains-ballroom-tulsa-music-history']},
  'Greenwood':{s:'Black Wall Street',x:'By 1921 most of Tulsa\u2019s 10,000 or so Black residents lived here, with their own newspapers, churches, library and businesses. On May 31 and June 1, white mobs burned it down, more than 1,000 homes and businesses. Estimates of the dead run from 50 to 300. Thousands spent that winter in tents, and they rebuilt.',
