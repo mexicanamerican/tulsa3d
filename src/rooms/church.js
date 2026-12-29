@@ -222,3 +222,11 @@ function churchInside(scene){const Kt=bdKit(chW,[1,0],[0,1]),{fr}=Kt,k=CI;let zn
     const g=S.mesh(mt).geometry,im=new THREE.InstancedMesh(g,mt,X.length),M=new THREE.Matrix4();X.forEach(([a,b,z,h],i)=>{const w=chW(a,b);M.makeRotationY(Math.PI-h+Math.PI);M.setPosition(w[0],z,-w[1]);im.setMatrixAt(i,M)});im.frustumCulled=false;churchG.add(im);ch.seats=X.length}
   churchG.visible=false;scene.add(churchG)}
 function churchRoomStep(a,y,b){CUM.uCam.value.set(a,y,-b);CUM.uSunL.value.copy(U.uSun.value)}
+// ---------- the walk through it ----------  one stop at a time, in order
+INNER.church=[{n:'The foyer',s:'Under the tower',eye:E_('cfoyer'),pan:.006,x:'You came in from 13th Street. There are 225 feet of tower over your head, and every line in the place points up. It is not a subtle building.'},
+ {n:'The long hall',s:'Four stories tall',eye:E_('chall'),pan:.008,x:'It was built so people had somewhere to stand around and visit after church. That is a lot of ceiling for small talk. The real panels at the ends are Italian mosaics from 1993. These are our own pattern.'},
+ {n:'The sanctuary',s:'A round room, opened in 1929',eye:E_('cpews'),pan:.02,x:'There is no center aisle, and that was on purpose. Nobody\u2019s walk to the front is supposed to look more important than anybody else\u2019s.'},
+ {n:'Look up',s:'The dome',eye:E_('cdome'),pan:.03,x:'It tops out 40 feet above the floor. In 1991 it was repainted in twelve shades and got new gold leaf. Feel sorry for whoever had to tell shade seven from shade eight.'},
+ {n:'The windows',s:'Eleven of them, leaded glass',eye:E_('cglass'),pan:.012,x:'The real designs come from two flowers: the torch lily, and the coreopsis, which will bloom in the driest dirt you\u2019ve got. Come by late in the day, when the sun is out west, and the color lands on the seats.'},
+ {n:'From the pulpit',s:'Where every line leads',eye:E_('cpulpit'),pan:.012,x:'The whole room was drawn to point right here. So, no pressure.'},
+ {n:'The balcony',s:'Best seat in the house',eye:E_('cbalc'),pan:.018,x:'The organ has 4,355 pipes. The ones you can see are just the front row.'}];

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from server import serve,ARGS,ROOT
 bad=[]
 def ok(n,c,x=''): print('PASS' if c else 'FAIL',n,x); c or bad.append(n)
-U=serve(); ROOMS=('bok','cains','phil','phc','dome','church','mayo','depot','salt','phb')
+U=serve(); ROOMS=('bok','cains','phil','phc','pyt','dome','church','mayo','depot','salt','phb')
 with sync_playwright() as p:
 
     b=p.chromium.launch(args=ARGS+['--autoplay-policy=user-gesture-required'])
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ok('the city is on screen before any room has arrived',not g.evaluate("Object.values(city.rooms).some(r=>r.ok)") and g.is_visible('#go') and not any(f.endswith('.mp3') for f in got),got)
     st(200); g.wait_for_timeout(600); ok('nobody downloads a building just for opening the page',not roomsGot(),roomsGot()); g.evaluate("for(const k in city.rooms)headFor(k)"); done(*ROOMS); ok('every one of them opens when asked',True)
     n=g.evaluate("city.R.info.programs.length"); g.tap('#go'); st(120)
-    for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('parc','phc'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt'),('vhall','phb')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
+    for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('parc','phc'),('yhall','pyt'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt'),('vhall','phb')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
     g.context.close()
     # in a hurry on a slow connection: straight to a door that has not loaded
     slow.update({k:'hold' for k in ROOMS}); g=visit(); g.tap('#go'); st(20); g.evaluate("city.goPlace(city.PLACES.find(p=>p.n==='Philtower'))"); st(260); g.tap('#pgi'); st(400)

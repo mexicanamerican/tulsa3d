@@ -195,3 +195,10 @@ function arenaSeats(){const rigM=(color,vd='',vm='',fd='')=>{const m=mat({color:
 const puck=[0,0];
 function playHockey(t,dt){const pa=t*.33;puck[0]=Math.sin(pa*1.3)*22+Math.sin(pa*3.7)*4;puck[1]=Math.sin(pa*1.9+1)*8+Math.cos(pa*4.3)*2;const M=new THREE.Matrix4();skaters.forEach((s,i)=>{const tm=i<6?0:1,g=i%6===5;let x,y;if(g){x=(tm?1:-1)*25.9;y=clamp(puck[1]*.12,-.7,.7)}else{const k=i%6,o=k/5*6.28+tm*.6+t*.12;const near=.30+.5*h01(i+3);x=lerp(Math.cos(o)*17*(tm?1:.9),puck[0]+Math.cos(o*2+t*.5)*3.4,near);y=lerp(Math.sin(o)*8,puck[1]+Math.sin(o*3+t*.4)*2.8,near);x=clamp(x,-28,28);y=clamp(y,-11.5,11.5)}
     const vx=x-s.x,vy=y-s.y;s.x+=vx*Math.min(1,dt*3);s.y+=vy*Math.min(1,dt*3);const want=g?(tm?Math.PI:0):Math.hypot(vx,vy)>.02?Math.atan2(vy,vx):s.a;s.a+=(near2(s.a,want)-s.a)*Math.min(1,dt*4);const p=outL(s.x,s.y),a=s.a+AX,c=Math.cos(a),d=Math.sin(a),h=ZF+.05+Math.abs(Math.sin(t*4+s.ph))*.02;M.set(c,0,d,p[0],0,1.06,0,h,-d,0,c,-p[1],0,0,0,1);skIM.setMatrixAt(i,M)});skIM.instanceMatrix.needsUpdate=true}
+// ---------- the walk through it ----------  one stop at a time, in order
+INNER.bok=[
+ {n:'Main lobby',s:'BOK Center',eye:E_('lobby'),pan:.05,x:'You came in from Denver Avenue. The glass wall beside you is 103 feet tall and leans out five degrees.'},
+ {n:'The grand stair',s:'Lobby to balcony',eye:E_('stair'),pan:.05,x:'The stair follows the curve of the glass up to the balcony level, where a bridge crosses to the upper seats.'},
+ {n:'Lower seats',s:'Home of the Tulsa Oilers',eye:E_('seats'),pan:.03,x:'About 17,000 people fit in here for hockey. The scoreboard is showing the game on the ice below.'},
+ {n:'On the ice',s:'Event floor',eye:E_('ice'),pan:.06,x:'The floor sits below street level, so you walked in near the top of the lower seats.'},
+ {n:'Upper deck',s:'The highest seats',eye:E_('upper'),pan:.03,x:'From up here you can see the whole bowl and the lighting over the ice.'}];

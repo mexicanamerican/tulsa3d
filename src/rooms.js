@@ -16,6 +16,7 @@ const ROOMS={
  mayo:{up:()=>[()=>mayoInside(scene)],what:()=>[mayoG]},
  depot:{up:()=>[()=>depotInside(scene)],what:()=>[depotG]},
  salt:{r:900,far:2650,up:()=>[saltPaint,...utHand,()=>uticaSquare(scene),()=>saltFront(scene),()=>saltInside(scene)],what:()=>[utG,saltG]},
+ pyt:{r:300,far:430,up:()=>[...pySteps],what:()=>[pyG,pyI]},
  phb:{r:1300,far:2850,up:()=>[...vbSteps],what:()=>[vbG,vbI]},
  church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]}};
 const roomReady=k=>!!ROOMS[k].ok;

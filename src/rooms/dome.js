@@ -179,3 +179,10 @@ rod(F(.13,z+1.55,.03),F(.13,z+1.42,.06),.004,k.brass);{const q=F(.13,0,.09).slic
   const m=Kt.mesh(new THREE.ShaderMaterial({uniforms:UDM,vertexShader:DVS,fragmentShader:DFS,side:THREE.DoubleSide}));m.frustumCulled=false;domeG=new THREE.Group();domeG.add(m);domeG.visible=false;scene.add(domeG)}
 // every frame it shows: where you stand and where the sun is, turned to line up with the building, and the time for the clock
 function domeRoomStep(a,y,b){UDM.uCam.value.set(a,y,-b);const s=U.uSun.value;UDM.uSunL.value.set(s.x*BDE[0]-s.z*BDE[1],s.y,s.x*BDE[1]+s.z*BDE[0]);const h=hour%24;UDM.uHm.value.set(h/12*6.28319,(h%1)*6.28319)}
+// ---------- the walk through it ----------  one stop at a time, in order
+INNER.dome=[{n:'The station office',s:'White Star, opened January 1925',eye:E_('doffice'),pan:.02,x:'You came in off 2nd and Elgin. The round brick walls are real. No photo of the first furniture has turned up, so the counter, the cans and the tile are our best guess at a 1920s gas station.'},
+ {n:'The gas pump',s:'One like the nine outside',eye:E_('dpump'),pan:.012,x:'You cranked the gas up into the glass, looked it over, and let gravity do the rest. It was honest work for everybody involved.'},
+ {n:'The road',s:'Route 66',eye:E_('dmap'),pan:.004,x:'The station opened first. Route 66 got its number on November 11, 1926, and ran right past this door on 2nd Street. The clock above the map is on real Tulsa time.'},
+ {n:'Upstairs',s:'The attendant\u2019s room',eye:E_('droom'),pan:.03,x:'The station never closed, so somebody had to live here. It had to be the shortest commute in Tulsa. The furniture is a stand-in. The windows are where they really are.'},
+ {n:'The desk',s:'Over the front door',eye:E_('ddesk'),pan:.014,x:'From up here you could see a customer coming on 2nd or on Elgin, and still finish your coffee.'},
+ {n:'Look up',s:'Under the dome',eye:E_('dstars'),pan:.03,x:'Three star windows are set into the dome, which borrows its shape from the Hagia Sophia in Istanbul. When the sun is out, each one can throw a star into the room.'}];

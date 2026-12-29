@@ -440,3 +440,9 @@ function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,t
   // clock hands that keep Tulsa's time
   {const p=utW(A1-.045,2.42);for(const[l,w]of[[.17,.024],[.25,.016]]){const g=new THREE.PlaneGeometry(w,l+.03);g.translate(0,l/2-.01,0);const h=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(.012,.011,.010,1.);}'})),q=new THREE.Group();q.position.set(p[0],2.25,-p[1]);q.rotation.y=-PI/2;q.add(h);saltHands.push(h);saltG.add(q)}m.onBeforeRender=()=>{const t=hour%12;saltHands[0].rotation.z=-t*PI/6;saltHands[1].rotation.z=-(t%1)*2*PI}}
   saltG.visible=false;scene.add(saltG)}
+// ---------- the walk through it ----------  one stop at a time, in order
+INNER.salt=[{n:'The front room',s:'1708 Utica Square',eye:E_('slobby'),pan:.006,x:'Two friends opened Salt in 2013. The name is from the book of Matthew: \u201cYou are the salt of the earth.\u201d They\u2019ve also been known to say come get salty with us.'},
+ {n:'The good seats',s:'By the front door',eye:E_('sboard'),pan:.004,x:'Two big wooden hands, and yes, you sit in them. We carved our own version. Everybody takes a picture here. Go ahead, nobody\u2019s watching.'},
+ {n:'The front desk',s:'Shoes off',eye:E_('sdesk'),pan:.006,x:'This is where you check in, and where you realize you forgot your towel. The waters are in the little fridge across from it.'},
+ {n:'The yoga room',s:'It gets hot in here',eye:E_('sroom'),pan:.010,x:'Old brick, open steel, amber lamps. Those four tall mirrors have seen some things.'},
+ {n:'Blankets and pillows',s:'Along the street side',eye:E_('scub'),pan:.008,x:'Grab a blanket. Grab two, nobody\u2019s counting. The walls, lamps and cubbies come from real photos. The exact spacing is our best guess.'}];

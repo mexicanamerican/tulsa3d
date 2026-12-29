@@ -76,7 +76,7 @@ const HERO={
  250493809:{k:0xd3cbbb,r:{bw:1.7,fh:3.8,ww:.55,wh:.62,chan:1,rec:.4,my:1,sp:0x5b5a57,t:DK,F:.16,tx:2,b:[5.5,4,0x8b857a,2],c:[5,0,0xd5cdbe],cor:1.4,cool:.6}},
  244095390:{k:0x9a6c4a,r:{bw:2.7,fh:3.6,ww:.48,wh:.58,chan:1,rec:.4,my:3,sp:0x59706a,tx:0,b:[8.6,3,0xc9b793,1],c:[6,3,0xbf9c6c],cor:2,fl:.7},cn:[[8.6,.5,.8,0xc9b793]],cr:0xc9a878},
  192349601:{k:0xc9bfa9,r:{bw:3.4,fh:3.7,ww:.66,wh:.46,mx:3,my:1,tx:2,b:[4.6,4,0x5a554c,2],c:[2,0,0xc9bfa9]}},
- 251653469:{k:0xd9c49c,r:{bw:3.2,fh:4.6,ww:.54,wh:.66,chan:1,rec:.4,my:3,sp:0x3f7f86,tx:1,b:[5.4,2,0xd2b98c,1],c:[3,3,0xe0cda8],fl:.9},cr:0xe3d2ae},
+ 251653469:{k:0xd9c49c,mass:()=>PYMASS(),r:{bw:3.2,fh:4.6,ww:.54,wh:.66,chan:1,rec:.4,my:3,sp:0x3f7f86,tx:1,b:[5.4,2,0xd2b98c,1],c:[3,0,0xe0cda8],fl:0},cn:[]},
  107780802:{k:0x8c5a42,r:{bw:3.9,fh:4.4,ww:.66,wh:.56,n:3,gap:.3,my:2,tx:0,b:[5.6,3,0xd4c8ae,1],c:[4.6,1,0xd6cab1],cor:1.4},cn:[[23,1.2,1.5,0xd9ceb7],[5.6,.5,.7,0xd4c8ae]]},
  60965496:{k:0xa88860,r:{bw:3.4,fh:3.7,ww:.56,wh:.54,n:2,gap:.4,my:2,tx:0,b:[5,1,0xc9bb9e,1],c:[1.8,0,0xcdc0a5]},cn:[[25,.9,1.1,0xcdc0a5]]},
  60965497:{k:0xb59b78,r:{bw:5.4,fh:4.3,ww:.80,wh:.13,rec:.35,my:1,tx:2,t:DK,b:[7,0,0xa58c6b,2],c:[7,0,0xb79e7c],lit:.15}},

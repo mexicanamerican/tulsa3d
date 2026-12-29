@@ -215,3 +215,10 @@ function mayoInside(scene){const id=(a,b)=>[a,b],K=bdKit(id,[1,0],[0,1]),K2=bdKi
   mayoG=new THREE.Group();const m=K.mesh(M({})),t=K2.mesh(M({transparent:true,depthWrite:false}));t.renderOrder=4;{const Q=bdKit(id,[1,0],[0,1]);Q.qd([-2.6,-1.3,0],[1.4,-1.3,0],[1.4,-1.3,3.4],[-2.6,-1.3,3.4],k.street,1,[[0,0],[4,0],[4,3.4],[0,3.4]]);mayoStreet=Q.mesh(M({}));mayoStreet.frustumCulled=false}mayoG.add(m,t,mayoStreet);mayoG.position.set(MY0[0],0,-MY0[1]);mayoG.rotation.y=GRID;for(const o of[m,t])o.frustumCulled=false;scene.add(mayoG)}
 let mayoStreet;
 function mayoRoomStep(a,z,b){mayoStreet.visible=mayo.inside;MYM.uCam.value.set(a,z+U.uLc.value-PADS.mayo.z,-b)}
+// ---------- the walk through it ----------  one stop at a time, in order
+INNER.mayo=[{n:'The hall',s:'Up four steps',eye:E_('mhall'),pan:.008,x:'You came in under the canopy, same as everybody. Cass and John Mayo built the place and opened it in 1925 with 600 rooms. They started taking guests when only nine floors were finished.'},
+ {n:'The lobby',s:'Two stories tall',eye:E_('mlobby'),pan:.006,x:'In 1955 somebody looked at a two-story lobby and decided what it needed was a floor through the middle. It took more than fifty years to talk the building out of it.'},
+ {n:'Look up',s:'Plaster and leaded glass',eye:E_('mceil'),pan:.03,x:'All that plaster and glass, and most people never look past the front desk. You\u2019re already ahead of them. The pattern in the glass is one we drew ourselves.'},
+ {n:'The stair',s:'Made for an entrance',eye:E_('mstair'),pan:.010,x:'It was rebuilt to match the original. You can go left or you can go right, and you end up in the same place, so don\u2019t overthink it. Go ahead and climb it.'},
+ {n:'The landing',s:'Halfway up',eye:E_('mland'),pan:.010,x:'Babe Ruth, Mae West, Charlie Chaplin and President Kennedy all stayed at this hotel. Take a second. Everybody looks good from up here.'},
+ {n:'The mezzanine',s:'Top of the stair',eye:E_('mmezz'),pan:.018,x:'The hotel closed in 1981 and sat empty for most of thirty years. The Snyder family paid $250,000 for it in 2001, then spent $42 million finding out what they\u2019d bought. It reopened in 2009.'}];
