@@ -135,7 +135,7 @@ function saltFront(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,tu
   const shop=(F,s0,s1,h=Z)=>{wall(F,s0,s1,0,h,0,k.shop);bx(F,s0,s1,0,.36,0,.06,k.ledge);const n=Math.max(1,Math.round((s1-s0)/6.4));for(let i=0;i<=n;i++){const s=lerp(s0,s1,i/n);bx(F,Math.max(s0,s-.28),Math.min(s1,s+.28),0,h,0,.12,k.roman)}};
   const canopy=(a0,a1,b0,b1,faces='WNS',zb=Z,h=.55)=>{flat(a0,a1,b0,b1,zb,k.soffit,.9,false);flat(a0,a1,b0,b1,Math.min(zb+h,3.5),k.roof);const edge=(F,s0,s1)=>{wall(F,s0,s1,zb-.03,zb+h,0,k.rib);bx(F,s0,s1,zb-.05,zb+.10,0,.03,k.steel);bx(F,s0,s1,zb+h-.12,zb+h+.03,0,.04,k.steel)};for(const[q,F,s0,s1]of[['W',W_(a0),-b1,-b0],['E',E_(a1),b0,b1],['N',N_(b1),-a1,-a0],['S',S_(b0),a0,a1]])if(faces.includes(q))edge(F,s0,s1)};
   // walks and curbs
-  flat(-4.1,0,-21,46,.05,k.walk);flat(-5.2,0,-28.3,-21,.05,k.walk);flat(-7.3,0,-57,-28.3,.05,k.walk);flat(0,36,-57,-53,.05,k.walk);flat(31.6,36,-53,50,.05,k.walk);flat(-4.1,36,46,50,.05,k.walk);flat(0,2.4,-4.6,.9,.052,k.walk);flat(2.4,5.5,-4.6,-3.4,.052,k.walk);
+  flat(-4.1,0,-21,46,.05,k.walk);flat(-5.2,0,-28.3,-21,.05,k.walk);flat(-7.3,0,-57,-28.3,.05,k.walk);flat(0,36,-57,-53,.05,k.walk);flat(31.6,36,-53,50,.05,k.walk);flat(-4.1,36,46,50,.05,k.walk);
   B(-4.38,-4.1,-21,2.5,.02,.13,k.curb);B(-4.38,-4.1,2.5,46,.02,.11,k.conc);B(-5.48,-5.2,-28.3,-21,.02,.13,k.curb);B(-7.58,-5.2,-28.3,-28.02,.02,.13,k.curb);B(-7.58,-7.3,-57,-28.3,.02,.13,k.curb);flat(-4.375,-4.105,-14.3,-11.9,.134,k.sign,1,true,TX('park',([lb,rb,rt,lt])=>[rb,rt,lt,lb]));
   // ----- the tall middle of the block, shops all along its east side -----
   flat(12.3,31.6,-53,46,5.2,k.roof);for(const[F,s0,s1]of[[E_(31.6),-53,46],[N_(46),-31.6,-12.3],[S_(-53),12.3,31.6]]){wall(F,s0,s1,Z+.5,5.6,0,k.red);shop(F,s0,s1,Z+.5)}wall(W_(12.3),-46,53,3.42,5.6,0,k.red);wall(W_(12.3),-28,-18,0,3.2,0,k.red);
@@ -173,7 +173,7 @@ function saltFront(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,tu
     for(const b of[-7.62,-9.02,-10.42])B(.05,1.0,b-.04,b+.04,3.6,6.75,k.steel,1,'tb');B(.02,1.05,-10.46,-7.5,6.75,6.9,k.steel);wall(W_(1.0),7.5,10.46,3.6,6.75,0,k.mesh)}
   // ----- Whiskers, Salt and the cleaners, from north to south under one green canopy that steps in and out -----
   flat(0,12.3,-10.5,18,3.42,k.roof);wall(W_(0),-18,4.2,Z+.4,3.75,0,k.roman);wall(W_(0),7.5,10.5,Z+.4,3.75,0,k.roman);cope(0,.26,-4.2,18,3.75);cope(0,.26,-10.5,-7.5,3.75);wall(N_(18),-12.3,0,0,3.75,0,k.roman);
-  canopy(-3.9,0,-4.55,2.35,'WNS',Z,1.1);canopy(-2.75,0,2.35,15.9,'WN',2.84,.7);canopy(-2.75,0,-10.5,-4.55,'W',2.85,.8);flat(0,2.42,-4.6,.95,Z,k.soffit,.9,false);flat(2.42,5.5,-4.6,-3.4,Z,k.soffit,.9,false);
+  canopy(-3.9,0,-4.55,2.35,'WNS',Z,1.1);canopy(-2.75,0,2.35,15.9,'WN',2.84,.7);canopy(-2.75,0,-10.5,-4.55,'W',2.85,.8);
   for(let i=-3;i<6;i++){const b=-.2+i*3.2,a=b>2.35||b<-4.5?-1.4:-2,z=b<-4.5?2.85:b>2.35?2.84:Z;flat(a-.16,a+.16,b-.16,b+.16,z-.012,k.lamp,1,false);flat(a-.22,a+.22,b-.22,b+.22,z-.006,k.soffit,.6,false)}flat(1.1,1.36,-.62,-.36,Z-.01,k.lamp,1,false);
   
   // Whiskers, from a photograph: brick with a barber pole, a red door, then a black-framed window that angles out to a pale ribbed pier. Their mustache is not copied
@@ -195,25 +195,34 @@ function saltFront(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,tu
     wall(F,7.55,8.65,0,Z,-.12,k.shop);for(const s of[7.6,8.6])bx(F,s-.05,s+.05,.05,2.3,-.12,.02,k.black);bx(F,7.55,8.65,2.25,2.35,-.12,.02,k.black);bx(F,7.55,8.65,.05,.2,-.12,.02,k.black);
     qd(F(7.45,2.08,.8),F(8.75,2.08,.8),F(8.75,2.75,.02),F(7.45,2.75,.02),k.black);qd(F(7.45,1.94,.8),F(8.75,1.94,.8),F(8.75,2.08,.8),F(7.45,2.08,.8),k.black);for(const s of[7.45,8.75]){const A_=F(s,2.08,.8),B_=F(s,2.75,.02),C_=F(s,2.08,.02);qd(A_,B_,C_,A_,k.black,.8);qd(A_,C_,B_,A_,k.black,.8)}
     tube([[-.06,-9.35,Z-.1],[-.06,-9.35,.7]],.045,k.soffit,6);for(const[b0,b1,a0]of[[-7.4,-4.62,-1.0],[-10.95,-8.8,-.8]]){B(a0,0,b0,b1,.05,.62,k.ledge);for(let i=0,n=(b1-b0)/.34|0;i<n;i++){const r=.17+.07*((i*37%10)/10);lathe([a0*.5+((i%3)-1)*.16,b0+.22+i*.34],[[.01,.55],[r,.68],[r*.8,.84],[.02,.92]],7,k.leaf)}}}
-  // the open entry between them, and the passage at the back of it
-  {const F=W_(2.42);bx(F,1.5,3.4,.05,.40,-.05,.04,k.black);bx(F,1.5,3.4,2.62,Z,-.06,.05,k.black);for(const s of[1.55,2.45,3.38])bx(F,s-.05,s+.05,.05,Z,0,.05,k.black);wall(N_(-4.6),-5.5,0,.05,Z,0,k.roman);bx(N_(-4.6),-1.55,-.65,1.35,2.15,0,.05,k.black);wall(S_(-3.4),2.42,5.5,.05,Z,0,k.roman);wall(W_(5.5),3.4,4.6,.05,Z,0,k.shop)}
-  for(const[a,b]of[[-.25,-1.72]])lathe([a,b],[[.255,.05],[.25,.10],[.25,Z]],20,k.col);for(const b of[.8,2.1,-2.95,-4.25])lathe([-3.55,b],[[.075,.05],[.045,.08],[.045,Z]],8,k.soffit);
+  // the covered entry. One straight wall of glass runs back at a slant from the white wall to a white pier; past it are a pair of brown doors and a ramp with a rail
+  {const P=(q,z,m,up,o)=>{const p=up?q:[...q].reverse();qd(...p.map(v=>[...v,z]),m,o,p)},[g0,g1]=UTG;for(const[z,m,up]of[[.052,k.conc,true],[Z,k.soffit,false]]){P([[0,-4.6],g1,g0,[0,.95]],z,m,up,.8);P([[0,-4.6],[g1[0],-4.6],g1,g1],z,m,up,.8);P([[g1[0],-4.6],[8.9,-4.6],[8.9,-2.1],[g1[0],-2.1]],z,m,up,.8)}
+    const G=fr(UTA/DEG,0,g0),L=UTL;                                           // along it: from the white wall, east
+    bx(G,0,1.44,.05,.52,-.12,0,k.white);bx(G,-.02,1.46,.52,.58,-.14,.05,k.black);bx(G,2.5,L,.05,.46,-.12,.02,k.white);bx(G,2.48,L,.46,.52,-.14,.06,k.black);bx(G,0,L,2.50,Z,-.10,.05,k.black);bx(G,1.44,2.5,.05,.07,-.06,.06,k.col);
+    for(const[a,w,z]of[[.05,.05,.52],[1.47,.055,.05],[2.47,.055,.05],[3.35,.04,.5],[4.22,.04,.5],[L-.05,.05,.05]])bx(G,a-w,a+w,z,2.55,-.09,.05,k.black);pic(G,.16,.40,1.30,2.35,.012,'num',k.sign);
+    // the white pier at the end, with a dark oval board on it, and what is behind
+    const E=W_(g1[0]);wall(E,-g1[1],2.1,.05,Z,0,k.white);wall(S_(-2.1),g1[0],8.9,.05,Z,0,k.white);{const N=22,V=(t,d)=>E(-g1[1]+.42+Math.cos(t)*.21,1.55+Math.sin(t)*.56,d);for(let i=0;i<N;i++){const p=i/N*6.28318,q=(i+1)/N*6.28318;qd(E(-g1[1]+.42,1.55,.05),V(p,.05),V(q,.05),E(-g1[1]+.42,1.55,.05),k.wood,.5);qd(V(p,.05),V(p,0),V(q,0),V(q,.05),k.black)}}
+    const R=W_(8.9);wall(R,2.1,4.6,.05,Z,0,k.brown);for(const[p,q]of[[2.5,3.25],[3.27,4.02]]){bx(R,p,q,.07,2.15,0,.04,k.wood,.6)}bx(R,3.30,3.36,1.02,1.16,.04,.09,k.lamp);wall(N_(-4.6),-8.9,0,.05,Z,0,k.roman);bx(N_(-4.6),-1.55,-.65,1.35,2.15,0,.05,k.black);
+    for(let a=3.3;a<8.7;a+=.15)B(a-.012,a+.012,-4.02,-3.99,.05,1.0,k.black);B(3.25,8.7,-4.04,-3.97,1.0,1.05,k.black);
+    // the iron bench along the glass
+    {const b=(s0,s1,z0,z1,d0,d1)=>bx(G,s0,s1,z0,z1,d0,d1,k.black);for(let i=0;i<4;i++)b(2.75,4.15,.46,.49,.30+i*.11,.38+i*.11);for(let i=0;i<3;i++)b(2.75,4.15,.58+i*.12,.65+i*.12,.22,.25);for(const s of[2.78,4.12]){b(s-.02,s+.02,.05,.92,.21,.26);b(s-.02,s+.02,.05,.68,.70,.74);b(s-.02,s+.02,.66,.70,.24,.74)}}}
+  // the black band over the entry and over Salt's windows, from the column north
+  bx(W_(0),-11.5,1.95,2.46,Z+.01,-.12,.10,k.black);
+  for(const[a,b]of[[-.25,-1.72]])lathe([a,b],[[.215,.05],[.21,.10],[.205,Z]],20,k.soffit);for(const b of[.8,2.1,-2.95,-4.25])lathe([-3.55,b],[[.075,.05],[.045,.08],[.045,Z]],8,k.soffit);
   // a rose bush between each pair of white posts
   for(const o of[0,-3.75]){const h=(i,q)=>Math.abs(Math.sin(i*q*12.9+q)*43.7)%1;B(-3.9,-3.2,o+.62,o+2.28,.05,.10,k.bark);for(let i=0;i<34;i++){const a=-3.55+(h(i,1.1)-.5)*.62,b=o+1.45+(h(i,2.3)-.5)*1.15,z=.30+h(i,3.7)*.92,r=.07+.10*h(i,4.1);lathe([a,b],[[.01,z-r],[r,z],[.01,z+r*.8]],5,k.leaf);if(i%4===0)lathe([a-.06,b],[[.01,z+r*.7],[.045,z+r+.02],[.03,z+r+.06],[.01,z+r+.065]],6,k.coral)}for(let i=0;i<6;i++)tube([[-3.55+(i%3-1)*.05,o+1.45+(i-2.5)*.05,.08],[-3.55+(i%3-1)*.2,o+1.45+(i-2.5)*.17,.9]],.012,k.bark,4)}
   // the white brick pier with the round sign, and the corner it turns
-  const B0=.95,B1=2.45,AD=2.42;wall(W_(0),-B1,-B0,.05,Z,0,k.white);wall(N_(B1),-.32,0,.05,Z,0,k.white);wall(S_(B0),0,.42,.05,Z,0,k.white);wall(S_(B0),.42,AD,.05,.50,0,k.white);bx(S_(B0),.40,AD,.50,.56,-.12,.05,k.black);wall(S_(B0),.42,AD,2.72,Z,0,k.white);pic(W_(0),-2.27,-1.13,1.20,2.34,.035,'salt',k.sign);
-  for(const a of[.42,AD-.09])bx(S_(B0),a,a+.09,.5,2.75,-.08,.03,k.black);bx(S_(B0),.42,AD,2.68,2.76,-.08,.03,k.black);pic(S_(B0),.58,.84,1.35,2.45,.012,'num',k.sign);
+  const B0=.95,B1=2.45;wall(W_(0),-B1,-B0,.05,Z,0,k.white);wall(N_(B1),-.32,0,.05,Z,0,k.white);wall(S_(B0),0,B0,.05,Z,0,k.white);bx(S_(B0),.42,.54,1.45,1.70,0,.03,k.col);pic(W_(0),-2.27,-1.13,1.20,2.34,.035,'salt',k.sign);
   // tall windows north of the sign: two for the front room, then four for the yoga room
   {const F=W_(0),s0=-11.5,s1=-B1,n=6,at=i=>i<4?lerp(s0,-5.77,i/4):lerp(-5.77,s1,(i-4)/2);bx(F,s0,s1,.05,.34,-.12,.04,k.black,1,'b');bx(F,s0,s1,2.78,Z,-.12,.04,k.black);for(let i=0;i<=n;i++){const s=at(i),w=i&&i<n?.10:.07;bx(F,Math.max(s0,s-w),Math.min(s1,s+w),.3,2.8,-.14,.07,k.black)}for(let i=0;i<n;i++)bx(F,at(i),at(i+1),2.16,2.21,-.05,.03,k.black);for(let i=0;i<4;i++){const a=at(i+.5),[[u0,v0],[u1],,[,v1]]=sgUV('words'),x=u0+(u1-u0)*i/4,y=u0+(u1-u0)*(i+1)/4;wall(F,a-.62,a+.62,.62,1.35,.02,k.sign,1,[[x,v0],[y,v0],[y,v1],[x,v1]])}}
-  // the way in: a glass door standing open, tucked back from the street
-  {const F=W_(AD);bx(F,-.95,-.16,.05,.12,-.05,.05,k.black);bx(F,-B0,1.5,2.62,Z,-.06,.05,k.black);for(const[s,w]of[[-.90,.05],[-.17,.05],[1.0,.06],[1.44,.06]])bx(F,s-w,s+w,.05,2.66,-.06,.06,k.black);bx(F,1.0,1.5,.05,.4,-.05,.04,k.black);
-    const G=N_(-1.02);for(const[p,q,y,z]of[[-3.42,-3.34,.06,2.58],[-2.54,-2.46,.06,2.58],[-3.42,-2.46,.06,.30],[-3.42,-2.46,2.48,2.58]])bx(G,p,q,y,z,0,.05,k.black);bx(G,-3.33,-3.30,.95,1.35,.05,.10,k.bank)}
+  // the way in: a glass door in that wall, standing open
+  {const h=UTGP(2.42,0),G=fr(UTA/DEG+90,0,h);for(const[p,q,y,z]of[[0,.09,.07,2.46],[.83,.92,.07,2.46],[0,.92,.07,.30],[0,.92,2.36,2.46]])bx(G,p,q,y,z,-.025,.025,k.black);for(const d of[-.07,.045])bx(G,.77,.80,.95,1.35,d,d+.03,k.bank)}
   // the stump by the window, and mums in a blue pot under the sign
-  {const c=[1.05,.42];lathe(c,[[.46,.05],[.41,.16],[.385,.40],[.40,.60],[.385,.63]],22,k.bark,{f:t=>1+.045*Math.sin(t*5)+.03*Math.sin(t*11+1)});const N=26,f=t=>.385*(1+.045*Math.sin(t*5)+.03*Math.sin(t*11+1));for(let i=0;i<N;i++){const p=i/N*6.28318,q=(i+1)/N*6.28318,P=t=>[c[0]+Math.cos(t)*f(t),c[1]+Math.sin(t)*f(t),.63],U_=t=>[Math.cos(t)*f(t),Math.sin(t)*f(t)];qd([...c,.635],P(p),P(q),[...c,.635],k.ring,1,[[0,0],U_(p),U_(q),[0,0]])}
+  {const c=[.72,.10];lathe(c,[[.46,.05],[.41,.16],[.385,.40],[.40,.60],[.385,.63]],22,k.bark,{f:t=>1+.045*Math.sin(t*5)+.03*Math.sin(t*11+1)});const N=26,f=t=>.385*(1+.045*Math.sin(t*5)+.03*Math.sin(t*11+1));for(let i=0;i<N;i++){const p=i/N*6.28318,q=(i+1)/N*6.28318,P=t=>[c[0]+Math.cos(t)*f(t),c[1]+Math.sin(t)*f(t),.63],U_=t=>[Math.cos(t)*f(t),Math.sin(t)*f(t)];qd([...c,.635],P(p),P(q),[...c,.635],k.ring,1,[[0,0],U_(p),U_(q),[0,0]])}
     const e=[-.62,3.1];lathe(e,[[.20,.05],[.30,.16],[.34,.38],[.31,.50],[.34,.54],[.34,.58],[.28,.58],[.27,.5]],24,k.pot);lathe(e,[[.28,.55],[.43,.66],[.46,.80],[.38,.96],[.20,1.05],[.02,1.07]],18,k.mum,{f:t=>1+.07*Math.sin(t*7)+.05*Math.sin(t*3)})}
   const m=K.mesh(utMat());m.castShadow=m.receiveShadow=true;utG.add(m);
   // clear glass, where the room can be seen from outside and the street from inside. From far off it is only a reflection
-  const Q=utKit(),pane=(F,s0,s1,z0,z1,d)=>Q.wall(F,s0,s1,z0,z1,d,0);pane(W_(0),-11.5,-B1,.34,2.78,-.03);pane(S_(B0),.5,AD-.08,.56,2.68,-.02);pane(W_(AD),-.86,-.22,.1,2.62,0);pane(W_(AD),1.06,1.40,.4,2.62,0);pane(W_(AD),1.60,2.40,.4,2.62,0);pane(W_(AD),2.50,3.33,.4,2.62,0);pane(N_(-1.0),-3.36,-2.52,.3,2.48,.0);
+  const Q=utKit(),pane=(F,s0,s1,z0,z1,d)=>Q.wall(F,s0,s1,z0,z1,d,0);pane(W_(0),-11.5,-B1,.34,2.78,-.03);{const G=Q.fr(UTA/DEG,0,UTG[0]);for(const[p,q]of[[.1,1.42],[2.52,3.31],[3.39,4.18],[4.26,UTL-.1]])pane(G,p,q,.55,2.52,-.02);pane(Q.fr(UTA/DEG+90,0,UTGP(2.42,0)),.09,.83,.3,2.36,0)}
   saltGlass=Q.mesh(utMat({transparent:true,depthWrite:false,side:THREE.DoubleSide,color:`vec3 n=dot(V,N)<0.?-N:N,R=reflect(-V,n);float F=.045+.95*pow(1.-max(dot(V,n),0.),5.),far=smoothstep(33.,41.,camD);diffuseColor.rgb=vec3(.01);float A=mix(.07+F*.9,1.,far);diffuseColor.a=A;glow+=(cityR(vW+n*2.,R)*(F*1.05)+vec3(1.,.72,.42)*far*(.05*uDay+.42*uN*pw(vW.xz)))/max(A,.05);`}));saltGlass.renderOrder=6;utG.add(saltGlass)}
 // ---------- inside ----------
 // The front room is one photograph's worth of truth: the brick corner with a chalkboard between two windows, the two seats, the stump between them, the stained concrete floor and one warm lamp.
@@ -223,12 +232,12 @@ float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float mR(float x,float w){return 1.-smoothstep(w*.4,w,abs(x));}
 const vec3 WARM=vec3(1.,.66,.34);
+const vec2 GN=vec2(${UTN_.map(v=>v.toFixed(4)).join()});   // into the room from the slanted glass
 vec3 sky(){vec3 s=uZen*.5+uHor*.6;return mix(s,vec3(dot(s,vec3(.3,.55,.15))),.35)*(1.-.35*uSt)+uFlA*.8;}
 // p: a, up, b, in metres from the corner of the shop front. The afternoon sun comes in under the canopy only when it is low
 float hole(vec3 q,int w){if(w==0)return step(2.5,q.z)*step(q.z,5.8)*step(.36,q.y)*step(q.y,2.75)*step(.05,abs(fract((q.z-2.45)/1.6583+.5)-.5)*1.6583);return step(.5,q.x)*step(q.x,2.33)*step(.56,q.y)*step(q.y,2.68);}
 vec3 sun(vec3 p,vec3 n,vec3 L){float k=dot(n,L);if(k<=0.||L.y<=.01||p.x>6.2)return vec3(0.);float g=0.;
  if(L.x<0.){float t=-p.x/L.x;vec3 q=p+L*t;float o=(-1.9-q.x)/L.x;g=hole(q,0)*step(q.y+L.y*o,2.9);}
- if(L.z<0.){float t=(.95-p.z)/L.z;vec3 q=p+L*t;float o=min((-4.-q.x)/min(L.x,-1e-3),(-8.5-q.z)/min(L.z,-1e-3));g=max(g,hole(q,1)*step(0.,t)*step(q.y+L.y*o,2.9)*step(q.x,2.4));}
  return uSunC*k*g*uDay*(1.-uSt)*1.1;}
 vec3 lampAt(int i){return i==0?vec3(.62,2.50,1.75):i==1?vec3(2.85,2.45,4.05):i==2?vec3(3.95,2.45,4.05):i==3?vec3(4.7,2.6,-.4):vec3(5.0,2.6,4.7);}
 // the wall lamps in the yoga room: three on the long north wall, one at the back, two by the door side
@@ -242,8 +251,7 @@ vec3 irr(vec3 p,vec3 n,vec3 L){vec3 c,l;float d;
  c=mix(WARM,vec3(1.),.45)*(.085+.02*n.y)+sky()*uDay*.035;
  for(int i=0;i<5;i++){l=lampAt(i)-p;d=dot(l,l);l*=inversesqrt(d);float cone=i==0?.25+.75*smoothstep(-.1,.55,l.y):.45+.55*smoothstep(0.,.6,l.y);c+=WARM*max(dot(n,l)*.8+.2,0.)*cone*(i==0?2.9:2.3)*(1.+.25*uN)/(d+.55);}
  vec3 s=sky()*uDay;for(int i=0;i<2;i++){l=vec3(-.05,1.55,3.3+1.66*float(i))-p;d=dot(l,l);l*=inversesqrt(d);c+=s*max(dot(n,l)*.85+.15,0.)*(.3+.7*max(-l.x,0.))*2.1/(d+1.3);}
- l=vec3(1.4,1.6,.95)-p;d=dot(l,l);l*=inversesqrt(d);c+=s*max(dot(n,l)*.85+.15,0.)*(.3+.7*max(-l.z,0.))*1.5/(d+.9);
- l=vec3(2.3,1.6,-2.4)-p;d=dot(l,l);l*=inversesqrt(d);c+=s*max(dot(n,l)*.85+.15,0.)*(.3+.7*max(-l.x,0.))*1.6/(d+1.1);
+ for(int i=0;i<3;i++){l=vec3(1.6+1.5*float(i),1.6,.64-.71*float(i))-p;d=dot(l,l);l*=inversesqrt(d);c+=s*max(dot(n,l)*.85+.15,0.)*(.3+.7*max(-dot(l.xz,GN),0.))*1.15/(d+1.);}
  return c+sun(p,n,L);}
 vec3 brick(vec2 q,out float e){vec2 s=vec2(.215,.074);float r=floor(q.y/s.y),x=q.x/s.x+mod(r,2.)*.5;vec2 f=vec2((.5-abs(fract(x)-.5))*s.x,(.5-abs(fract(q.y/s.y)-.5))*s.y);float w=fwidth(q.x)+fwidth(q.y),k=mix(h1(vec2(floor(x),r)),.5,smoothstep(.02,.12,w));e=(1.-smoothstep(.004,.013+w*.5,min(f.x,f.y)))*(1.-smoothstep(.02,.09,w));vec3 c=mix(vec3(.190,.068,.040),vec3(.360,.150,.090),k);c=mix(c,vec3(.10,.055,.045),step(.86,h1(vec2(floor(x),r)+9.))*.7);return mix(c,vec3(.330,.285,.235),e*.85)*(.80+.35*vn(q*3.1))*(.9+.2*vn(q*37.));}
 void main(){vec3 p=vec3(vP.x-${UT0[0]}.,vP.y,-vP.z+${-UT0[1]}.),n0=normalize(vN),V=normalize(uCam-vP);if(dot(n0,V)<0.)n0=-n0;vec3 n=vec3(n0.x,n0.y,-n0.z),v=vec3(V.x,V.y,-V.z),L=vec3(uSl.x,uSl.y,-uSl.z);int K=int(vB.x+.5);float ao=vB.y,gl=0.,al=1.;vec2 u=vU;vec3 c=vec3(.5),e=vec3(0.);float F=pow(1.-max(dot(n,v),0.),5.),fx=fwidth(u.x)+fwidth(u.y);
@@ -270,7 +278,7 @@ void main(){vec3 p=vec3(vP.x-${UT0[0]}.,vP.y,-vP.z+${-UT0[1]}.),n0=normalize(vN)
  else if(K==17){c=mix(vec3(.020,.055,.014),vec3(.075,.145,.035),vn(u*9.));gl=.06;}
  else if(K==18){c=vec3(.560,.440,.300)*(.8+.3*vn(vP.xy*vec2(7.,3.)+vP.z*3.));}
  else if(K==19){c=vec3(.200,.205,.210)*(.8+.3*mR(fract(u.y*2.)-.5,.12));gl=.16;}
- else if(K==20){float r=length(u),a=atan(u.x,u.y);c=mix(vec3(.62,.59,.52),vec3(.015),step(.93,r));float t=mR(fract(a*12./6.28318+.5)-.5,.05)*step(.70,r)*step(r,.88);c=mix(c,vec3(.02),t);}
+ else if(K==20){float r=length(u);if(r>1.)discard;float a=atan(u.x,u.y);c=mix(vec3(.62,.59,.52),vec3(.015),step(.93,r));float t=mR(fract(a*12./6.28318+.5)-.5,.05)*step(.70,r)*step(r,.88);c=mix(c,vec3(.02),t);}
  else if(K==22){vec2 q=u*vec2(.8,1.);c=vec3(.05);e=(sky()*1.5+vec3(.25,.28,.30)*uDay)*uDay*(.75+.5*vn(q*3.))+WARM*.02*uN;}
  else if(K==23){c=vec3(.470,.375,.260)*(.80+.34*vn(p.xz*1.6))*(.95+.1*vn(p.xz*31.));}
  else if(K==26){ // cold bottles of water behind a glass door
@@ -281,22 +289,21 @@ void main(){vec3 p=vec3(vP.x-${UT0[0]}.,vP.y,-vP.z+${-UT0[1]}.),n0=normalize(vN)
  vec3 o=c*irr(p+n*.012,n,L)*ao+e;
  if(gl>0.){vec3 R=reflect(-v,n);vec3 q=p+n*.02,s=vec3(0.);
   // what shines in a polished thing: the windows, the lamps
-  if(p.z<5.93){if(R.x<-.02){float t=-q.x/R.x;s+=hole(q+R*t,0)*sky()*uDay*.8;}if(R.z<-.02&&q.z>.95){float t=(.95-q.z)/R.z;s+=hole(q+R*t,1)*sky()*uDay*.8;}for(int i=0;i<5;i++){vec3 l=lampAt(i)-q;float d=length(l);s+=WARM*pow(max(dot(R,l/d),0.),240.)*5.;}}
+  if(p.z<5.93){if(R.x<-.02){float t=-q.x/R.x;s+=hole(q+R*t,0)*sky()*uDay*.8;}{float g=dot(q.xz-vec2(.95),GN),r=dot(R.xz,GN);if(r<-.02&&g>0.){vec3 h=q-R*(g/r);float w=dot(h.xz-vec2(.95),vec2(GN.y,-GN.x));s+=step(.1,w)*step(w,5.05)*step(.55,h.y)*step(h.y,2.5)*sky()*uDay*.7;}}for(int i=0;i<5;i++){vec3 l=lampAt(i)-q;float d=length(l);s+=WARM*pow(max(dot(R,l/d),0.),240.)*5.;}}
   else{for(int i=0;i<6;i++){vec3 l=wl(i)-q;s+=vec3(1.,.66,.34)*pow(max(dot(R,normalize(l)),0.),110.)*2.4;}for(int i=0;i<3;i++){vec3 l=vec3(.45,2.4,7.1+1.27*float(i))-q;s+=sky()*uDay*pow(max(dot(R,normalize(l)),0.),60.)*2.;}}
   float a=gl*(.10+.90*F)*(K==0||K==14?(.55+.6*vn(p.xz*3.)):1.);o=mix(o,o*.6+s,a);}
  gl_FragColor=vec4(o,al);}`;
 let saltHands=[];
-function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,tube,lathe,bx,fr}=K,k=SI,PI=Math.PI,H=3.12,A1=6.2,B0=.95,B9=5.85,BS=-3.35;
+function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,tube,lathe,bx,fr}=K,k=SI,PI=Math.PI,H=3.12,A1=6.2,B0=.95,B9=5.85,BS=UTG[1][1],[g0,g1]=UTG;
   // ----- the shell of the front room -----
-  flat(0,A1,-1.45,B9+.15,.055,k.conc);flat(2.42,A1,BS,-1.45,.055,k.conc);flat(0,A1,-1.45,B9,H,k.black,1,false);flat(2.42,A1,BS,-1.45,H,k.black,1,false);
+  for(const[z,m,y]of[[.055,k.conc,B9+.15],[H,k.black,B9]])for(const q of[[[0,B0],g0,[g0[0],y],[0,y]],[g0,g1,[g1[0],y],[g0[0],y]],[g1,[A1,g1[1]],[A1,y],[g1[0],y]]]){const p=z<1?q:[...q].reverse();qd(...p.map(v=>[...v,z]),m,1,p)}
   const We=E_(.02),Pi=E_(.05);                              // the street wall, from inside: along it, north is +
-  wall(We,B0,2.45,.05,H,.0,k.brick);wall(We,2.45,B9,2.78,H,0,k.black);wall(We,2.45,B9,.05,.34,0,k.brick);wall(N_(B0+.02),-.45,0,.05,H,0,k.brick);
-  {const F=N_(B0+.03);wall(F,-2.42,-.42,.05,.50,0,k.brick);wall(F,-2.42,-.42,2.72,H,0,k.black);bx(F,-2.42,-.36,.50,.57,-.02,.24,k.sill)}bx(We,2.45,B9,.34,.41,0,.42,k.sill);wall(We,2.45,B9,.05,.34,.36,k.plaster);
-  wall(E_(2.44),BS,B0,2.62,H,0,k.black);wall(E_(2.44),BS,-1.02,.05,.4,0,k.black);
-  wall(N_(BS),-A1,-2.42,.05,H,0,k.brick);cut(S_(B9),0,A1,.05,H,0,[[5.2,.45,.05,2.2]],k.brick,.15,k.plaster);for(const[s0,s1,z0,z1]of[[4.63,4.75,.05,2.32],[5.65,5.77,.05,2.32],[4.63,5.77,2.2,2.32]])bx(S_(B9),s0,s1,z0,z1,0,.05,k.wood);
+  wall(We,B0,2.45,.05,H,.0,k.brick);wall(We,2.45,B9,2.78,H,0,k.black);wall(We,2.45,B9,.05,.34,0,k.brick);wall(N_(B0+.02),-B0,0,.05,H,0,k.brick);
+  {const F=fr(UTA/DEG+180,0,g0),L=UTL;wall(F,-1.44,0,.05,.50,.12,k.brick);bx(F,-1.50,.02,.50,.57,.0,.34,k.sill);wall(F,-L,0,2.5,H,.11,k.black);wall(F,-L,-2.5,.05,.46,.13,k.brick);bx(F,-L,-2.46,.46,.52,.0,.24,k.sill)}bx(We,2.45,B9,.34,.41,0,.42,k.sill);wall(We,2.45,B9,.05,.34,.36,k.plaster);
+  wall(N_(BS),-A1,-g1[0],.05,H,0,k.plaster);cut(S_(B9),0,A1,.05,H,0,[[5.2,.45,.05,2.2]],k.brick,.15,k.plaster);for(const[s0,s1,z0,z1]of[[4.63,4.75,.05,2.32],[5.65,5.77,.05,2.32],[4.63,5.77,2.2,2.32]])bx(S_(B9),s0,s1,z0,z1,0,.05,k.wood);
   cut(W_(A1),-B9,-BS,.05,H,0,[[-5.33,.36,.05,2.1]],k.plaster,.2);
   // pipes, a duct and beams up in the dark
-  for(const b of[2.2,4.4])B(0,A1,b-.07,b+.07,H-.22,H,k.black,1);tube([[4.1,BS,2.82],[4.1,5.8,2.82]],.17,k.duct,12);tube([[.3,2.62,2.98],[6.1,2.62,2.98]],.016,k.duct,6);tube([[.25,.99,.6],[.12,.99,2.9]],.012,k.duct,6);
+  for(const b of[2.2,4.4])B(0,A1,b-.07,b+.07,H-.22,H,k.black,1);tube([[4.1,-.35,2.82],[4.1,5.8,2.82]],.17,k.duct,12);tube([[.3,2.62,2.98],[6.1,2.62,2.98]],.016,k.duct,6);tube([[.25,.99,.6],[.12,.99,2.9]],.012,k.duct,6);
   // ----- the corner: the board in its old black cabinet frame, little photos up both sides, the lamp over it -----
   {const F=We,c=1.75;wall(F,c-.44,c+.44,.42,2.02,.085,k.sheet,1,sgUV('board'));for(const e of[-1,1]){bx(F,c+e*.50-.06,c+e*.50+.06,.05,2.36,0,.12,k.wood);lathe([.17,c+e*.50],[[.030,.42],[.022,.6],[.030,1.2],[.022,1.8],[.034,2.0],[.034,2.06]],10,k.wood);for(let j=0;j<2;j++){const[[u0,v0],[u1],[,v1]]=sgUV('pics'),n=(e>0?j:j+1)%3,x=u0+(u1-u0)*n/3,y=u0+(u1-u0)*(n+1)/3;wall(F,c+e*.645-.085,c+e*.645+.085,.55+j*.98,1.53+j*.98,.03,k.sheet,1,[[x,v0],[y,v0],[y,v1],[x,v1]])}}
     bx(F,c-.56,c+.56,.05,.42,0,.13,k.wood);bx(F,c-.44,c+.44,2.02,2.30,0,.10,k.wood);bx(F,c-.36,c+.36,2.07,2.25,.10,.12,k.wood);bx(F,c-.62,c+.62,2.36,2.44,0,.20,k.wood);bx(F,c-.58,c+.58,2.44,2.48,0,.16,k.wood);bx(F,c-.34,c+.34,2.48,2.57,.02,.14,k.metal);
@@ -317,9 +324,10 @@ function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,t
     lathe([.75,5.15],[[.17,.055],[.20,.30],[.21,.36],[.17,.37],[.16,.33]],16,k.sill);for(let i=0;i<15;i++){const t=i*2.4,r=.10+.24*(i*.37%1),z=.75+.75*(i*.61%1);tube([[.75,5.15,.34],[.75+Math.cos(t)*r*.5,5.15+Math.sin(t)*r*.5,z*.75],[.75+Math.cos(t)*r,5.15+Math.sin(t)*r,z]],[.008,.007,.005],k.leaf,4);const q=[.75+Math.cos(t)*r,5.15+Math.sin(t)*r],d=[Math.cos(t)*.13,Math.sin(t)*.13],s=[-Math.sin(t)*.07,Math.cos(t)*.07];qd([q[0]-s[0],q[1]-s[1],z],[q[0]+d[0],q[1]+d[1],z-.04],[q[0]+s[0],q[1]+s[1],z],[q[0]-d[0]*.4,q[1]-d[1]*.4,z+.05],k.leaf)}}
   // ----- the front desk, wrapped in stacked wood, along the brick wall, with the yoga room door at the end of it -----
   {const a0=2.3,a1=4.35,b0=3.75,b1=4.5;B(a0,a1,b0,b1-.12,.055,1.04,k.strip);B(a0-.06,a1+.06,b0-.06,b1,1.04,1.10,k.wood);B(2.85,3.27,b0+.40,b0+.44,1.12,1.44,k.metal);B(2.97,3.15,b0+.36,b0+.50,1.10,1.12,k.metal);const v=[4.05,b0+.24];lathe(v,[[.06,1.10],[.07,1.2],[.03,1.26],[.035,1.30]],12,k.sill);for(let i=0;i<7;i++){const t=i*.9;tube([[...v,1.28],[v[0]+Math.cos(t)*.09,v[1]+Math.sin(t)*.09,1.52]],[.005,.012],k.leaf,4)}for(const a of[2.85,3.95]){const l=[a,4.05];tube([[...l,2.70],[...l,H]],.008,k.metal,4);lathe(l,[[.02,2.70],[.05,2.66],[.17,2.56],[.18,2.52]],18,k.shade);lathe(l,[[.01,2.47],[.045,2.50],[.04,2.57]],10,k.bulb)}}
-  // the white wall: shelves, a clock, and a line of letters
-  {const F=W_(A1);for(const[s0,s1]of[[-4.75,-2.95],[-1.95,-.75]]){bx(F,s0,s1,.055,.12,0,.36,k.wood);for(let i=0;i<5;i++){const z=.12+i*.40;bx(F,s0,s1,z,z+.03,0,.36,k.wood);if(i<4)wall(F,s0+.04,s1-.04,z+.03,z+.39,.27,k.goods,1,[[s0,i*.36],[s1,i*.36],[s1,i*.36+.36],[s0,i*.36+.36]])}for(const s of[s0,s1-.04])bx(F,s,s+.04,.055,1.78,0,.38,k.wood)}
-    pic(F,-4.05,-1.55,2.02,2.74,.02,'mood',k.sheet);const c=.35;{const N=26;for(let i=0;i<N;i++){const p=i/N*2*PI,q=(i+1)/N*2*PI,P=(t,r,d)=>F(c+Math.sin(t)*r,2.25+Math.cos(t)*r,d);qd(P(q,.25,.03),P(p,.25,.03),P(p,.27,.05),P(q,.27,.05),k.metal);qd(P(q,.27,.05),P(p,.27,.05),P(p,.27,0),P(q,.27,0),k.metal)}qd(F(c-.26,1.99,.028),F(c+.26,1.99,.028),F(c+.26,2.51,.028),F(c-.26,2.51,.028),k.clock,1,[[-1.04,-1.04],[1.04,-1.04],[1.04,1.04],[-1.04,1.04]])}}
+  // the white wall: white cube shelves, a big round clock, and a line of letters
+  {const F=W_(A1);{const s0=-1.95,s1=1.12,z1=2.36,n=6,m=5;wall(F,s0,s1,.055,z1,.012,k.black);for(let i=0;i<=n;i++){const s=lerp(s0,s1,i/n);bx(F,s-.016,s+.016,.055,z1,0,.36,k.plaster)}for(let j=0;j<=m;j++){const z=lerp(.07,z1,j/m);bx(F,s0-.016,s1+.016,z-.016,z+.016,0,.365,k.plaster)}
+      for(let i=0;i<n;i++)for(let j=0;j<m;j++){const h=(i*7+j*5)%6,a=lerp(s0,s1,(i+.5)/n),z=lerp(.07,z1,j/m)+.017,q=F(a,0,.19);if(h<3)bx(F,a-.17,a+.17,z,z+.10+.05*h,.05,.31,[k.wool,k.cloth,k.sill][h]);else if(h===3){for(const e of[-.09,.08])lathe([q[0],q[1]+e],[[.05,z],[.055,z+.15],[.03,z+.19],[.03,z+.22],[.005,z+.225]],9,e<0?k.duct:k.carve)}else if(h===4)bx(F,a-.11,a+.11,z,z+.27,.16,.19,k.bark)}}
+    pic(F,-4.75,-2.95,2.08,2.60,.02,'mood',k.sheet);const c=-2.42,R=.34;{const N=26;for(let i=0;i<N;i++){const p=i/N*2*PI,q=(i+1)/N*2*PI,P=(t,r,d)=>F(c+Math.sin(t)*r,2.25+Math.cos(t)*r,d);qd(P(q,R-.03,.03),P(p,R-.03,.03),P(p,R,.05),P(q,R,.05),k.metal);qd(P(q,R,.05),P(p,R,.05),P(p,R,0),P(q,R,0),k.metal)}qd(F(c-R,2.25-R,.028),F(c+R,2.25-R,.028),F(c+R,2.25+R,.028),F(c-R,2.25+R,.028),k.clock,1,[[-1.04,-1.04],[1.04,-1.04],[1.04,1.04],[-1.04,1.04]])}}
   // the little door past the desk, and the lockers and restroom doors behind it. Told to us, not photographed: how it looks is a guess
   {const F=W_(A1),L0=6.4,L1=9.7,M0=1.6,M1=5.8;for(const[a,b,y,z]of[[-5.75,-5.69,.05,2.16],[-4.97,-4.91,.05,2.16],[-5.75,-4.91,2.1,2.18]])bx(F,a,b,y,z,0,.05,k.wood);pic(F,-5.68,-4.98,2.26,2.60,.02,'open',k.sheet);
     flat(A1-.02,L1,M0,M1,.0565,k.conc);flat(A1,L1,M0,M1,2.98,k.plaster,.9,false);wall(E_(L0),M0,4.97,.05,2.98,0,k.plaster);wall(E_(L0),4.97,M1,2.1,2.98,0,k.plaster);wall(E_(L0),5.69,M1,.05,2.98,0,k.plaster);wall(W_(L1),-M1,-M0,.05,2.98,0,k.plaster);wall(S_(M1),A1,L1,.05,2.98,0,k.brick);wall(N_(M0),-L1,-L0,.05,2.98,0,k.plaster);
@@ -330,11 +338,11 @@ function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,t
   // the mini fridge full of water, and small things for sale on it and over it
   {const F=W_(A1),s0=-2.72,s1=-2.12,D=.58;bx(F,s0,s1,.055,.94,0,D,k.metal);wall(F,s0+.05,s1-.05,.13,.88,D+.004,k.cold,1,[[0,0],[.5,0],[.5,.735],[0,.735]]);for(const[a,b,y,z]of[[s0,s0+.05,.07,.94],[s1-.05,s1,.07,.94],[s0,s1,.07,.13],[s0,s1,.88,.94]])bx(F,a,b,y,z,D,D+.025,k.metal);bx(F,s1-.045,s1-.02,.38,.66,D+.025,D+.06,k.duct);
     bx(F,s0+.04,s0+.30,.94,1.06,.12,.42,k.bark);for(let i=0;i<5;i++){const q=F(s0+.08+i*.045,0,.2+(i%2)*.1);lathe([q[0],q[1]],[[.022,1.0],[.022,1.13],[.012,1.15]],8,i%2?k.sill:k.cloth)}for(let i=0;i<3;i++){const q=F(s1-.22+i*.085,0,.22);lathe([q[0],q[1]],[[.036,.94],[.038,1.10],[.02,1.13],[.02,1.17],[.005,1.175]],10,[k.duct,k.skin,k.cloth][i])}
-    bx(F,s0,s1,1.72,1.78,0,.03,k.bark);for(let i=0;i<6;i++){const c=s0+.07+i*.092,h=.20+.09*(i*.37%1),P=[];for(let j=0;j<=12;j++){const t=j/12*2*PI;P.push(F(c+Math.sin(t)*.034,1.70-h/2+Math.cos(t)*h/2,.05))}tube(P,.0075,[k.bark,k.sill,k.metal,k.carve][i%4],5);bx(F,c-.006,c+.006,1.70,1.73,.02,.07,k.metal)}}
-  // a rail of clothes under the clock
-  {const a=A1-.45;for(const b of[-2.45,-.65])tube([[a,b,.055],[a,b,1.55]],.016,k.metal,6);tube([[a,-2.5,1.55],[a,-.6,1.55]],.016,k.metal,6);for(let i=0;i<11;i++){const b=-2.32+i*.155,c=[k.cloth,k.skin,k.goods,k.sill][i*7%4],z=.62+(i*.37%1)*.22;B(a-.22,a+.22,b-.028,b+.028,z,1.40,c===k.goods?k.skin:c);tube([[a-.2,b,1.38],[a,b,1.50],[a+.2,b,1.38]],.007,k.metal,4)}}
+    bx(F,s0,s1,1.62,1.68,0,.03,k.bark);for(let i=0;i<6;i++){const c=s0+.07+i*.092,h=.20+.09*(i*.37%1),P=[];for(let j=0;j<=12;j++){const t=j/12*2*PI;P.push(F(c+Math.sin(t)*.034,1.60-h/2+Math.cos(t)*h/2,.05))}tube(P,.0075,[k.bark,k.sill,k.metal,k.carve][i%4],5);bx(F,c-.006,c+.006,1.60,1.63,.02,.07,k.metal)}}
+  // a rail of clothes between the fridge and the little door
+  {const a=A1-.45;for(const b of[2.95,4.75])tube([[a,b,.055],[a,b,1.55]],.016,k.metal,6);tube([[a,2.9,1.55],[a,4.8,1.55]],.016,k.metal,6);for(let i=0;i<11;i++){const b=3.08+i*.155,c=[k.cloth,k.skin,k.goods,k.sill][i*7%4],z=.62+(i*.37%1)*.22;B(a-.22,a+.22,b-.028,b+.028,z,1.40,c===k.goods?k.skin:c);tube([[a-.2,b,1.38],[a,b,1.50],[a+.2,b,1.38]],.007,k.metal,4)}}
   // a mat bin by the door, and rolled mats in it
-  {const c=[4.3,BS+.45];B(c[0]-.5,c[0]+.5,c[1]-.25,c[1]+.25,.055,.42,k.wood);for(let i=0;i<8;i++){const a=c[0]-.38+i%4*.25,b=c[1]+(i>3?.11:-.11);const uv=i%5+.2;const g=lathe;lathe([a,b],[[.075,.3],[.075,.92-(i*.3%.12)],[.01,.925-(i*.3%.12)]],12,k.mat,{vv:[0,0,0],uu:0})}}
+  {const c=[5.0,-.18];B(c[0]-.5,c[0]+.5,c[1]-.25,c[1]+.25,.055,.42,k.wood);for(let i=0;i<8;i++){const a=c[0]-.38+i%4*.25,b=c[1]+(i>3?.11:-.11);const uv=i%5+.2;const g=lathe;lathe([a,b],[[.075,.3],[.075,.92-(i*.3%.12)],[.01,.925-(i*.3%.12)]],12,k.mat,{vv:[0,0,0],uu:0})}}
 
   // ----- the yoga room, from two photographs. It lies along the street next to the front room: in at the door, the white street wall with its cubbies and high windows is on the left -----
   const C0=.5,C1=12.15,D0=6.0,D1=12.4,Q=3.36;flat(C0,C1,D0,D1,.056,k.floor);flat(C0,C1,D0,D1,Q,k.black,1,false);wall(E_(C0),D0,D1,.05,Q,0,k.plaster);wall(W_(C1),-D1,-D0,.05,Q,0,k.brick);wall(S_(D1),C0,C1,.05,Q,0,k.brick);
@@ -359,5 +367,5 @@ function saltInside(scene){const K=utKit(),{qd,B,flat,W_,E_,N_,S_,wall,cut,pic,t
   for(let i=0;i<4;i++)for(let j=0;j<4;j++){const a=4.6+i*1.98,b=7.15+j*1.32,c=(i*3+j*2)%5;if(i===3&&j===3)continue;const z=.062;qd([a-.90,b-.33,z],[a+.90,b-.33,z],[a+.90,b+.33,z],[a-.90,b+.33,z],k.mat,1,[[c,0],[c+.4,0],[c+.4,1],[c,1]]);if((i+j)%3===0){B(a-.98,a-.86,b+.38,b+.61,.06,.14,k.carve);B(a-.98,a-.86,b+.38,b+.61,.145,.225,k.carve)}}
   const m=K.mesh(new THREE.ShaderMaterial({uniforms:SLM,vertexShader:'attribute vec2 aB;attribute vec2 aU;varying vec2 vB,vU;varying vec3 vP,vN;void main(){vP=position;vN=normal;vB=aB;vU=aU;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SIFS,side:THREE.DoubleSide}));m.frustumCulled=false;saltG=new THREE.Group();saltG.add(m);
   // clock hands that keep Tulsa's time
-  {const p=utW(A1-.045,-.35);for(const[l,w]of[[.13,.018],[.19,.012]]){const g=new THREE.PlaneGeometry(w,l+.03);g.translate(0,l/2-.01,0);const h=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(.012,.011,.010,1.);}'})),q=new THREE.Group();q.position.set(p[0],2.25,-p[1]);q.rotation.y=-PI/2;q.add(h);saltHands.push(h);saltG.add(q)}m.onBeforeRender=()=>{const t=hour%12;saltHands[0].rotation.z=-t*PI/6;saltHands[1].rotation.z=-(t%1)*2*PI}}
+  {const p=utW(A1-.045,2.42);for(const[l,w]of[[.17,.024],[.25,.016]]){const g=new THREE.PlaneGeometry(w,l+.03);g.translate(0,l/2-.01,0);const h=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(.012,.011,.010,1.);}'})),q=new THREE.Group();q.position.set(p[0],2.25,-p[1]);q.rotation.y=-PI/2;q.add(h);saltHands.push(h);saltG.add(q)}m.onBeforeRender=()=>{const t=hour%12;saltHands[0].rotation.z=-t*PI/6;saltHands[1].rotation.z=-(t%1)*2*PI}}
   saltG.visible=false;scene.add(saltG)}
