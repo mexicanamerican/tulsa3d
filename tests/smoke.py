@@ -7,9 +7,9 @@ U=serve(); bad=[]
 def ok(n,c,x=''):
     print('PASS' if c else 'FAIL',n,x)
     if not c: bad.append(n)
-for page in ('index.html','city/index.html','404.html'):
+for page in ('index.html','city/index.html','404.html','privacy.html'):
     html=(ROOT/page).read_text()
-    gone=[f for f in re.findall(r'(?:href|src|content)="(?:https://tulsa3d\.com)?(/[^"#?]*)"',html) if not (f.startswith('/city/') and f[6:] in __import__('json').load(open('places.json')) or (ROOT/f[1:]).is_file() or (ROOT/f[1:]/'index.html').is_file())]
+    gone=[f for f in re.findall(r'(?:href|src|content)="(?:https://tulsa3d\.com)?(/[^"#?]*)"',html) if not (f.startswith('/city/') and f[6:] in __import__('json').load(open('places.json')) or (ROOT/f[1:]).is_file() or (ROOT/f[1:]/'index.html').is_file() or (ROOT/(f[1:]+'.html')).is_file())] # /privacy is privacy.html
     ok(page+': every file it points to exists',not gone,gone)
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
