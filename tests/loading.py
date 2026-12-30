@@ -28,7 +28,7 @@ with sync_playwright() as p:
     # an ordinary visit
     g=visit(); roomsGot=lambda:[x.split('.')[0] for x in got if x.split('.')[0] in ROOMS]
     ok('the city is on screen before any room has arrived',not g.evaluate("Object.values(city.rooms).some(r=>r.ok)") and g.is_visible('#go') and not any(f.endswith('.mp3') for f in got),got)
-    st(200); g.wait_for_timeout(600); ok('nobody downloads a building just for opening the page',not roomsGot(),roomsGot()); g.evaluate("for(const k in city.rooms)headFor(k)"); done(*ROOMS); ok('every one of them opens when asked',True)
+    st(200); g.wait_for_timeout(600); ok('nobody downloads a building just for opening the page',not roomsGot(),roomsGot()); g.evaluate("for(const k in city.rooms)headFor(k)"); done(*g.evaluate("Object.keys(city.rooms)")); ok('every one of them opens when asked',True)
     n=g.evaluate("city.R.info.programs.length"); g.tap('#go'); st(120)
     for k,r in (('ice','bok'),('floor','cains'),('phall','phil'),('parc','phc'),('yhall','pyt'),('droom','dome'),('cpews','church'),('mlobby','mayo'),('dhall','depot'),('slobby','salt'),('vhall','phb')): g.evaluate(f"city.inside('{k}')"); st(30); g.evaluate('city.draw()'); ok(f'{r}: nothing is left to prepare when you walk in',g.evaluate("city.R.info.programs.length")==n and g.evaluate('city.eye.in')==r); g.evaluate('city.outside()'); st(5)
     g.context.close()

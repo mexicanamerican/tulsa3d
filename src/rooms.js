@@ -28,6 +28,8 @@ async function openRoom(k){const r=ROOMS[k];for(const q of r.needs||[])if(!ROOMS
 async function warmRoom(k){const r=ROOMS[k],groups=r.what(),t=tiny();R.setRenderTarget(t);const made=groups.map(g=>R.compileAsync(g,camera,scene));R.setRenderTarget(null);await Promise.all(made);
   const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o);if(o.castShadow)o.customDepthMaterial=o.userData.depth||landShadow()});
   for(const o of parts){await freeMoment();if(k==='folk')R.shadowMap.needsUpdate=true;drawOnce(t,q=>q===o,groups)}
+  // their shadows too, all at once. That paints over the city's own shadows, so those are drawn again right after
+  const cast=new Set(parts.filter(o=>o.castShadow));if(cast.size){await freeMoment();R.shadowMap.needsUpdate=true;drawOnce(t,q=>cast.has(q),groups);shadowAt=null}
   t.dispose();r.cold=false}
 async function openRooms(){if(roomBusy)return;roomBusy=true;while(roomLine.length){const k=roomLine.shift(),r=ROOMS[k];r.busy=true;try{r.ok?r.cold&&await warmRoom(k):await openRoom(k)}catch(e){console.warn('room',k,e);r.lost=!r.ok}r.busy=false}roomBusy=false}
 // someone is headed for this one
