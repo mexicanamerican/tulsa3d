@@ -102,9 +102,11 @@ with sync_playwright() as p:
     st(40); q=g.evaluate("[seated.list.length,seated.shown,seated.set.flat().filter(o=>o.visible).reduce((a,o)=>a+o.count,0),seatedG.visible]"); ok('the seats at the BOK Center fill up after the bowl is ready',q[0]>5000 and q[1]>40 and q[2]>40 and q[3],q)
     q=g.evaluate("(()=>{const a=skaters.map(s=>[s.x,s.y,s.ph]);for(let i=0;i<40;i++)city.step(.04);return[ICE.reduce((n,t)=>n+t.ids.length,0),skaters.filter((s,i)=>Math.hypot(s.x-a[i][0],s.y-a[i][1])>1).length,skaters.every(s=>s.m.every(Number.isFinite)&&Math.abs(s.x)<31&&Math.abs(s.y)<14)]})()"); ok('two teams are on the ice, skating',q[0]==12 and q[1]>=8 and q[2],q)
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.goto(U+'/city/bok-center?me'); g.wait_for_timeout(400); q=g.evaluate("[location.pathname+location.search,document.querySelector('#mine')?.textContent,document.querySelector('#mine')?.getBoundingClientRect().right<=innerWidth]"); ok('the owner link says it worked, and comes off the address',q[0]=='/city/bok-center' and 'not counted' in (q[1] or '') and q[2],q); c.close()
+    # a computer with no graphics chip can take seconds over one picture, and the speed number skips gaps that long. So here every picture counts as a tenth of a second, however long it took
+    TICK='{let t=0;const r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>r(()=>f(t+=100))}'
     for me in (True,False):   # the speed number is for the owner's browser only
-        c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); got=[]; g.on('request',lambda r:got.append(r.url)); g.goto(U+'/city/'+('?me' if me else '')); g.wait_for_function("typeof ready!=='undefined'&&ready",timeout=120000)
-        if me: g.wait_for_function("document.querySelector('#spd')?.innerText",timeout=90000); q=g.inner_text('#spd'); ok('the owner sees how fast it runs','fps' in q,q)
+        c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); got=[]; g.on('request',lambda r:got.append(r.url)); g.add_init_script(TICK); g.goto(U+'/city/'+('?me' if me else '')); g.wait_for_function("typeof ready!=='undefined'&&ready",timeout=120000)
+        if me: g.wait_for_function("document.querySelector('#spd')?.innerText",timeout=240000); q=g.inner_text('#spd'); ok('the owner sees how fast it runs','fps' in q,q)
         else: g.wait_for_timeout(6000); ok('and a visitor never sees it or carries it',not g.query_selector('#spd') and not any('speed' in u for u in got))
         c.close()
     c=b.new_context(viewport={'width':390,'height':700}); g=c.new_page(); g.add_init_script('window.__test=1'); g.goto(U+'/?me',wait_until='load'); N="document.querySelector('#mine')?.textContent||''"; q=[]

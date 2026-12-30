@@ -27,9 +27,14 @@ const counted = html => COUNT.on ? html.replace(/<\/body>/, () => `<script>${VIS
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT + 'city', { recursive: true });
 
-// who made it. Put a link here and the name becomes a link everywhere it appears
-const MAKER = { name: 'Mario Garcia', link: 'https://www.linkedin.com/in/mariojgarcia' };
-const BY = `Created by ${MAKER.link ? `<a href="${MAKER.link}" target="_blank" rel="noopener author">${MAKER.name}</a>` : `<b>${MAKER.name}</b>`}. Built with Claude.`;
+// who made it. The name opens an email, and the icon goes to the profile. The address is put together on the tap, so address collectors don't pick it up from the page
+const MAKER = { name: 'Mario Garcia', mail: ['admin', 'tulsa3d.com'], link: 'https://www.linkedin.com/in/mariojgarcia' };
+const MARK_IN = read('site/linkedin-mark.svg').trim().replace(/<svg [^>]*>/, '<svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block">').replace(/\n\s*/g, '');
+const WHO = `<a href="/privacy#contact" aria-label="Email ${MAKER.name}" onclick="this.href='mailto:'+${JSON.stringify(MAKER.mail).replace(/"/g, "'")}.join('@')">${MAKER.name}</a><a class="lin" href="${MAKER.link}" target="_blank" rel="noopener me" aria-label="${MAKER.name} on LinkedIn">${MARK_IN}</a>`;
+const LIN = '.lin{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;margin-block:-12px;color:#fff}';
+const BY = `Created by ${WHO}<span style="white-space:nowrap">Built with Claude.</span>`;
+// the city has to open light, so there the icon is a small file fetched only when the credits are opened
+const BY_CITY = BY.replace(MARK_IN, '<img src="/in.svg" alt="" width="20" height="20" loading="lazy">').replace('class="lin"', 'style="display:inline-block;padding:12px;margin:-12px 0;vertical-align:middle"').replace(' style="white-space:nowrap"', '');
 
 // ---- the simulator ----
 // Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
@@ -54,7 +59,7 @@ function packed() {
 }
 const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
 const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => f === 'history' ? read('src/history.js').replace(/,\s*from:\[[\s\S]*?\]\}/g, '}') : read(`src/${f}.js`)).join('\n'))); // the sources of the histories stay in the repo, the page doesn't show them
-fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
+fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY: BY_CITY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
 fs.writeFileSync(OUT + '_headers', '/*\n' + Object.entries(SAFE).map(h => `  ${h.join(': ')}\n`).join('') + '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
@@ -100,15 +105,16 @@ const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
 const ALBUM = JSON.parse(read('site/album.json')), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 for (const p of ALBUM) for (const f of [`site/${p.img}.jpg`, `site/${p.img}-s.jpg`]) if (!fs.existsSync(f)) throw Error(`The album needs ${f}. For a small copy, run: npm run album`);
 fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
-  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, DONE, TOTAL, CITY: '/city/', NEXT: JSON.stringify([three, app, FILES.map, FILES.tex]), MARK: read('site/mark.txt'),
+  TITLE: 'Tulsa3D: help build downtown Tulsa in 3D', HEAD, REPO, JOBS, BY, LIN, DONE, TOTAL, CITY: '/city/', NEXT: JSON.stringify([three, app, FILES.map, FILES.tex]), MARK: read('site/mark.txt'),
   FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}`,
   GITHUB: read('site/github-mark.svg').trim().replace('<svg ', '<svg aria-hidden="true" '), FLAG: read('site/flag.svg').replace('<svg ', '<svg role="img" aria-label="The flag of Tulsa" '),
   ALBUM: ALBUM.map(p => `<figure><img loading="lazy" src="/${p.img}.jpg" alt="${esc(p.alt)}" width="${p.size[0]}" height="${p.size[1]}"><figcaption><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.link ? `<a href="${p.link}">${esc(p.go)}</a>` : ''}</figcaption></figure>`).join('\n'),
   JS: bundle({ entryPoints: ['site/main.js'], loader: { '.json': 'json' } }) })));
+fs.writeFileSync(OUT + 'in.svg', read('site/linkedin-mark.svg').replace('currentColor', '#fff'));
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
 for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg') fs.copyFileSync('site/' + f, OUT + f);
 fs.writeFileSync(OUT + '404.html', read('site/404.html').replace('{{FONT}}', FONT));
 // the photo demo on the privacy page. It runs the same code the photo form and the server do, all on the visitor's own phone
 const XRAY = keep('xray.js', buildSync({ entryPoints: ['site/xray.js'], bundle: true, minify: true, format: 'iife', write: false, legalComments: 'none' }).outputFiles[0].text);
-fs.writeFileSync(OUT + 'privacy.html', counted(fill(read('site/privacy.html'), { XRAY, REPO, MARK: read('site/mark.txt'), WHO: `<a href="${MAKER.link}">${MAKER.name}</a>`, FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}` })));
+fs.writeFileSync(OUT + 'privacy.html', counted(fill(read('site/privacy.html'), { XRAY, REPO, MARK: read('site/mark.txt'), WHO, LIN, FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}` })));
 console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);
