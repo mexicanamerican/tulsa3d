@@ -12,7 +12,7 @@ export const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => {
 // Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
 export const keeper = OUT => (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
 
-export function makeCity(HOME, OUT, { REPO, BY, page = h => h }) {
+export function makeCity(HOME, OUT, { REPO, BY, page = h => h, changes = true }) {
   fs.mkdirSync(OUT + 'f', { recursive: true }); fs.mkdirSync(OUT + 'city', { recursive: true }); const keep = keeper(OUT), CITY = JSON.parse(read(HOME + 'city.json'));
   const PARTS = [...['shaders', 'cards', 'slope', 'tiles', 'walls', 'shapes', 'city', 'town', 'people', 'trims', 'cars', 'street', 'signs', 'storm', 'live', 'sound', 'flight', 'rooms', 'app'].map(f => `src/${f}.js`), ...(CITY.parts || []).map(f => `${HOME}${f}.js`)];
   const ROOMS = ['src/rooms/', HOME + 'rooms/'].flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), d + f]) : []);
@@ -30,6 +30,8 @@ export function makeCity(HOME, OUT, { REPO, BY, page = h => h }) {
     for (let i = 0; i < D.far.length; i += 6) R.push(D.far.slice(i, i + 6));
     R.sort((a, b) => walk(a[0] + 32768, a[1] + 32768) - walk(b[0] + 32768, b[1] + 32768));
     D.far = [0, 1, 2, 3, 4, 5].map(c => R.map((r, i) => c < 2 ? r[c] - (i ? R[i - 1][c] : 0) : r[c]));
+    // what was changed in the designer and put live, by the map's number for each building. One that is no longer on the map is left out
+    if (changes && fs.existsSync(HOME + 'changes.json')) { const line = new Map(JSON.parse(read('data/ids.json')).map((v, i) => [String(v), i])), C = Object.entries(JSON.parse(read(HOME + 'changes.json'))).filter(([id]) => line.has(id)); if (C.length) D.ch = C.map(([id, { f, k, r, low, all, roof }]) => [line.get(id), { f, k, r, low, all, roof }]); }
     return gzipSync(JSON.stringify(D), { level: 9 });
   }
   const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(([r, f]) => [r, keep(r + '.js', small(read(f)))])) };

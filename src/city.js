@@ -79,7 +79,12 @@ const heroRing={},heroTop={};       // the outline of a building with a recipe, 
 const seat=id=>{const t=heroTop[id]?.[0];LIFT=t?t.L-t.sh:null};
 // a recipe, and those of the sides that look different: face:{n:{ww:.3}} changes only what it names
 const wallOf=h=>{if(h.id===undefined){h.id=RX(h.r);if(h.face){h.faces={};for(const q in h.face){const{k,...r}=h.face[q];h.faces[q]=[RX({...h.r,...r}),rgb(k??h.k)]}}}return h};
-function buildings(D){const kit=[];D.B.forEach((b,i)=>{who=i+1;building(b,kit)});for(const[l,w,...k]of kit){LIFT=l;who=w;roofKit(...k)}LIFT=null;who=0}
+function buildings(D){const kit=[],slant=changed(D);D.B.forEach((b,i)=>{who=i+1;building(b,kit)});for(const[l,w,...k]of kit){if(slant.has(w))continue;LIFT=l;who=w;roofKit(...k)}for(const[w,[id,kind]]of slant)for(const q of heroTop[id]||[]){LIFT=q.L;who=w;roofOn(q.r,q.H,kind,HERO[id].k)}LIFT=null;who=0}
+// Buildings changed in the designer (changes.json in the city's folder, put by line in city.mjs): [line, {f: height, times this, k: wall color, r: walls, low: walls of its lower wings, all: every side the same, roof}].
+// Each gets a recipe of its own, on top of the one it had. Gives back the ones with a pitched roof
+function changed(D){const slant=new Map();for(const[n,{f=1,k,r,low,all,roof}]of D.ch||[]){const b=D.B[n],was=HERO[b[6]],key=was?b[6]:'line'+(n+1),sh=baseOf(ring(b[3][0])).sh,up=z=>z&&((z/5-sh)*f+sh)*5,tilt=roof==='hip'||roof==='gable';if(was)wallOf(was);
+  b[0]=(Math.max(2.3,b[0]/5-sh)*f+sh)*5;if(b[7])b[7]=b[7].filter(q=>!tilt||!q[1]).map(([z,u,...q])=>[up(z),up(u),...q]);b[6]=key;
+  const he=HERO[key]={...was,k,r,id:RX(r),faces:all?undefined:was?.faces,plain:!was||was.plain};if(low)he.low=low.map(([z,q])=>[z*f,{r:q,k}]);if(was?.mass)he.mass=()=>was.mass().map(q=>({...q,z:q.z*f,u:q.u*f}));if(tilt)slant.set(n+1,[key,roof])}return slant}
 // one building, from its line in the map and its recipe if it has one. What stands on its roof goes into kit, to be built after
 function building([h,s,c,rs,sd,name,oid,pc],kit){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)return;
   {const c=name&&CARDS.find(c=>c.instead?.[name]);if(c){c.instead[name](name,sd);return}}   // drawn by hand
@@ -94,13 +99,22 @@ function building([h,s,c,rs,sd,name,oid,pc],kit){const Rg=rs.map(ring).filter(r=
     prism(r,0,z,{s:i,c:cl,sd,para,pc:rgb(d0(d,lo?lo.k:k)),face:lo?.faces});
     const g=d.ww*d.wh;mark(r[0],z,name,d.bw&&s!==5?cl.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):cl,r.slice(1));
     const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!lo?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
-    if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh,who});if(name&&z===H)info[info.length-1].tag=1}
+    if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh,who});if(name&&z===H&&!he.plain)info[info.length-1].tag=1}
     if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||!!CITY.signed?.includes(name)});
     if(lo?.cn)lo.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
     else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
     if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
     else if(core&&a>200&&s!==3)kit.push([ft.L,who,r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([ft.L,who,r[0],z-para,a,sd,z,pent]);
     if(s===3&&core)deckCars.push([r[0],z-para,ft.L])}LIFT=null}
+// ---------- pitched roofs ----------
+// corners that matter: the ones where the wall really turns
+const corners=r=>{const q=ccw(r).filter((p,i,A)=>{const a=A[(i+A.length-1)%A.length],b=A[(i+1)%A.length],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],l=Math.hypot(...u)*Math.hypot(...v);return l>.01&&Math.abs(u[0]*v[1]-u[1]*v[0])/l>.12});return q};
+const bulges=r=>r.every((p,i)=>{const a=r[(i+r.length-1)%r.length],b=r[(i+1)%r.length];return(p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])>-.01});
+function roofOn(r0,z,kind,k){let r=corners(r0);if(!bulges(r))return;const o={s:10,c:rgb(0x4b443d)},w={s:10,c:rgb(k)},L=r.map((p,i)=>{const q=r[(i+1)%r.length];return Math.hypot(q[0]-p[0],q[1]-p[1])});
+  if(r.length!==4){loft(scale(r,1.03),z,scale(r,.14),z+Math.min(9,Math.sqrt(Math.abs(area(r)))*.24),o);return}
+  if(L[0]+L[2]<L[1]+L[3])r=[r[1],r[2],r[3],r[0]];const wide=(Math.hypot(r[2][0]-r[1][0],r[2][1]-r[1][1])+Math.hypot(r[0][0]-r[3][0],r[0][1]-r[3][1]))/2,up=Math.min(9,wide*.32),e=scale(r,1.03),half=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let p=half(e[1],e[2]),q=half(e[3],e[0]);
+  if(kind==='hip'){const l=Math.hypot(p[0]-q[0],p[1]-q[1]),t=Math.min(.48,wide*.5/l),p1=[lerp(p[0],q[0],t),lerp(p[1],q[1],t)];q=[lerp(q[0],p[0],t),lerp(q[1],p[1],t)];p=p1}
+  const T=z+up,E=(a,h)=>[...a,h];quad(E(e[0],z),E(e[1],z),E(p,T),E(q,T),o);quad(E(e[2],z),E(e[3],z),E(q,T),E(p,T),o);quad(E(e[1],z),E(e[2],z),E(p,T),E(p,T),kind==='hip'?o:w);quad(E(e[3],z),E(e[0],z),E(q,T),E(q,T),kind==='hip'?o:w)}
 const d0=(d,k)=>d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k;
 const deckCars=[];
 // lift houses, air handlers, fans, ducts and vents, placed where the roof really is

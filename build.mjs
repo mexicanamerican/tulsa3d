@@ -37,6 +37,8 @@ const BY_CITY = BY.replace(MARK_IN, '<img src="/in.svg" alt="" width="20" height
 const HOME = 'cities/tulsa/', { CITY, FILES, FONT, three, app, keep } = makeCity(HOME, OUT, { REPO, BY: BY_CITY, page: counted });
 fs.mkdirSync(OUT + 'sound');
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
+// a stamp of the changes from the designer, the same one GitHub gives that file, so the designer can tell when they are really live
+{ const f = HOME + 'changes.json', b = fs.existsSync(f) ? fs.readFileSync(f) : Buffer.from('{}\n'); fs.writeFileSync(OUT + 'changes.txt', createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex') + '\n'); }
 fs.writeFileSync(OUT + '_headers', '/*\n' + Object.entries(SAFE).map(h => `  ${h.join(': ')}\n`).join('') + '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
