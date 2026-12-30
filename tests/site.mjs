@@ -21,4 +21,11 @@ for (const p of ['/', '/city/bok-center', '/api/weather', '/me', '/nothing']) { 
 r = await go('/review'); ok('the private page keeps its own stricter ones', r.status === 403 && r.headers.get('referrer-policy') === 'no-referrer' && r.headers.get('x-content-type-options') === 'nosniff');
 const H = fs.readFileSync('public/_headers', 'utf8'); ok('and so do the plain files', Object.entries(SAFE).every(([k, v]) => H.includes(`${k}: ${v}`)) && /\/f\/\*\n  Cache-Control: public, max-age=31536000, immutable/.test(H));
 const P = fs.readFileSync('public/privacy.html', 'utf8'); ok('the privacy page is there and linked from both pages', !P.includes('{{') && ['public/index.html', 'public/city/index.html'].every(f => fs.readFileSync(f, 'utf8').includes('href="/privacy"')));
+// the photo demo reads what a camera hid, and the real cleaner leaves none of it
+await build({ stdin: { contents: "export { hidden } from './site/hidden.js'; export { cleanJpeg } from './jpeg.js';", resolveDir: process.cwd() }, bundle: true, format: 'esm', outfile: made + '2.mjs', logLevel: 'error' });
+const { hidden, cleanJpeg } = await import(made + '2.mjs'), pic = fs.readFileSync('public/sample.jpg'), bytes = pic.buffer.slice(pic.byteOffset, pic.byteOffset + pic.length), h = hidden(bytes);
+ok('the demo finds the place, the time and the phone', h.lat.toFixed(4) === '36.1522' && h.lon.toFixed(4) === '-95.9949' && h.dir === 284 && h.taken === '2026:06:20 20:41:07' && h.model === 'Pocket Phone 12' && h.count === 17);
+ok('cleaning leaves nothing hidden', hidden(await cleanJpeg(new Uint8Array(bytes)).arrayBuffer()).count === 0);
+ok('junk does not break it', [new ArrayBuffer(0), new TextEncoder().encode('Exif\0\0II*\0\xff\xff\xff\xff').buffer, bytes.slice(0, 200)].every(b => hidden(b).lat === undefined));
+ok('the demo never sends a photo', !/XMLHttpRequest|sendBeacon|WebSocket|FormData/.test(fs.readFileSync('site/xray.js', 'utf8')) && fs.readFileSync('site/xray.js', 'utf8').match(/fetch\(/g).length === 1);
 process.exit(bad ? 1 : 0);
