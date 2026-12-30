@@ -40,7 +40,7 @@ with sync_playwright() as p:
     # the photo album: one screen however many pictures there are, and nothing in front of any of them
     A=__import__('json').load(open('site/album.json'))
     for w,h in((390,844),(1280,800)):
-        d=b.new_page(viewport={'width':w,'height':h}); d.add_init_script('window.__test=1'); d.on('pageerror',lambda e:E.append(str(e))); d.goto(U+'/'); d.wait_for_function('window.site?.album'); d.evaluate("site.album.start()")
+        d=b.new_page(viewport={'width':w,'height':h}); d.add_init_script('window.__test=1'); d.on('pageerror',lambda e:E.append(str(e))); d.goto(U+'/'); d.wait_for_function('window.site?.album'); d.evaluate("site.album.start()"); d.wait_for_function('window.site.A',timeout=60000)
         q=d.evaluate("""async()=>{const A=site.A,R=q=>document.querySelector(q).getBoundingClientRect(),bad=[];for(let k=0;k<A.B.length;k++){A.go(k);for(let j=0;j<70;j++)A.C.step(.033);await new Promise(r=>setTimeout(r,250));const c=R('#ac'),B=A.B[k],P=A.C.C.position,on=(x,y)=>B.g.localToWorld(B.c.clone().set(x*B.w/2,y*B.h/2,0));let hid=0;
           for(let x=-.98;x<1;x+=.07)for(const y of[-.97,-.5,0,.5,.97]){const v=on(x,y),D=v.clone().sub(P),l=D.length();A.ray.set(P,D.normalize());const t=A.ray.intersectObject(A.C.body,false)[0];if(t&&t.distance<l-1)hid++}
           const s=(x,y)=>{const v=on(x,y).project(A.C.C);return[c.left+(v.x+1)/2*c.width,c.top+(1-v.y)/2*c.height]},[x0,y0]=s(-1,1),[x1,y1]=s(1,-1),t=R('#at');if(hid||x0<c.left||x1>c.right||y0<c.top||y1>R('#as').top||x0<t.right&&y1>t.top||R('.an').bottom>R('#as').top+8||document.querySelector('#at').textContent!==B.p.title)bad.push([B.p.img,hid,x0|0,y0|0,x1|0,y1|0])}return[A.B.length,R('#inside').height,bad]}""")
