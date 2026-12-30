@@ -532,3 +532,8 @@ INNER.phb=[{n:'The front hall',s:'One of 72 rooms',eye:E_('vhall'),pan:.010,x:'Y
  {n:'The balcony',s:'Up either stair, straight ahead',eye:E_('vterrace'),pan:.004,x:'Here\u2019s what they paid for. Edward Buehler Delk drew the house the same year he was drawing the Philtower. Hare & Hare of Kansas City laid out the garden, with Villa Lante in Italy on their minds. Follow the water down to the little temple. Then go stand in it.'},
  {n:'The pool',s:'Turn around',eye:E_('vpool'),pan:.006,x:'The house shows up twice. Stay a minute. It\u2019s an amazing place to just be.'},
  {n:'The temple',s:'End of the line',eye:E_('vtemple'),pan:.006,x:'Ten columns and a green dome, right in line with the front door. Everybody who gets married in Tulsa ends up in a picture here. That part we didn\u2019t look up. It just feels true.'}];
+// ---------- what the spot you are on is called ----------
+// what to call the spot you are standing on
+function vbZone(x,y){const[a,b]=vbL(x,y),h=eg.z+land(x,y)-VBZ,e=Math.abs(b);if(vbR0(a,-4.7,0)&&h>4)return'The balcony';if(vbIn(x,y))return h>4.5?'Upstairs':a<-14.9&&e<8.5?h>.7?'The stair':'Front hall':b<-15?'The dance floor':a<-14.9?'The library':a<-11.4?'The long hall':b<-8.5?'The living room':'Great Hall';
+  return a>-5&&a<5.6&&e<15?'The terrace':a>=5.6&&a<52&&e<13?'The garden':a>=52&&a<136&&e<24?'The pools':Math.hypot(a-145,b)<9?'The temple':b<-46&&Math.abs(a-VBAX)<14?'The south lawns':a<-21&&e<24?'The circle drive':'The grounds'}
+CARD.phb.zone=()=>vbZone(eye.x,eye.y);

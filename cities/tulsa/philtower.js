@@ -45,6 +45,6 @@ card('phil',{
  face:()=>[PHE,.20],spots:PSPOTS,flat:()=>[padBox(phL,0,43.5,-15,15),phW(-3,0),14,18],hole:PHOLE,
  stand:(x,y)=>{if(eye.in==='phil'||eye.in==='phc'){const f=roomReady('phc')?tunFoot(x,y):undefined;if(f!==undefined)return f!==null&&[f,phAt(x,y)]}const f=philFoot(x,y);if(f!==undefined)return f!==null&&[f,phL(x,y)[0]>PHX+.15&&'phil']},
  foot:(x,y,h)=>undFoot(x,y,h),slopes:1,
- zone:()=>{if(eye.z+land(eye.x,eye.y)<phLift()+pcLift()-.35)return pcZone();const[u,v]=phL(eye.x,eye.y);return v<-3?'5th Street hall':v>2.8?'Marble stair':u<PB0?'Boston Avenue doors':u>32?'Clock':'Lobby'},
+ 
  step:philStep,ride:()=>[philG],closed:()=>(phil.inside||phc.inside)&&[philG,pcI,pcU],still:()=>phil.inside,glow:.30,
  afoot:{'Philtower':()=>[...phW(-15.5,-2.4),0,...phW(0,0),-.03]},});

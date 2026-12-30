@@ -43,5 +43,5 @@ card('cains',{
  dir:{s:'Music hall, 423 North Main Street',x:'The front doors are in the middle of the Main Street side, under the green awning and the neon sign.',at:'Front doors, Main Street',inn:'Foyer. The dance floor is straight ahead, with the stage at the far end.',out:'Outside the front doors, on Main Street.'},
  spots:CSPOTS,flat:()=>[padBox(cl,-1,44,0,41),cw(-3,VM),14,20],
  stand:(x,y)=>{const z=cainsFoot(x,y,eg.z),q=cl(x,y);if(z===undefined)return q[0]<0&&q[0]>-6&&q[1]>-2&&q[1]<43?[0,false]:undefined;return z!==null&&(eye.in||q[0]<=1.6)&&[z,'cains']},foot:cainsFoot,
- zone:()=>{const u=cl(eye.x,eye.y)[0];return u<H0?'Foyer':eye.z>2?'Balcony':u>SU-.3&&eye.z>1?'Stage':'Dance floor'},
+ 
  step:cainsStep,closed:()=>cains.inside&&[cainG],still:()=>cains.inside,bright:1.5,ring:.7,});

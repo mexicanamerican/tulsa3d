@@ -186,3 +186,9 @@ INNER.dome=[{n:'The station office',s:'White Star, opened January 1925',eye:E_('
  {n:'Upstairs',s:'The attendant\u2019s room',eye:E_('droom'),pan:.03,x:'The station never closed, so somebody had to live here. It had to be the shortest commute in Tulsa. The furniture is a stand-in. The windows are where they really are.'},
  {n:'The desk',s:'Over the front door',eye:E_('ddesk'),pan:.014,x:'From up here you could see a customer coming on 2nd or on Elgin, and still finish your coffee.'},
  {n:'Look up',s:'Under the dome',eye:E_('dstars'),pan:.03,x:'Three star windows are set into the dome, which borrows its shape from the Hagia Sophia in Istanbul. When the sun is out, each one can throw a star into the room.'}];
+// ---------- signs inside ----------
+// two signs at the iron stair: one below, one above
+function domeSigns(){for(const up of[0,1]){const b=document.createElement('button');b.className='lab sign';b.textContent=up?'Downstairs':'Upstairs';b.setAttribute('aria-label',(up?'Downstairs':'Upstairs')+', The Blue Dome');b.onclick=()=>{seq=null;user();hint('');bdClimb()};$('labs').append(b);const q=bdW(...BSTA);labs.push({b,sg:'ex',v:'dome',when:()=>(eye.z>1.7?1:0)===up,x:q[0],y:q[1],z:up?BF2+1.2:1.35,w:0})}}
+CARD.dome.signs=domeSigns;
+// ---------- what the spot you are on is called ----------
+CARD.dome.zone=()=>eye.z>1.7?'The attendant\u2019s room':'Station office';

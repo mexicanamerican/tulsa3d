@@ -2,8 +2,8 @@
 b: [height m, 1 if matched to photos, wall colour, name, outline, OpenStreetMap ID, and the pieces its roof steps in: [height, outline]]   r: street lines.   Outlines are steps of half a metre."""
 import json,gzip,re
 from shapely.geometry import Polygon
-D=json.loads(gzip.open('src/city.gz').read()); IDS=json.load(open('data/ids.json')); S=2; NEAR=1500
-RECIPE={int(i):(int(k,16),float(h) if h else 0) for i,k,h in re.findall(r'^ (\d+):\{(?:n:(?:\'[^\']*\'|\"[^\"]*\"),)?k:0x([0-9a-f]+)(?:,h:([\d.]+))?',open('src/recipes.js').read(),re.M)}   # wall colour, and the height when the map has it wrong
+D=json.loads(gzip.open('cities/tulsa/city.gz').read()); IDS=json.load(open('data/ids.json')); S=2; NEAR=1500
+RECIPE={int(i):(int(k,16),float(h) if h else 0) for i,k,h in re.findall(r'^ (\d+):\{(?:n:(?:\'[^\']*\'|\"[^\"]*\"),)?k:0x([0-9a-f]+)(?:,h:([\d.]+))?',open('cities/tulsa/heroes.js').read(),re.M)}   # wall colour, and the height when the map has it wrong
 def dec(a):
     o=[];x=y=0
     for i in range(0,len(a)-1,2): x+=a[i]; y+=a[i+1]; o.append((x/5,y/5))

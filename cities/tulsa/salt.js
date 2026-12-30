@@ -1,6 +1,6 @@
 // ---------- Utica Square, and Salt Yoga at 1708 ----------
 // The first place outside downtown: 21st and Utica, two miles southeast. This part is only what the city has to know before anyone goes there: where it is, its level ground,
-// its trees, and where feet can go. Everything you see is in src/rooms/salt.js, which is fetched when someone heads that way. Until then plain blocks stand in for it.
+// its trees, and where feet can go. Everything you see is in rooms/salt.js, which is fetched when someone heads that way. Until then plain blocks stand in for it.
 // Placed from the 2017 laser scan and the city map (tools/area.py, tools/utica.py), and from photographs of the front.
 // Positions in here: a runs east into the shop from its front wall, b runs north, z up from the sidewalk, in metres.
 const UT0=[2171,-2210],utW=(a,b)=>[UT0[0]+a,UT0[1]+b],utL=(x,y)=>[x-UT0[0],y-UT0[1]];
@@ -51,5 +51,5 @@ card('salt',{
  area:['Utica Square',(x,y)=>utNear(x,y)],stand:(x,y)=>{const f=utFoot(x,y);if(f!==undefined)return f!==null&&[f,utIn(x,y)&&'salt']},foot:utFoot,
  hollow:(x,y)=>x>2109&&x<2478&&y>-2422&&y<-2142,grove:()=>{const T=[];for(let i=0;i<UTT.length;i+=3)T.push([UTX+UTT[i],UTY+UTT[i+1],UTT[i+2]/82,i*2.4%6.283,i*.37%1]);return T},
  parked:()=>UTC.map(([a,b,s])=>{const w=utW(a,b);return{x:w[0],y:w[1],z:0,dx:s,dy:0}}),
- zone:()=>{const[a,b]=utL(eye.x,eye.y);return b>5.95?'Yoga room':a>6.3?'Lockers':'Front room'},step:saltStep,ride:()=>[saltG],
+ step:saltStep,ride:()=>[saltG],
  afoot:{'Salt Yoga':()=>[...utW(-12.5,-3.2),0,...utW(0,1.0),.045]},});

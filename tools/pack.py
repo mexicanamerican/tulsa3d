@@ -21,8 +21,8 @@ num=lambda s:float((re.findall(r'[\d.]+',str(s or '')) or [0])[0])
 ROOF=json.load(open('data/roofs.json')); H={245142481:203.3,1324007434:47,1093697769:24,1117263306:18,60965751:5.4,250495287:6,250495291:6.3,250495288:5.6}; how=defaultdict(int)
 ST={245142481:1,60965501:1,60965490:8,60964203:7,60964204:8,60964207:2,60964208:2,60964214:2,250496672:2,256986585:8,60965508:7,905691916:7,
     60964215:6,60965504:6,10655301:6,324093534:6,109335269:6,60964209:6,60965491:6,60965751:4,60964202:6,250492418:2,316001561:8,60965497:6,107780802:7,244095390:7,250493809:8}
-NAME={int(i):a or b for i,a,b in re.findall(r'''^ (\d+):\{(?:.*?,)?n:(?:'([^']+)'|"([^"]+)")''',open('src/recipes.js').read(),re.M)}   # n:'Name' in a recipe beats the map's name
-HERO=set(int(m) for m in re.findall(r'^ (\d+):\{',open('src/recipes.js').read(),re.M))
+NAME={int(i):a or b for i,a,b in re.findall(r'''^ (\d+):\{(?:.*?,)?n:(?:'([^']+)'|"([^"]+)")''',open('cities/tulsa/heroes.js').read(),re.M)}   # n:'Name' in a recipe beats the map's name
+HERO=set(int(m) for m in re.findall(r'^ (\d+):\{',open('cities/tulsa/heroes.js').read(),re.M))
 CUSTOM={60964213,60964211,4127376}            # modelled by hand in the page
 SKIP={60965491*0,210309604,239292559}     # the last one is the old outline of a warehouse the map now has as four buildings, the Guthrie and Dylan centers among them
 COL={60965508:0xb9a287,60964203:0xd9d4c8,60965490:0x5b4a3c,60965501:0xece9e2,245142481:0xb9bdc2,60964204:0x9c5f45,60965486:0xcdb591,60965504:0xd8cdb4,10655301:0xa4553f,
@@ -40,7 +40,7 @@ def mayo():
     return [[h,u,ring(g)] for h,u,g in((67.4,0,shapely.unary_union([L(-21.9,21.9,0,28.7),L(-21.9,-4.4,28.6,48.8)])),(76.7,66.6,L(4.4,17,13,28.5)),(70.3,66.6,L(-6.8,4.3,8,28.5)),(24.3,0,L(5.5,21.9,28.7,38.7)),(18.5,0,L(5.5,21.9,38.7,48.6)),(14.4,0,L(-4.4,5.5,28.7,48.6)))]
 # a roof sunk behind its own outer wall, or a pitched one the scan saw as steps, is one plain box: everything above the first number, at the second
 BOX={250492415:(40,52.3),60964202:(12.5,13.2)}
-# Union Depot: the drawn building is in src/depot.js. These are plain blocks inside its walls that hold up the roofs, away from the hall and the concourse you can walk into.
+# Union Depot: the drawn building is in cities/tulsa/depot.js. These are plain blocks inside its walls that hold up the roofs, away from the hall and the concourse you can walk into.
 # The ground beside it is 1.3 metres lower than the scan's middle value, which counts the bridge deck on its west side
 def depot():
     L=local((-20,451)); ring=lambda g:[v for x,y in list(shapely.geometry.polygon.orient(g).exterior.coords)[:-1] for v in(x*5,y*5)]
@@ -206,7 +206,7 @@ def slope():
         n=round(len(a)**.5); o.append([a[k]-(a[k-1] if k%n else 0)-(a[k-n] if k>=n else 0)+(a[k-n-1] if k%n and k>=n else 0) for k in range(n*n)])
     return o
 out=dict(E=slope(),J=J,B=B,far=[v for f in far for v in f],R=R,T=T,G=G,tree=nodes(lambda t:t.get('natural')=='tree'),lamp=nodes(lambda t:t.get('highway')=='street_lamp'),sig=nodes(lambda t:t.get('highway')=='traffic_signals'),plaza=enc(pts(plaza)),names=NM)
-s=json.dumps(out,separators=(',',':')); z=gzip.compress(s.encode(),9,mtime=0); open('src/city.gz','wb').write(z)
+s=json.dumps(out,separators=(',',':')); z=gzip.compress(s.encode(),9,mtime=0); open('cities/tulsa/city.gz','wb').write(z)
 json.dump(names,open('data/names.json','w'),indent=0); assert len(IDS)==len(B); json.dump(IDS,open('data/ids.json','w'))
 print({k:len(v) for k,v in out.items()},{k:len(v) for k,v in G.items()},'json',len(s),'gz',len(z)); print('heights',dict(how)); print('elevated',sum(1 for r in R if r[5]),'of',len(R),'maxz',max(max(r[5] or [0]) for r in R))
 import collections; print(collections.Counter(b[1] for b in B))

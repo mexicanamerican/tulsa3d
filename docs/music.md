@@ -16,6 +16,6 @@ None of these musicians has anything to do with this project, and nothing here m
 
 Are you in a Tulsa band? We'd love to have you. The song and the recording both have to be yours, and you have to be fine with anyone reusing them (CC0 or CC BY). Open an [issue](https://github.com/mexicanamerican/tulsa3d/issues/new?template=sound.yml) and tell us which stage it belongs on.
 
-Songs are listed in `tunes.sets` in `src/sound.js` with the seconds to the first beat and the beats per minute, so the lights and the dancers keep time.
+Songs are listed in `tunes.sets` in `cities/tulsa/music.js` with the seconds to the first beat and the beats per minute, so the lights and the dancers keep time.
 
 Old records labeled "public domain" online often aren't. Leave out anything recorded after 1925 unless the people who made it say it's free.

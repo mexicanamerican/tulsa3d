@@ -1,4 +1,4 @@
-"""Philbrook's ground and trees, from what tools/area.py gathered. Writes data/philbrook.json, which src/philbrook.js and src/rooms/phb.js carry inside them.
+"""Philbrook's ground and trees, from what tools/area.py gathered. Writes data/philbrook.json, which cities/tulsa/philbrook.js and cities/tulsa/rooms/phb.js carry inside them.
   python3 tools/philbrook.py FOLDER
 near: the ground every 4 metres over the estate, decimetres from the terrace floor (216.0 m above the sea), rows south to north, each number the step from the one before
 far: the same every 12 metres over a wider square, for the lay of the land before anyone gets there

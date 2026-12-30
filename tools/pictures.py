@@ -6,14 +6,14 @@ In a shot: `eye` is a spot from the Go inside list, with `up`, `turn` and `tilt`
 `hour` is the time, or `sunset` how many hours after sundown. Look at every new picture before you commit it: they stand on the front page.   pip install playwright pillow"""
 import sys,json,io,hashlib,os,re
 A=json.load(open('site/album.json')); S=json.load(open('tools/shots.json')); ask=[a for a in sys.argv[1:] if not a.startswith('-')]
-PARTS={'kit','folk','fans','speed'}   # in src/rooms/, but not places
+PARTS={'kit','folk','fans','speed'}   # in cities/tulsa/rooms/, but not places
 def stamp(s):   # comments don't show in a picture, so they don't make it old
     h=hashlib.sha256()
     for f in s['of']: h.update(re.sub(r'(?m)(^|\s)//.*$','',open(f).read()).encode())
     return h.hexdigest()[:12]
 bad=[f"{p['img']}: no camera spot in tools/shots.json" for p in A if p['img'] not in S]
 seen={f for s in S.values() for f in s['of']}
-bad+=[f'{f[:-3]}: a place with no picture in the album' for f in sorted(os.listdir('src/rooms')) if f[:-3] not in PARTS and 'src/rooms/'+f not in seen]
+bad+=[f'{f[:-3]}: a place with no picture in the album' for f in sorted(os.listdir('cities/tulsa/rooms')) if f[:-3] not in PARTS and 'cities/tulsa/rooms/'+f not in seen]
 old=[p for p in A if p['img'] in S and S[p['img']].get('taken')!=stamp(S[p['img']])]
 if '--check' in sys.argv:
     for m in bad+[f"{p['img']}: changed since its picture was taken" for p in old]: print('  '+m)

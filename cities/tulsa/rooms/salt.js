@@ -458,3 +458,5 @@ INNER.salt=[{n:'The front room',s:'1708 Utica Square',eye:E_('slobby'),pan:.006,
  {n:'The front desk',s:'Shoes off',eye:E_('sdesk'),pan:.006,x:'This is where you check in, and where you realize you forgot your towel. The waters are in the little fridge across from it.'},
  {n:'The yoga room',s:'It gets hot in here',eye:E_('sroom'),pan:.010,x:'Old brick, open steel, amber lamps. Those four tall mirrors have seen some things.'},
  {n:'Blankets and pillows',s:'Along the street side',eye:E_('scub'),pan:.008,x:'Grab a blanket. Grab two, nobody\u2019s counting. The walls, lamps and cubbies come from real photos. The exact spacing is our best guess.'}];
+// ---------- what the spot you are on is called ----------
+CARD.salt.zone=()=>{const[a,b]=utL(eye.x,eye.y);return b>5.95?'Yoga room':a>6.3?'Lockers':'Front room'};

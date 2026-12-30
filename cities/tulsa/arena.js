@@ -139,7 +139,7 @@ card('bok',{
  face:()=>[spotOf('lobby').a,.10],spots:SPOTS,
  flat:()=>[(x,y)=>Math.max(0,Math.hypot(x-AC[0],y-AC[1])-98),pol(-29,112),14,48],finish:(D,scene)=>arenaGlass(scene),trees:()=>arena.trees.map(([x,y,z])=>[x,y,.62,rnd()*6,rnd(),z]),
  stand:(x,y)=>{const z=footing(x,y,eg.z);return z!==undefined?z!==null&&[z,'bok']:info[imap[hi(x,y)]]?.name==='BOK Center'?[0,false]:undefined},foot:footing,
- zone:()=>eye.z<-8.5?'Ice':eye.z>10?'Upper deck':eye.z>6?'Balcony level':eye.z>.2?'Lobby and concourse':'Lower seats',
+ 
  step:arenaStep,draw:drawFeed,sealed:()=>arena.bowl,still:()=>arena.bowl,gathered:arenaWalkers,indoors:lobbyFloor,
  ui:()=>{$('gm').onclick=()=>{arena.game=!arena.game;$('gm').setAttribute('aria-pressed',arena.game)}},
  afoot:{'BOK Center':()=>{const d=doorOf('BOK Center');return[d.p[0]+Math.sin(d.a)*38-Math.cos(d.a)*25,d.p[1]+Math.cos(d.a)*38+Math.sin(d.a)*25,0,d.p[0],d.p[1],.03]}},});

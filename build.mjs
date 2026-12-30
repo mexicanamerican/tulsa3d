@@ -1,17 +1,12 @@
 // npm run build  ->  public/        the landing page at /, the simulator at /city/
 import fs from 'node:fs';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { buildSync, transformSync } from 'esbuild';
+import { buildSync } from 'esbuild';
+import { makeCity, read, bundle, fill } from './city.mjs';
 import { SAFE } from './safe.js';
 
 const REPO = 'https://github.com/mexicanamerican/tulsa3d', SITE = 'https://tulsa3d.com/', OUT = 'public/';
-const read = f => fs.readFileSync(f, 'utf8');
-// the engine is src/. The city it shows is a folder of its own: see src/cards.js
-const HOME = 'cities/tulsa/', CITY = JSON.parse(read(HOME + 'city.json'));
-const inline = js => js.replace(/<\/script/g, '<\\/script');
-const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife', write: false, legalComments: 'eof', ...o }).outputFiles[0].text);
-const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
 
 // Cloudflare's free visitor count: no cookies, no personal data. The token is public; it only says which site a visit belongs to.
 // It counts on tulsa3d.com only, and never the owner. Opening tulsa3d.com/me, or any address with ?me on the end, marks that browser as the owner's from then on:
@@ -27,7 +22,7 @@ if(location.hostname==='tulsa3d.com'&&!mine){const s=document.createElement('scr
 const counted = html => COUNT.on ? html.replace(/<\/body>/, () => `<script>${VISIT}</script></body>`) : html;
 
 fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT + 'city', { recursive: true });
+fs.mkdirSync(OUT, { recursive: true });
 
 // who made it. The name opens an email, and the icon goes to the profile. The address is put together on the tap, so address collectors don't pick it up from the page
 const MAKER = { name: 'Mario Garcia', mail: ['admin', 'tulsa3d.com'], link: 'https://www.linkedin.com/in/mariojgarcia' };
@@ -38,31 +33,9 @@ const BY = `Created by ${WHO}<span style="white-space:nowrap">Built with Claude.
 // the city has to open light, so there the icon is a small file fetched only when the credits are opened
 const BY_CITY = BY.replace(MARK_IN, '<img src="/in.svg" alt="" width="20" height="20" loading="lazy">').replace('class="lin"', 'style="display:inline-block;padding:12px;margin:-12px 0;vertical-align:middle"').replace(' style="white-space:nowrap"', '');
 
-// ---- the simulator ----
-// Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
-const keep = (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
-fs.mkdirSync(OUT + 'f'); fs.mkdirSync(OUT + 'sound');
-const PARTS = [...['shaders', 'cards', 'slope', 'tiles', 'walls', 'shapes', 'city', 'town', 'people', 'trims', 'cars', 'street', 'signs', 'storm', 'live', 'sound', 'flight', 'rooms', 'app'].map(f => `src/${f}.js`), ...CITY.parts.map(f => `${HOME}${f}.js`)];
-const ROOMS = ['src/rooms/', HOME + 'rooms/'].flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), d + f]) : []);
-// The parts and the rooms share one set of names, so they stay as written and only the insides of functions are shortened.
-// Checking them all together first catches a name used twice.
-const { parts: _, ...ABOUT } = CITY, FACTS = `const CITY=${JSON.stringify(ABOUT)};`;
-const all = [FACTS, ...PARTS.map(read), ...ROOMS.map(r => read(r[1]))];
-transformSync(all.join('\n'), { minify: true });
-// after that, the only comments and indents left are the ones inside the shaders
-const small = js => transformSync(js, { minify: true, legalComments: 'none', target: 'es2022' }).code.replace(/(^|[\s;{}])\/\/ [^\n`]*(?=\n)/gm, '$1').replace(/[ \t]*\n[ \t]*/g, '\n');
-const FONT = keep('archivo.woff2', fs.readFileSync('src/archivo.woff2'));
-// The map, folded smaller for the trip: the thousands of plain houses are put in order, neighbor by neighbor, so each is a short step from the last.
-function packed() {
-  const D = JSON.parse(gunzipSync(fs.readFileSync(HOME + 'city.gz'))), R = [], walk = (x, y) => { let n = 1 << 16, r = 0; for (let s = n >> 1; s; s >>= 1) { const a = x & s ? 1 : 0, b = y & s ? 1 : 0; r += s * s * ((3 * a) ^ b); if (!b) { if (a) { x = n - 1 - x; y = n - 1 - y; } [x, y] = [y, x]; } } return r; };
-  for (let i = 0; i < D.far.length; i += 6) R.push(D.far.slice(i, i + 6));
-  R.sort((a, b) => walk(a[0] + 32768, a[1] + 32768) - walk(b[0] + 32768, b[1] + 32768));
-  D.far = [0, 1, 2, 3, 4, 5].map(c => R.map((r, i) => c < 2 ? r[c] - (i ? R[i - 1][c] : 0) : r[c]));
-  return gzipSync(JSON.stringify(D), { level: 9 });
-}
-const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(([r, f]) => [r, keep(r + '.js', small(read(f)))])) };
-const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small([FACTS, ...PARTS.map(f => f.endsWith('/history.js') ? read(f).replace(/,\s*from:\[[\s\S]*?\]\}/g, '}') : read(f)), 'start();'].join('\n'))); // the sources of the histories stay in the repo, the page doesn't show them
-fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY: BY_CITY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
+// ---- the simulator ----  src/ is the engine, and the city it shows is a folder of its own: see city.mjs
+const HOME = 'cities/tulsa/', { CITY, FILES, FONT, three, app, keep } = makeCity(HOME, OUT, { REPO, BY: BY_CITY, page: counted });
+fs.mkdirSync(OUT + 'sound');
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
 fs.writeFileSync(OUT + '_headers', '/*\n' + Object.entries(SAFE).map(h => `  ${h.join(': ')}\n`).join('') + '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview

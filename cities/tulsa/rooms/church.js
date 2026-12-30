@@ -230,3 +230,10 @@ INNER.church=[{n:'The foyer',s:'Under the tower',eye:E_('cfoyer'),pan:.006,x:'Yo
  {n:'The windows',s:'Eleven of them, leaded glass',eye:E_('cglass'),pan:.012,x:'The real designs come from two flowers: the torch lily, and the coreopsis, which will bloom in the driest dirt you\u2019ve got. Come by late in the day, when the sun is out west, and the color lands on the seats.'},
  {n:'From the pulpit',s:'Where every line leads',eye:E_('cpulpit'),pan:.012,x:'The whole room was drawn to point right here. So, no pressure.'},
  {n:'The balcony',s:'Best seat in the house',eye:E_('cbalc'),pan:.018,x:'The organ has 4,355 pipes. The ones you can see are just the front row.'}];
+// ---------- signs inside ----------
+// in the church the two best rooms aren't in sight from the door, so signs lead to them
+function churchSigns(){const C=(a,b,z=CHG)=>[...chW(a,b),z],T=[C(20.9,15.4),C(8,15.4),C(.3,15.1)];
+  for(const[t,q,when,pts,look_]of[['Sanctuary',C(21.1,15.4,5.35),()=>eye.x>chW(20.9,0)[0],[C(22.6,15.4),...T,C(.2,12.9),C(-2.4,12.75),C(-7.4,12.7,2.5),C(-4.2,9.9,2.3)],[7,0]],['Sanctuary',C(.3,13.7,5.35),()=>eye.x<chW(20.9,0)[0]&&eye.z<4.5&&chWall(...chL(eye.x,eye.y))<0,[C(.3,15.1),C(.2,12.9),C(-2.4,12.75),C(-7.4,12.7,2.5),C(-4.2,9.9,2.3)],[7,0]],['Balcony',C(11.6,18.1,4.9),()=>eye.x<chW(20.9,0)[0]&&eye.z<4.5&&chWall(...chL(eye.x,eye.y))<0,[C(13.4,15.8),C(13.3,18.1),C(5.0,18.1,CUPZ),C(.3,16,CUPZ),C(.2,13,6.4)],[4,-2]]]){const b=document.createElement('button');b.className='lab sign';b.textContent=t;b.setAttribute('aria-label',t+', Boston Avenue Church');b.onclick=()=>{seq=null;user();hint('');const l=chW(...look_);follow(0,pts.map(p=>[...p]),()=>{eg.a=near2(eg.a,Math.atan2(l[0]-eg.x,l[1]-eg.y));eg.p=.12})};$('labs').append(b);labs.push({b,sg:'ex',v:'church',when,x:q[0],y:q[1],z:q[2],w:0})}}
+CARD.church.signs=churchSigns;
+// ---------- what the spot you are on is called ----------
+CARD.church.zone=()=>{const[a,b]=chL(eye.x,eye.y);return b>19.3?'Foyer':a>20.9?'Long hall':chWall(a,b)>-.1?eye.z>4.5?'Balcony':'Sanctuary':'Lobby'};

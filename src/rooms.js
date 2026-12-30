@@ -23,7 +23,7 @@ const fetchRoom=(k,again='')=>new Promise((ok,no)=>{const s=document.createEleme
 const got_=new Set();
 async function openRoom(k){const r=ROOMS[k];for(const q of r.needs||[])if(!ROOMS[q].ok)await openRoom(q);const f=r.file||k;if(!got_.has(f)){await fetchRoom(f);got_.add(f)}
   if(!r.built){for(const f of r.up()){await freeMoment();await f();for(const g of r.what())if(g)g.visible=false}r.built=true}
-  await warmRoom(k);r.ok=true;r.seen=roomTick;if(k==='folk'){folkG.visible=true;shadowAt=null}if(r.shades)shadowAt=null}
+  await warmRoom(k);r.ok=true;CARD[k]?.signs?.();r.seen=roomTick;if(k==='folk'){folkG.visible=true;shadowAt=null}if(r.shades)shadowAt=null}
 // its materials are prepared by the graphics chip on the side, then each piece is drawn once, very small
 async function warmRoom(k){const r=ROOMS[k],groups=r.what(),t=tiny();R.setRenderTarget(t);const made=groups.map(g=>R.compileAsync(g,camera,scene));R.setRenderTarget(null);await Promise.all(made);
   const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o);if(o.castShadow)o.customDepthMaterial=o.userData.depth||landShadow()});

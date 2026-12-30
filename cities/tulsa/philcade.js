@@ -27,19 +27,15 @@ const undFoot=(x,y,h)=>{const t=roomReady('phc')?tunFoot(x,y,h):undefined;return
 const pcIn=(x,y)=>{const[u,v]=phL(x,y);return v<-42.6&&u>PCE[0]+.1},phAt=(x,y)=>phL(x,y)[1]>-27.5?'phil':'phc';
 const PCSPOT=(u,v,a,p,z=0)=>{const q=phW(u,v);return{x:q[0],y:q[1],z:z+pcLift()-land(q[0],q[1]),a:PHE+a,p,in:v>-27.5?'phil':'phc'}};     // a: 0 east, a quarter turn is south
 const PCSPOTS={parc:()=>PCSPOT(PCD,-44.6,1.5708,.06),pgold:()=>PCSPOT(PCD,-58,1.5708,.55),pcross:()=>PCSPOT(PCD,-67.2,1.5708,.13),plook:()=>PCSPOT(24.4,-77.5,Math.PI,.52),plift:()=>PCSPOT(PCD,-73.2,1.5708,.03),pdown:()=>PCSPOT(PCD+1.2,-49.5,Math.PI,-.10),ptun:()=>PCSPOT(UGX,-38,-1.5708,.02,UGF),pmid:()=>PCSPOT(UGX,-29.6,-1.5708,.03,UGF)};
-const pcZone=()=>{const[u,v]=phL(eye.x,eye.y),z=eye.z+land(eye.x,eye.y)-pcLift();return z<UGF+.5?v<-15&&v>-40?'Under 5th Street':'The tunnel':z<-.2?'Tunnel stairs':u<18.4&&v>-60?'Tunnel stairs':v>-45?'5th Street doors':v>-75.4?'The arcade':u<4.4?'Boston Avenue doors':'Elevator hall'};
 function phcStep(){const p=camera.position,[u,v]=phL(p.x,-p.z),ok=ROOMS.phc.ok,here=mode==='street'?eye.in:0;phc.near=Math.hypot(Math.max(0,-.4-u,u-41.5),Math.max(0,v+40,-86.3-v),p.y*.6);phc.inside=here==='phc';if(!ok){if(here==='phil'&&!ROOMS.phc.soon)headFor('phc');return}
   const low=here==='phil'&&(u>12&&u<27&&v<-1.5||p.y+U.uLc.value-pcLift()<1.2);pcG.visible=!ROOMS.phc.cold||phc.near<400;pcI.visible=phc.inside||phc.near<30&&(v>-41&&Math.abs(u-PCD)<16||u<.5&&Math.abs(v-PCX)<16);pcU.visible=low||phc.inside&&(v>-56||u<18.5);pcTick()}
-// the tunnel: a sign over each arch walks you down, under the street, and up into the other building
-function tunnelSigns(){const L=(u,v,z)=>{const q=phW(u,v);return[...q,z+pcLift()-land(...q)]},e=i=>UGS-(UGN[i]-1)*UGT,T=[L(20.0,UGA[0],phLift()),L(17.3,UGA[0],phLift()),L(e(0)-.1,UGA[0],UGF),L(UGX,UGA[0],UGF),L(UGX,-20,UGF),L(UGX,-34,UGF),L(UGX,UGA[1],UGF),L(e(1)-.1,UGA[1],UGF),L(17.3,UGA[1],0),L(PCD,UGA[1],0)];
-  for(const i of[0,1]){const b=document.createElement('button');b.className='lab sign';b.textContent=i?'Tunnel to the Philtower':'Tunnel to the Philcade';b.onclick=()=>{seq=null;user();hint('');follow(0,(i?[...T].reverse():T).map(p=>[...p]),()=>{eg.a=near2(eg.a,PHE+(i?-Math.PI/2+1.9:Math.PI/2));eg.p=.12;hint(i?'You came up in the Philtower. The lobby is around the corner.':'You came up in the Philcade. Look up.',7000)})};$('labs').append(b);const q=L(18.3,UGA[i],i?3.3:phLift()+3.05);labs.push({b,sg:'ex',v:i?'phc':'phil',x:q[0],y:q[1],z:q[2],w:0,when:()=>{const[u,v]=phL(eye.x,eye.y);return roomReady('phc')&&eye.z+land(eye.x,eye.y)-pcLift()>-.3&&Math.abs(v-UGA[i])<(i?26:9)&&u>17.5&&(i||v<-1)}})}}
 
 // ---------- what it hands the city ----------  see src/cards.js for what each line means
 card('phc',{
  rooms:{phc:{needs:['kit'],r:340,far:480,up:()=>[...pcSteps],what:()=>[pcG,pcI,pcU]}},
  door:()=>({n:'Philcade',k:'parc',p:phW(PCD,-37),a:PHE-Math.PI/2,far:phW(PCD,-34),way:[phW(PCD,-39.6),phW(PCD,-42.6),phW(PCD,-45.2)],tag:[...phW(PCD,-40.6),3.3],ex:[...phW(PCD,-43.1),2.95]}),
  dir:{s:'Office building and arcade, 501 South Boston Avenue',x:'The way in is the carved doorway in the middle of the 5th Street side, under the lantern. There\u2019s another one on Boston Avenue. The real building is closed to visitors right now, so go ahead and use ours.',at:'5th Street doors',inn:'The arcade. Look up. The elevators are at the far end, and the stairs on the right go down to the tunnel.',out:'Outside the front doors, on 5th Street.'},
- face:()=>[PHE+Math.PI/2,.12],spots:PCSPOTS,flat:()=>[padBox(phL,-.4,41.5,-86.3,-40),phW(20.55,-37),5,14],hole:PCHOLE,signs:tunnelSigns,
- stand:(x,y)=>{const f=phcFoot(x,y);if(f!==undefined)return f!==null&&[f,pcIn(x,y)&&'phc']},foot:undFoot,slopes:1,zone:pcZone,
+ face:()=>[PHE+Math.PI/2,.12],spots:PCSPOTS,flat:()=>[padBox(phL,-.4,41.5,-86.3,-40),phW(20.55,-37),5,14],hole:PCHOLE,
+ stand:(x,y)=>{const f=phcFoot(x,y);if(f!==undefined)return f!==null&&[f,pcIn(x,y)&&'phc']},foot:undFoot,slopes:1,
  step:phcStep,ride:()=>[pcI,pcU],glow:.30,
  afoot:{'Philcade':()=>[...phW(PCD+(W/Hh<.8?1.5:4.5),W/Hh<.8?-22.5:-24.5),0,...phW(PCD,-40),W/Hh<.8?.24:.17]},});

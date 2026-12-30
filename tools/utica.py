@@ -1,4 +1,4 @@
-"""Utica Square's buildings and trees, from what tools/area.py gathered. Writes data/utica.json, which src/rooms/salt.js and tools/pack.py read.
+"""Utica Square's buildings and trees, from what tools/area.py gathered. Writes data/utica.json, which cities/tulsa/rooms/salt.js and tools/pack.py read.
   python3 tools/utica.py FOLDER"""
 import json,sys
 import numpy as np, shapely

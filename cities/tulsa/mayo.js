@@ -161,16 +161,14 @@ function mayoFront(scene){const K=bdKit(myW,MYU,MYV),{qd,fr,bx,lathe,G}=K,k=MO,H
   for(let i=0;i<9;i++)if(i!==4)flood(...myW(-20+i*5,-D1-1.2),[1,.74,.42],7,.34);for(let i=0;i<8;i++)flood(...myW(-HS-D1-1.2,2+i*6),[1,.74,.42],7,.30)}
 // every frame: is it near, and is anyone in it
 function mayoStep(dt){const p=camera.position,[a,b]=myL(p.x,-p.z);mayo.near=Math.hypot(a,b);mayo.inside=mode==='street'&&eye.in==='mayo';const on=ROOMS.mayo.ok&&(mayo.inside||b<1.5&&b>-42&&Math.abs(a)<26);mayoDoor.visible=!on;if(mayoG)mayoG.visible=on;if(on)mayoRoomStep(a,p.y,b)}
-// at the Mayo, one sign over the stair takes you up to the mezzanine, and back down
-function mayoSigns(){const M=(a,b,z)=>[...myW(a,b),z],T=[M(0,37.6,MYF),M(0,42.8,MYLD),M(-5.9,42.8,MYZ),M(-5.9,44.6,MYZ),M(-2.7,44.5,MYZ)];for(const up of[0,1]){const b=document.createElement('button');b.className='lab sign';b.textContent=up?'Downstairs':'Mezzanine';b.setAttribute('aria-label',(up?'Downstairs':'Up to the mezzanine')+', Mayo Hotel');b.onclick=()=>{seq=null;user();hint('');const l=myW(...(up?[0,20]:[1.5,14]));follow(0,(up?[...T].reverse():T).map(p=>[...p]),()=>{eg.a=near2(eg.a,Math.atan2(l[0]-eg.x,l[1]-eg.y));eg.p=up?.08:-.13})};$('labs').append(b);const q=up?M(-5.4,42.9,MYZ+1.5):M(0,42.6,MYLD+2.1);labs.push({b,sg:'ex',v:'mayo',when:()=>eye.z>MYZ-.3===!!up,x:q[0],y:q[1],z:q[2],w:0})}}
 
 // ---------- what it hands the city ----------  see src/cards.js for what each line means
 card('mayo',{
  rooms:{mayo:{up:()=>[()=>mayoInside(scene)],what:()=>[mayoG]}},
  door:()=>({n:'Mayo Hotel',k:'mhall',p:myW(-.55,-7),a:MYE+Math.PI,far:myW(-1,-12.5),way:[[...myW(-.55,-1.6),0],[...myW(-.5,2.3),.02]],tag:[...myW(0,-3.2),3.0],ex:[...myW(-.5,.7),2.35]}),
  dir:{s:'Hotel and residences, 115 West 5th Street',x:'The rose bronze doors are on 5th Street, under the arched iron canopy.',at:'Front doors, 5th Street',inn:'Up four steps to the hall. The lobby is straight ahead, and the stair at the far end goes up to the mezzanine.',out:'Outside the front doors, on 5th Street.'},
- face:()=>[MYE,.16],spots:MYSPOTS,flat:()=>[padBox(myL,-23,22,-3,48),myW(0,-5),12,16],hole:MHOLE,signs:mayoSigns,
+ face:()=>[MYE,.16],spots:MYSPOTS,flat:()=>[padBox(myL,-23,22,-3,48),myW(0,-5),12,16],hole:MHOLE,
  stand:(x,y)=>{const f=mayoFoot(x,y,eg.z);if(f!==undefined)return f!==null&&[f,myL(x,y)[1]>.35&&'mayo']},foot:mayoFoot,
- zone:()=>{const b=myL(eye.x,eye.y)[1];return eye.z>MYZ-.3?'Mezzanine':eye.z>MYF+.4?'The stair':b<3.9?'5th Street doors':b<15.3?'Entrance hall':'Lobby'},
+ 
  step:mayoStep,ride:()=>[mayoG],closed:()=>mayo.inside&&[mayoG],
  afoot:{'Mayo Hotel':()=>[...myW(-6,-22),0,...myW(0,0),.20]},});

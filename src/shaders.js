@@ -15,7 +15,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i)
 // which city blocks still have power: blocks drop one at a time
 float pw(vec2 p){if(uPw>.995)return 1.;vec2 g=floor(vec2(p.x*.9191-p.y*.3940,p.x*.3940+p.y*.9191)/118.);return step(h1(g+3.7),uPw)+.012;}
 float pwS(float k){if(uPw>.995)return 1.;return step(h1(vec2(k*1.7,k*.31+2.)),uPw);}
-// a July sunset over Tulsa: red at the ground, gold over it, then peach, mauve and slate blue
+// a July sunset, matched to photos from Tulsa: red at the ground, gold over it, then peach, mauve and slate blue
 vec3 dusk(float y){vec3 a=mix(mix(vec3(.78,.25,.055),vec3(.70,.085,.035),uRed),mix(vec3(.98,.40,.085),vec3(.86,.25,.045),uRed),smoothstep(0.,.05,y));a=mix(a,mix(vec3(.72,.34,.20),vec3(.60,.19,.145),uRed),smoothstep(.04,.125,y));a=mix(a,mix(vec3(.34,.29,.35),vec3(.27,.135,.235),uRed),smoothstep(.10,.24,y));return mix(a,uZen*mix(1.25,1.0,uRed)+vec3(.012,.0,.02)*uRed,smoothstep(.19,.46,y));}
 vec3 skyc(vec3 d){float y=max(d.y,0.);float az=dot(normalize(d.xz+1e-5),normalize(uSun.xz+1e-5))*.5+.5;vec3 c=mix(mix(uAnti,uHor,smoothstep(.12,.92,az)),uZen,1.-exp(-y*3.4));float s=max(dot(d,uSun),0.);
  if(uSet>.002)c=mix(c,dusk(y)*(1.-.45*uRed*uN),uSet*(.10+.90*smoothstep(.30,1.,az)));
@@ -200,7 +200,7 @@ void wetG(inout vec3 c,inout vec3 gl,vec3 V,float D,float pud){if(uWet<.01)retur
  g+=(vec2(vn(p*1.4+uT*1.3),vn(p*1.4-uT*1.1))-.5)*.055*(1.-.55*pd)*(1.+min(length(uWind)/30.,1.))/(1.+D*.022);RB=1.;vec3 n=normalize(vec3(g.x,1.,g.y));vec3 R=reflect(-V,n);R.y=abs(R.y);float F=.03+.90*pow(1.-max(dot(V,n),0.),4.2);
  c*=1.-.52*film;vec3 rf=cityR(vW+vec3(0.,.25,0.),normalize(R+vec3(0.,.012,0.)));vec2 aw=normalize(-V.xz);
  vec3 st=(streetL(p+aw*7.,1.)+streetL(p+aw*15.,2.)*.8+streetL(p+aw*28.,2.)*.55)*.34;gl+=(rf*F*mix(.34*smoothstep(.35,1.,uWet),1.,pd)*smoothstep(.02,.5,uWet)+st*(.10+.9*F)*mix(.5,1.,pd)*1.5+uFlA*F*1.2)*film;}`;
-// the ice at the BOK Center is below the street, so from inside it the ground over it is left out
+// an arena's floor can be below the street, so from inside it the ground over it is left out
 const SUNK='if(uIn>.5&&dot(vW.xz-vec2(-531.,-19.),vW.xz-vec2(-531.,-19.))<4600.)discard;';
 // for depth, the bare ground counts as a foot lower than it is drawn. Streets, lots and lawns are cut up differently from it, and this way it never shows through them
 const GROUND={vp:'{vec4 q=projectionMatrix*vec4(mvPosition.xy,mvPosition.z*(1.+.3/max(1.2,cameraPosition.y-wp.y)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}',fd:ROT+WET,color:SUNK+`float d=length(vW.xz);float a=vn(vW.xz*.021),b=vn(vW.xz*.35),e=vn(vW.xz*2.7);float t=smoothstep(900.,1900.,d+260.*vn(vW.xz*.004));

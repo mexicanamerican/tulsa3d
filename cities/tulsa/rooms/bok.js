@@ -197,3 +197,5 @@ INNER.bok=[
  {n:'Lower seats',s:'Home of the Tulsa Oilers',eye:E_('seats'),pan:.03,x:'About 17,000 people fit in here for hockey. The scoreboard is showing the game on the ice below.'},
  {n:'On the ice',s:'Event floor',eye:E_('ice'),pan:.06,x:'The floor sits below street level, so you walked in near the top of the lower seats.'},
  {n:'Upper deck',s:'The highest seats',eye:E_('upper'),pan:.03,x:'From up here you can see the whole bowl and the lighting over the ice.'}];
+// ---------- what the spot you are on is called ----------
+CARD.bok.zone=()=>eye.z<-8.5?'Ice':eye.z>10?'Upper deck':eye.z>6?'Balcony level':eye.z>.2?'Lobby and concourse':'Lower seats';

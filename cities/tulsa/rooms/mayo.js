@@ -222,3 +222,9 @@ INNER.mayo=[{n:'The hall',s:'Up four steps',eye:E_('mhall'),pan:.008,x:'You came
  {n:'The stair',s:'Made for an entrance',eye:E_('mstair'),pan:.010,x:'It was rebuilt to match the original. You can go left or you can go right, and you end up in the same place, so don\u2019t overthink it. Go ahead and climb it.'},
  {n:'The landing',s:'Halfway up',eye:E_('mland'),pan:.010,x:'Babe Ruth, Mae West, Charlie Chaplin and President Kennedy all stayed at this hotel. Take a second. Everybody looks good from up here.'},
  {n:'The mezzanine',s:'Top of the stair',eye:E_('mmezz'),pan:.018,x:'The hotel closed in 1981 and sat empty for most of thirty years. The Snyder family paid $250,000 for it in 2001, then spent $42 million finding out what they\u2019d bought. It reopened in 2009.'}];
+// ---------- signs inside ----------
+// at the Mayo, one sign over the stair takes you up to the mezzanine, and back down
+function mayoSigns(){const M=(a,b,z)=>[...myW(a,b),z],T=[M(0,37.6,MYF),M(0,42.8,MYLD),M(-5.9,42.8,MYZ),M(-5.9,44.6,MYZ),M(-2.7,44.5,MYZ)];for(const up of[0,1]){const b=document.createElement('button');b.className='lab sign';b.textContent=up?'Downstairs':'Mezzanine';b.setAttribute('aria-label',(up?'Downstairs':'Up to the mezzanine')+', Mayo Hotel');b.onclick=()=>{seq=null;user();hint('');const l=myW(...(up?[0,20]:[1.5,14]));follow(0,(up?[...T].reverse():T).map(p=>[...p]),()=>{eg.a=near2(eg.a,Math.atan2(l[0]-eg.x,l[1]-eg.y));eg.p=up?.08:-.13})};$('labs').append(b);const q=up?M(-5.4,42.9,MYZ+1.5):M(0,42.6,MYLD+2.1);labs.push({b,sg:'ex',v:'mayo',when:()=>eye.z>MYZ-.3===!!up,x:q[0],y:q[1],z:q[2],w:0})}}
+CARD.mayo.signs=mayoSigns;
+// ---------- what the spot you are on is called ----------
+CARD.mayo.zone=()=>{const b=myL(eye.x,eye.y)[1];return eye.z>MYZ-.3?'Mezzanine':eye.z>MYF+.4?'The stair':b<3.9?'5th Street doors':b<15.3?'Entrance hall':'Lobby'};

@@ -246,3 +246,5 @@ INNER.phil=[{n:'The lobby',s:'150 feet long, 20 wide',eye:E_('phall'),pan:.008,x
  {n:'The elevators',s:'North wall',eye:E_('pelev'),pan:.03,x:'The WP on the doors is Waite Phillips. Operators ran the cars by hand until the 1950s.'},
  {n:'5th Street hall',s:'The other way out',eye:()=>PSPOT(20.9,-5.6,1.98,-.02),pan:.01,x:'The Philcade, his other building, is right across the street. An 80-foot tunnel under the pavement joins the two. The stairs are through that arch, and yes, you can go.'},
  {n:'The clock',s:'East end',eye:E_('pclock'),pan:.004,x:'It carries the year the building opened, 1928. This one is keeping real Tulsa time, so if you\u2019re late, you\u2019re late.'}];
+// ---------- what the spot you are on is called ----------
+CARD.phil.zone=()=>{if(eye.z+land(eye.x,eye.y)<phLift()+pcLift()-.35)return pcZone();const[u,v]=phL(eye.x,eye.y);return v<-3?'5th Street hall':v>2.8?'Marble stair':u<PB0?'Boston Avenue doors':u>32?'Clock':'Lobby'};

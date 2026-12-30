@@ -43,26 +43,31 @@ Open the address it prints. The simulator is at `/city/`, and every place has it
 
 ## Where things are
 
+`src/` is the engine: any city. `cities/tulsa/` is Tulsa: its map, its buildings, its stories and the words on the page. The engine never names a building. Each place hands it a card that says how the place is built, where its door is and what's underfoot, and [`src/cards.js`](src/cards.js) lists everything a card can say. `tests/bare.py` opens a city with only a map and a name, to keep it that way.
+
 | | |
 | --- | --- |
-| `src/recipes.js` | What each building looks like. Most contributions land here. |
-| `src/history.js` | The story each place tells when you get there, with sources |
-| `src/city.js`, `src/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
+| `cities/tulsa/heroes.js` | What each building looks like. Most contributions land here. |
+| `cities/tulsa/history.js` | The story each place tells when you get there, with sources |
+| `src/city.js`, `cities/tulsa/landmarks.js` | Streets, trees and traffic, and the buildings modeled by hand |
 | `src/cars.js`, `src/street.js` | the sedan, SUV and pickup, drawn from numbers, and the trees, signals and signs along the curb |
 | `src/people.js`, `src/rooms/folk.js`, `tools/folk` | the people on foot, where they go and how they are drawn, and the one in the Tulsa flag shirt you can follow |
-| `src/rooms/fans.js`, `src/moves.bin`, `tools/folk/moves.py`, `tools/folk/band.py` | the band at Cain's and the crowds: dancing and clapping in time with the song at Cain's, in the seats at the BOK Center, and the hockey players there. The movements were recorded from real people |
-| `src/pythian.js`, `src/rooms/pyt.js` | the Pythian Building: the terra cotta fronts, the tiled lobby, the stair and the balcony |
-| `src/philcade.js`, `src/rooms/phc.js` | the Philcade: the carved street fronts, the gold arcade, and the tunnel to the Philtower |
-| `src/philbrook.js`, `src/rooms/phb.js` | Philbrook Museum of Art: the hill, the villa, the gardens and the rooms you can walk into |
-| `src/arena.js`, `src/cains.js`, `src/philtower.js`, `src/bluedome.js`, `src/church.js`, `src/mayo.js`, `src/depot.js`, `src/salt.js` | The outsides, doors and floors of the BOK Center, Cain's Ballroom, the Philtower, the Blue Dome, Boston Avenue Church, the Mayo Hotel, Union Depot and Salt Yoga at Utica Square |
-| `src/rooms/`, `src/rooms.js` | Their insides, one file each, fetched when you come near one, and let go again after you leave |
-| `src/live.js`, `src/storm.js`, `src/clock.js` | Real time, sun and weather, the 2023 Father's Day storm, the Centennial Clock |
+| `cities/tulsa/rooms/fans.js`, `src/moves.bin`, `tools/folk/moves.py`, `tools/folk/band.py` | the band at Cain's and the crowds: dancing and clapping in time with the song at Cain's, in the seats at the BOK Center, and the hockey players there. The movements were recorded from real people |
+| `cities/tulsa/pythian.js`, `cities/tulsa/rooms/pyt.js` | the Pythian Building: the terra cotta fronts, the tiled lobby, the stair and the balcony |
+| `cities/tulsa/philcade.js`, `cities/tulsa/rooms/phc.js` | the Philcade: the carved street fronts, the gold arcade, and the tunnel to the Philtower |
+| `cities/tulsa/philbrook.js`, `cities/tulsa/rooms/phb.js` | Philbrook Museum of Art: the hill, the villa, the gardens and the rooms you can walk into |
+| `cities/tulsa/arena.js`, `cities/tulsa/cains.js`, `cities/tulsa/philtower.js`, `cities/tulsa/bluedome.js`, `cities/tulsa/church.js`, `cities/tulsa/mayo.js`, `cities/tulsa/depot.js`, `cities/tulsa/salt.js` | The outsides, doors and floors of the BOK Center, Cain's Ballroom, the Philtower, the Blue Dome, Boston Avenue Church, the Mayo Hotel, Union Depot and Salt Yoga at Utica Square |
+| `cities/tulsa/rooms/`, `src/rooms.js` | Their insides, one file each, fetched when you come near one, and let go again after you leave |
+| `src/live.js`, `src/storm.js`, `cities/tulsa/clock.js` | Real time, sun and weather, the 2023 Father's Day storm, the Centennial Clock |
 | `src/shaders.js` | Windows, reflections, water and sky |
+| `src/cards.js`, `city.mjs` | What a city can bring, and how its folder becomes a page |
+| `cities/tulsa/city.json`, `cities/tulsa/page.html` | Tulsa's name, place, time zone and weather station, and the words around the city |
+| `src/walls.js`, `src/trims.js` | What ordinary walls are made of, and what a recipe can add to them |
 | `src/app.js` | Camera, controls and the interface |
 | `site/` | The landing page |
 | `tools/` | Turns OpenStreetMap data and a USGS laser scan into the city, buildings and hills alike |
 | `src/flight.js` | Every takeoff, flight and landing: one planned path over the real rooftops and down the open streets |
-| `src/guthrie.js`, `site/music/` | Guthrie Green's stage and light show, and the [real recordings](docs/music.md) you hear there and at Cain's |
+| `cities/tulsa/guthrie.js`, `site/music/` | Guthrie Green's stage and light show, and the [real recordings](docs/music.md) you hear there and at Cain's |
 | `worker.js`, `photos.js`, `review.html` | Serves the site on Cloudflare, fetches the weather, and takes in photos sent by phone. [How it's set up](docs/hosting.md). |
 
 `npm run build` writes everything to `public/`. `npm test` checks both pages at phone and laptop sizes.

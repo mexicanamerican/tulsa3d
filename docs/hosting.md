@@ -35,7 +35,7 @@ Reading a photo takes about 270 neurons. The first 10,000 a day are free, which 
 
 The city opens first, with about 810 KB to download. Everything else comes later, when it can't get in the way:
 
-- **Rooms** (`src/rooms/`) are fetched and set up in small steps after the city is on screen, and wait while the camera is moving. The one you are headed for goes first. A new room adds nothing to the opening.
+- **Rooms** (`cities/tulsa/rooms/`) are fetched and set up in small steps after the city is on screen, and wait while the camera is moving. The one you are headed for goes first. A new room adds nothing to the opening.
 - **Storm recordings** are fetched the first time a storm is heard. Songs, when you get near a stage.
 - **Files in `/f/`** have a fingerprint in their name and are kept by the browser for good, so a return visit fetches only what changed. The front page collects the city's files in the background.
 

@@ -292,3 +292,6 @@ INNER.pyt=[{n:'The Boulder hall',s:'In from the street',eye:E_('yhall'),pan:.006
  {n:'The stair',s:'East end',eye:E_('ystair'),pan:.006,x:'A stair this grand, and all it does is go up one level and stop. The plan was ten more floors, with a hotel in them. Climb it anyway. The elevators are under the balcony if you\u2019re not feeling it.'},
  {n:'The balcony',s:'Best view in the house',eye:E_('ybalc'),pan:.008,x:'When the work stopped at three floors, they left the tops of the columns ready up on the roof, in case somebody wanted to come back and add the other ten. Nobody has. The offer stands.'},
  {n:'The 5th Street hall',s:'The other way out',eye:E_('y5th'),pan:.005,w:14,x:'J. M. Gillette and H. C. Tyrrell broke ground in 1929, which turned out to be a rough year to start anything. The Knights of Pythias bought the place and finished the job. The tile, the beams and the lamps come from photos. The shop windows, and which door goes where, are our best guess.'}];
+// ---------- what the spot you are on is called ----------
+const pyZone=()=>{const[u,v]=pyL(eye.x,eye.y);return eye.z>2.6?'The balcony':eye.z>.1?'The stair':u<3?'Boulder Avenue doors':v<3.4?'5th Street doors':u<18.6?'Boulder hall':v<PYT[0]?'5th Street hall':'The crossing'};
+CARD.pyt.zone=pyZone;

@@ -24,7 +24,6 @@ function pyFoot(x,y,z=0){const[u,v]=pyL(x,y),a=Math.abs(v-PYY),b=Math.abs(u-PYX)
 const pyIn=(x,y)=>{const[u,v]=pyL(x,y);return u>.95&&v>1.4};
 const PYSPOT=(u,v,z,tu,tv,p)=>{const w=pyW(u,v),l=pyW(tu,tv);return{x:w[0],y:w[1],z,a:Math.atan2(l[0]-w[0],l[1]-w[1]),p,in:'pyt'}};
 const PYSPOTS={yhall:()=>PYSPOT(3.4,PYY,0,20,PYY,.08),yfloor:()=>PYSPOT(8.6,PYY,0,20,PYY,-.34),ybeam:()=>PYSPOT(5.2,PYY-.5,0,20,PYY,.42),ysky:()=>PYSPOT(20.6,20.3,0,27.4,23.4,.50),ystair:()=>PYSPOT(22.6,21.7,0,30,21.2,.10),ybalc:()=>PYSPOT(PYX,24.95,PYZ,PYX,6,-.20),y5th:()=>PYSPOT(PYX,16.4,0,PYX,2,.10)};
-const pyZone=()=>{const[u,v]=pyL(eye.x,eye.y);return eye.z>2.6?'The balcony':eye.z>.1?'The stair':u<3?'Boulder Avenue doors':v<3.4?'5th Street doors':u<18.6?'Boulder hall':v<PYT[0]?'5th Street hall':'The crossing'};
 function pytStep(){const p=camera.position,[u,v]=pyL(p.x,-p.z);pyt.near=Math.hypot(Math.max(0,-u,u-PYL),Math.max(0,-v,v-PYN),p.y*.6);pyt.inside=mode==='street'&&eye.in==='pyt';if(!ROOMS.pyt.ok)return;
   pyG.visible=!ROOMS.pyt.cold||pyt.near<400;pyI.visible=pyt.inside||pyt.near<30&&(u<.6&&Math.abs(v-PYY)<16||v<.6&&Math.abs(u-PYX)<13);pyTick(u,v)}
 
@@ -34,6 +33,6 @@ card('pyt',{
  door:()=>({n:'Pythian Building',k:'yhall',p:pyW(-2.6,PYY-1.02),a:PYE-Math.PI/2,far:pyW(-6.4,PYY-1.02),way:[pyW(-.9,PYY-1.02),pyW(1.9,PYY-1.02),pyW(4.4,PYY)],tag:[...pyW(-.6,PYY),3.9],ex:[...pyW(1.3,PYY),2.85]}),
  dir:{s:'Office building, 423 South Boulder Avenue',x:'The doors are on the Boulder Avenue side, under the steel canopy. There\u2019s another way out on 5th Street. The real one is an office building, so ask before you wander in.',at:'Under the canopy, Boulder Avenue',inn:'Look down. Then look up. The stair is straight ahead.',out:'Outside the doors, on Boulder Avenue.'},
  face:()=>[PYE+Math.PI/2,.12],spots:PYSPOTS,flat:()=>[padBox(pyL,0,42.5,0,30.7),pyW(4,-2.5),9,13],hole:YHOLE,
- stand:(x,y)=>{const f=pyFoot(x,y,eg.z);if(f!==undefined)return f!==null&&[f,pyIn(x,y)&&'pyt']},foot:pyFoot,zone:pyZone,
+ stand:(x,y)=>{const f=pyFoot(x,y,eg.z);if(f!==undefined)return f!==null&&[f,pyIn(x,y)&&'pyt']},foot:pyFoot,
  step:pytStep,ride:()=>[pyI],closed:()=>pyt.inside&&[pyI],
  afoot:{'Pythian Building':()=>[...pyW(-17,27),0,...pyW(2,W/Hh<.8?17.5:14),W/Hh<.8?-.02:.13]},});

@@ -22,7 +22,7 @@ Only send photos and recordings you made yourself. Please don't send screenshots
 
 2. **Get it running.** See [Run it](README.md#run-it). You also need Python 3 with `pip install shapely`.
 
-3. **Add a recipe.** Open `src/recipes.js`, find `const HERO={`, and add a line starting with one space, then the ID:
+3. **Add a recipe.** Open `cities/tulsa/heroes.js`, find `Object.assign(HERO,{`, and add a line starting with one space, then the ID:
 
    ```js
     60965492:{k:0xa5705a,r:{bw:3.4,fh:3.7,ww:.50,wh:.54,n:2,gap:.4,tx:0,b:[5,3,0xcfc2a7,1],c:[1.6,0,0xd7cdb9]}},
@@ -64,11 +64,11 @@ Only send photos and recordings you made yourself. Please don't send screenshots
 
    Open `/city/`, find your building, and compare it with your photo in daylight and at night.
 
-5. **Send a pull request** with your photo next to a screenshot of your version. Include `src/city.gz`, `site/city.json` and `data/ids.json` if they changed.
+5. **Send a pull request** with your photo next to a screenshot of your version. Include `cities/tulsa/city.gz`, `site/city.json` and `data/ids.json` if they changed.
 
 ## Tell a building's story
 
-When you reach a place, a card tells a little of its history. They live in `src/history.js`, and adding one takes four lines:
+When you reach a place, a card tells a little of its history. They live in `cities/tulsa/history.js`, and adding one takes four lines:
 
 ```js
  'Philtower':{s:'1928, for oilman Waite Phillips',x:'Two to four short sentences.',

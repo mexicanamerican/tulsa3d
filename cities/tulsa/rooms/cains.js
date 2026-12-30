@@ -163,3 +163,5 @@ INNER.cains=[{n:'Foyer',s:"Cain's Ballroom",eye:E_('foyer'),pan:.02,x:'You came 
  {n:'In front of the stage',s:'East wall',eye:E_('front'),pan:.03,x:'The arched stage was once part of a bandshell. Red musical notes are painted on its ceiling. The band here is invented.'},
  {n:'On the stage',s:"The performer's view",eye:E_('stage'),pan:.04,x:'Bob Wills and the Texas Playboys made this their stage from 1935 to 1942. The walls carry portraits of musicians, stand-ins here.'},
  {n:'The balcony',s:'West end',eye:E_('balcony'),pan:.03,x:'The whole room from above, with the neon star and the mirror ball over the floor. The stair is on the south wall.'}];
+// ---------- what the spot you are on is called ----------
+CARD.cains.zone=()=>{const u=cl(eye.x,eye.y)[0];return u<H0?'Foyer':eye.z>2?'Balcony':u>SU-.3&&eye.z>1?'Stage':'Dance floor'};

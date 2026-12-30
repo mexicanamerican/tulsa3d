@@ -1,6 +1,6 @@
 // ---------- Philbrook, at 2727 South Rockford Road ----------
 // The second place outside downtown: Waite Phillips's villa of 1927 and its gardens, two and a half miles south. Like salt.js this is only what the city has to know before anyone goes there:
-// where it is, how its hill falls away to the creek, its trees, and where feet can go. Everything you see is in src/rooms/phb.js.
+// where it is, how its hill falls away to the creek, its trees, and where feet can go. Everything you see is in rooms/phb.js.
 // Levels and trees come from the 2017 laser scan (tools/philbrook.py), the plan from the Historic American Buildings Survey's measured drawings of 1992, which are in the public domain.
 // Positions in here: a runs east from the villa's garden front, b runs north from the middle of the garden, z up from the terrace floor, in metres.
 const VB0=[1841.2,-3211.7],vbW=(a,b)=>[VB0[0]+a,VB0[1]+b],vbL=(x,y)=>[x-VB0[0],y-VB0[1]],VBZ=-8.4;   // the terrace floor above the ground at 0,0
@@ -34,9 +34,6 @@ function vbStep(dt){const p=camera.position,[a,b]=vbL(p.x,-p.z);vb.near=Math.hyp
 const VBSPOTS={
  vhall:()=>VBSPOT(-20.1,0,.0,-12,0,.05),vgreat:()=>VBSPOT(-6.0,-6.6,0,-8.8,6,.03),vdance:()=>VBSPOT(-13.1,-16.9,0,-16.4,-25,-.12),vliving:()=>VBSPOT(-9.9,-10.3,.16,-3,-13.4,.02),vlib:()=>VBSPOT(-16.5,11.1,.16,-24,12.6,.03),
  vterrace:()=>VBSPOT(-.75,0,5.61,60,0,vbTall()?-.20:-.13),vpool:()=>VBSPOT(132.3,-5.4,vbH(132.3,-5.4),60,1,.02),vtemple:()=>VBSPOT(118.8,11.6,vbH(118.8,11.6),146,-1.5,.06),vsouth:()=>VBSPOT(VBAX,-46.8,-.85,VBAX,-160,-.09)};
-// what to call the spot you are standing on
-function vbZone(x,y){const[a,b]=vbL(x,y),h=eg.z+land(x,y)-VBZ,e=Math.abs(b);if(vbR0(a,-4.7,0)&&h>4)return'The balcony';if(vbIn(x,y))return h>4.5?'Upstairs':a<-14.9&&e<8.5?h>.7?'The stair':'Front hall':b<-15?'The dance floor':a<-14.9?'The library':a<-11.4?'The long hall':b<-8.5?'The living room':'Great Hall';
-  return a>-5&&a<5.6&&e<15?'The terrace':a>=5.6&&a<52&&e<13?'The garden':a>=52&&a<136&&e<24?'The pools':Math.hypot(a-145,b)<9?'The temple':b<-46&&Math.abs(a-VBAX)<14?'The south lawns':a<-21&&e<24?'The circle drive':'The grounds'}
 const vbR0=(v,a,b)=>v>=a&&v<=b;
 // in at the front door, around whichever side of the oval you are on
 const vbWay=()=>{const[a,b]=vbL(eg.x,eg.y),e=b>0?1:-1;return[...(a<-27?[vbAt(-26.2,e*7.6)]:[]),vbAt(-24.6,e*2.6),vbAt(-23.2,0),vbAt(-20.4,0,0),vbAt(-18.2,0,0)]};
@@ -49,5 +46,5 @@ card('phb',{
  face:()=>[Math.PI/2,.08],spots:VBSPOTS,land:vbLand,
  area:['Philbrook',(x,y)=>vbNear(x,y)],yard:(x,y)=>vbNear(x,y),within:(x,y)=>vbIn(x,y),stand:(x,y)=>{const f=vbFoot(x,y);return typeof f==='number'&&Math.abs(f-eg.z)<.95&&[f,vbIn(x,y)&&'phb']},foot:(x,y)=>vbFoot(x,y),slopes:1,
  hollow:(x,y)=>vbIns(...vbL(x,y))>-6,grove:()=>{const T=[];for(let i=0;i<VBT.length;i+=4){const w=vbAt(VBT[i],VBT[i+1],VBT[i+2]/10);T.push([w[0],w[1],VBT[i+3]/78,i*2.4%6.283,i*.37%1,w[2]-.1])}return T},
- zone:()=>vbZone(eye.x,eye.y),step:vbStep,draw:()=>vbDraw&&vbDraw(),ride:()=>[vbI],level:VBZ,
+ step:vbStep,draw:()=>vbDraw&&vbDraw(),ride:()=>[vbI],level:VBZ,
  afoot:{'Philbrook Museum of Art':()=>[...vbAt(vbTall()?-46.5:-43,vbTall()?-8:-10.5),...vbW(-21,1),vbTall()?.10:.07]},});

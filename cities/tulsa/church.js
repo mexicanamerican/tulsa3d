@@ -179,18 +179,15 @@ function churchOut(scene){const K=bdKit(chW,[1,0],[0,1]),{qd,fr,bx,lathe,vt,G}=K
   for(const[a,b,s]of[[3.5,27.5,.72],[-7.5,25.0,.78],[-16.8,18.2,.75]])treeList.push([...chW(a,b),s,a,.4])}
 // every frame: which side of the doors you are on
 function churchStep(){const p=camera.position,[a,b]=chL(p.x,-p.z);ch.near=Math.hypot(a-8,b);ch.inside=mode==='street'&&eye.in==='church';if(!churchG)return;churchG.visible=ROOMS.church.ok&&ch.inside;if(ch.inside)churchRoomStep(a,p.y,b)}
-// in the church the two best rooms aren't in sight from the door, so signs lead to them
-function churchSigns(){const C=(a,b,z=CHG)=>[...chW(a,b),z],T=[C(20.9,15.4),C(8,15.4),C(.3,15.1)];
-  for(const[t,q,when,pts,look_]of[['Sanctuary',C(21.1,15.4,5.35),()=>eye.x>chW(20.9,0)[0],[C(22.6,15.4),...T,C(.2,12.9),C(-2.4,12.75),C(-7.4,12.7,2.5),C(-4.2,9.9,2.3)],[7,0]],['Sanctuary',C(.3,13.7,5.35),()=>eye.x<chW(20.9,0)[0]&&eye.z<4.5&&chWall(...chL(eye.x,eye.y))<0,[C(.3,15.1),C(.2,12.9),C(-2.4,12.75),C(-7.4,12.7,2.5),C(-4.2,9.9,2.3)],[7,0]],['Balcony',C(11.6,18.1,4.9),()=>eye.x<chW(20.9,0)[0]&&eye.z<4.5&&chWall(...chL(eye.x,eye.y))<0,[C(13.4,15.8),C(13.3,18.1),C(5.0,18.1,CUPZ),C(.3,16,CUPZ),C(.2,13,6.4)],[4,-2]]]){const b=document.createElement('button');b.className='lab sign';b.textContent=t;b.setAttribute('aria-label',t+', Boston Avenue Church');b.onclick=()=>{seq=null;user();hint('');const l=chW(...look_);follow(0,pts.map(p=>[...p]),()=>{eg.a=near2(eg.a,Math.atan2(l[0]-eg.x,l[1]-eg.y));eg.p=.12})};$('labs').append(b);labs.push({b,sg:'ex',v:'church',when,x:q[0],y:q[1],z:q[2],w:0})}}
 
 // ---------- what it hands the city ----------  see src/cards.js for what each line means
 card('church',{
  rooms:{church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]}},
  door:()=>({n:'Boston Avenue Church',k:'cfoyer',p:chW(CTA,35.4),a:0,far:chW(CTA,37.6),way:[[...chW(CTA,34.6),0],[...chW(CTA,30),CHG],[...chW(CTA,27.4),CHG],[...chW(CTA,24.6),CHG]],tag:[...chW(CTA,27.6),5.7],ex:[...chW(CTA,26.7),5.0]}),
  dir:{s:'Methodist church, 1301 South Boston Avenue',x:'The main doors are at the top of the steps on 13th Street, under the tower. The middle one is open.',at:'Main doors, 13th Street',inn:'The foyer, under the tower. The long hall is straight ahead. For the sanctuary, take the first door on the right.',out:'Outside the main doors, on 13th Street.'},
- face:()=>[Math.PI,.12],spots:CHSPOTS,flat:()=>[padBox(chL,-19,62,-30,33),chW(24.5,38),14,34],signs:churchSigns,
+ face:()=>[Math.PI,.12],spots:CHSPOTS,flat:()=>[padBox(chL,-19,62,-30,33),chW(24.5,38),14,34],
  instead:{'Boston Avenue United Methodist Church':()=>{}},   // churchOut draws it
  stand:(x,y)=>{const f=chFoot(x,y,eg.z);if(f!==undefined)return f!==null&&[f,chIn(x,y)&&'church']},foot:chFoot,
- zone:()=>{const[a,b]=chL(eye.x,eye.y);return b>19.3?'Foyer':a>20.9?'Long hall':chWall(a,b)>-.1?eye.z>4.5?'Balcony':'Sanctuary':'Lobby'},
+ 
  step:churchStep,ride:()=>[churchG],closed:()=>ch.inside&&[churchG],
  afoot:{'Boston Avenue Church':()=>[...chW(7,99),0,...chW(22,20),W/Hh<.8?.40:.50]},});
