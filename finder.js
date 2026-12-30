@@ -44,7 +44,7 @@ export function locate({ where = '', osm = '', signs = [], numbers = [], at = nu
     if (osm && String(b.id) === String(osm)) { s += 3; why.push('picked on the front page'); }
     if (t > .6) { s += 3 * t; why.push(`they called it "${where}"`); }
     if (r && r.m > .6) { s += 2.6 * r.m; why.push(`a sign reads "${r.q.text}"`); }
-    if (at) { const d = near(b, at); if (d < 90) { s += 1.6 * Math.exp(-((d / 38) ** 2)); if (d < 40) why.push(`the phone was ${Math.round(d)} m away`); } if (b === seen) { s += 1.7; why.push('the phone was pointed at it'); } else if (d > 400 && s) s -= 1.5; }
+    if (at) { const d = near(b, at); if (d < 90) { s += 1.6 * Math.exp(-((d / 38) ** 2)); if (d < 40) why.push('the phone was close by'); } if (b === seen) { s += 1.7; why.push('the phone was pointed at it'); } else if (d > 400 && s) s -= 1.5; }
     return { b, s, why, told: t > .6 || r?.m > .6 || String(b.id) === String(osm), sign: r && r.m > .6 ? r.q : null };
   }).filter(q => q.s > .5).sort((p, q) => q.s - p.s).slice(0, 12);
   if (!list.length) return null;

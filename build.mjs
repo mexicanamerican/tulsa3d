@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { buildSync, transformSync } from 'esbuild';
+import { SAFE } from './safe.js';
 
 const REPO = 'https://github.com/mexicanamerican/tulsa3d', SITE = 'https://tulsa3d.com/', OUT = 'public/';
 const read = f => fs.readFileSync(f, 'utf8');
@@ -55,7 +56,7 @@ const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFil
 const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => f === 'history' ? read('src/history.js').replace(/,\s*from:\[[\s\S]*?\]\}/g, '}') : read(`src/${f}.js`)).join('\n'))); // the sources of the histories stay in the repo, the page doesn't show them
 fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
-fs.writeFileSync(OUT + '_headers', '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
+fs.writeFileSync(OUT + '_headers', '/*\n' + Object.entries(SAFE).map(h => `  ${h.join(': ')}\n`).join('') + '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
 const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), out_ = [['', 'Philbrook Museum of Art'], ...read('src/salt.js').matchAll(/\bid\('([^']+)'/g)].map(m => m[1]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
@@ -107,4 +108,5 @@ fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
 for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg') fs.copyFileSync('site/' + f, OUT + f);
 fs.writeFileSync(OUT + '404.html', read('site/404.html').replace('{{FONT}}', FONT));
+fs.writeFileSync(OUT + 'privacy.html', counted(fill(read('site/privacy.html'), { REPO, MARK: read('site/mark.txt'), WHO: `<a href="${MAKER.link}">${MAKER.name}</a>`, FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}` })));
 console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);

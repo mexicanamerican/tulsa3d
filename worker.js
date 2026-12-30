@@ -1,22 +1,35 @@
 // Serves the site, plus two small jobs: the latest airport weather report for Tulsa, and photos sent in by phone (photos.js).
 // The weather service does not allow browsers on other sites to call it, so the page asks us and we ask it.
 import { receive, review, remind } from './photos.js';
+import { SAFE } from './safe.js';
 import PLACES from './places.json'; // made by npm run build
 
 const REPORT = 'https://aviationweather.gov/api/data/metar?ids=KTUL&format=raw';
 
-async function weather() {
+async function report() {
+  const r = await fetch(REPORT, {
+    headers: { 'user-agent': 'tulsa3d.com (https://github.com/mexicanamerican/tulsa3d)' },
+    cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-599': -1 } }, // one real request every five minutes, however many visitors
+    signal: AbortSignal.timeout(4500), // two of these have to fit in the 12 seconds the page waits
+  });
+  const text = r.ok ? (await r.text()).trim() : '';
+  if (!/KTUL \d{6}Z/.test(text)) throw new Error(`weather service answered ${r.status}`);
+  return text;
+}
+
+// The weather service sometimes just doesn't answer. Asking twice nearly always works, and if it doesn't, the last good report is still the airport's own.
+// The page reads the time inside it and won't use one that is too old.
+const LAST = 'https://tulsa3d.com/api/weather/last', plain = (text, age) => new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': `public, max-age=${age}` } });
+async function weather(ctx) {
+  const shelf = globalThis.caches?.default;
   try {
-    const r = await fetch(REPORT, {
-      headers: { 'user-agent': 'tulsa3d.com (https://github.com/mexicanamerican/tulsa3d)' },
-      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-599': -1 } }, // one real request every five minutes, however many visitors
-      signal: AbortSignal.timeout(8000),
-    });
-    const text = r.ok ? (await r.text()).trim() : '';
-    if (!/KTUL \d{6}Z/.test(text)) throw new Error(`weather service answered ${r.status}`);
-    return new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+    const text = await report().catch(report);
+    if (shelf) ctx.waitUntil(shelf.put(LAST, plain(text, 7200)));
+    return plain(text, 300);
   } catch (e) {
-    console.error(JSON.stringify({ message: 'weather failed', error: String(e) }));
+    const old = await shelf?.match(LAST);
+    console.error(JSON.stringify({ message: old ? 'weather failed, sent the last good report' : 'weather failed', error: String(e) }));
+    if (old) return plain(await old.text(), 60);
     return new Response('Weather is unavailable right now.', { status: 502, headers: { 'cache-control': 'no-store' } });
   }
 }
@@ -51,16 +64,22 @@ async function place(request, env, slug) {
 // The mark is set here because Safari forgets, after a week, anything a page writes for itself.
 const owner = (path, url) => new Response(null, { status: 302, headers: { location: new URL(path === '/me' ? '/?me' : '/city/?me', url).href, 'set-cookie': 'mine=1; Path=/; Max-Age=34560000; Secure; SameSite=Lax', 'cache-control': 'no-store' } });
 
-export default {
-  fetch(request, env, ctx) {
+async function answer(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path === '/api/weather') return weather();
+    if (path === '/api/weather') return weather(ctx);
     if (path === '/api/photo') return receive(request, env, ctx);
     if (path === '/me' || path === '/city/me') return owner(path, request.url);
     if (path === '/review' || path.startsWith('/review/')) return review(request, env);
     const to = path.match(/^\/city\/([\w-]+)\/?$/);
     if (to) return place(request, env, to[1].toLowerCase());
     return env.ASSETS.fetch(request);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const r = await answer(request, env, ctx), out = new Response(r.body, r);
+    for (const [k, v] of Object.entries(SAFE)) if (!out.headers.has(k)) out.headers.set(k, v); // the private pages bring stricter ones of their own
+    return out;
   },
   scheduled(event, env, ctx) { ctx.waitUntil(remind(env)); },
 };
