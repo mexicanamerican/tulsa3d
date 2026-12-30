@@ -117,4 +117,9 @@ fs.writeFileSync(OUT + '404.html', read('site/404.html').replace('{{FONT}}', FON
 // the photo demo on the privacy page. It runs the same code the photo form and the server do, all on the visitor's own phone
 const XRAY = keep('xray.js', buildSync({ entryPoints: ['site/xray.js'], bundle: true, minify: true, format: 'iife', write: false, legalComments: 'none' }).outputFiles[0].text);
 fs.writeFileSync(OUT + 'privacy.html', counted(fill(read('site/privacy.html'), { XRAY, REPO, MARK: read('site/mark.txt'), WHO, LIN, FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}` })));
+// a stamp made from everything that goes live, the files and the code behind them, so tests/live.mjs can tell when this exact version is up
+const STAMP = createHash('sha256');
+for (const f of fs.readdirSync(OUT, { recursive: true }).map(String).filter(f => fs.statSync(OUT + f).isFile()).sort()) STAMP.update(f).update(fs.readFileSync(OUT + f));
+for (const f of ['worker.js', 'photos.js', 'finder.js', 'jpeg.js', 'safe.js', 'review.html', 'places.json', 'spots.json', 'wrangler.jsonc', 'package-lock.json']) STAMP.update(f).update(fs.readFileSync(f));
+fs.writeFileSync(OUT + 'version.txt', STAMP.digest('hex').slice(0, 16) + '\n');
 console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);
