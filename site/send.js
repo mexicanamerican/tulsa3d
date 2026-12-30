@@ -1,11 +1,12 @@
 // The "Send a photo" form. Photos are redrawn small on the phone before they leave it, which also removes everything the camera hid in them.
-import { whereTaken, shrink, aiLabel } from './photo.js';
+import { whereTaken, shrink } from './photo.js';
+import { hidden, tell } from './hidden.js';
 const $ = i => document.getElementById(i), D = $('send'), F = D.querySelector('form');
-let photos = [], osm = '', spot = '', ai = '', key, widget, token = '', busy = false;
+let inside = [], photos = [], osm = '', spot = '', ai = '', key, widget, token = '', busy = false;
 const say = (t, bad) => { $('smsg').textContent = t; $('smsg').className = bad ? 'bad' : ''; };
 
 export function openSend(where = '', id = '') {
-  F.reset(); photos = []; spot = ai = ''; thumbs(); osm = id; F.where.value = where; say(''); D.classList.remove('done'); D.showModal(); human();
+  F.reset(); photos = []; inside = []; spot = ai = ''; thumbs(); osm = id; F.where.value = where; say(''); D.classList.remove('done'); D.showModal(); human();
 }
 
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -19,12 +20,16 @@ async function human() { // Cloudflare's check that you're a person, loaded only
 }
 
 function thumbs() {
-  $('sth').replaceChildren(...photos.map((b, i) => { const q = document.createElement('button'), m = new Image(); q.type = 'button'; q.setAttribute('aria-label', `Remove photo ${i + 1}`); m.src = URL.createObjectURL(b); m.onload = () => URL.revokeObjectURL(m.src); m.alt = ''; q.append(m); q.onclick = () => { photos.splice(i, 1); thumbs(); }; return q; }));
+  $('sth').replaceChildren(...photos.map((b, i) => { const q = document.createElement('button'), m = new Image(); q.type = 'button'; q.setAttribute('aria-label', `Remove photo ${i + 1}`); m.src = URL.createObjectURL(b); m.onload = () => URL.revokeObjectURL(m.src); m.alt = ''; q.append(m); q.onclick = () => { photos.splice(i, 1); inside.splice(i, 1); thumbs(); }; return q; }));
   $('sadd').textContent = photos.length ? 'Add another photo' : 'Take or choose a photo'; $('sadd').parentElement.hidden = photos.length > 2;
+  // what each photo was carrying, so people can see what comes out
+  const n = inside.reduce((s, h) => s + h.count, 0), row = ([a, v]) => { const d = document.createElement('div'), p = document.createElement('span'), q = document.createElement('span'); p.textContent = a; q.textContent = String(v).slice(0, 120); q.style.color = 'inherit'; d.append(p, q); return d; }, title = t => { const b = document.createElement('b'); b.textContent = t; return b; };
+  $('shid').hidden = !n; $('shs').textContent = `${n} hidden detail${n === 1 ? '' : 's'} in ${photos.length > 1 ? 'these photos' : 'this photo'}. See ${n === 1 ? 'it' : 'them'}`;
+  $('shl').replaceChildren(...inside.flatMap((h, i) => h.count ? [...(inside.length > 1 ? [title(`Photo ${i + 1}`)] : []), ...tell(h).map(row), title('All of it'), ...h.all.map(row)] : []));
 }
 F.photo.onchange = async () => {
   const picked = [...F.photo.files].slice(0, 3 - photos.length); F.photo.value = ''; if (!picked.length) return; say('Getting your photo ready');
-  try { for (const f of picked) { const label = aiLabel(await f.slice(0, 4e6).arrayBuffer()); if (label === 'made') { say("That file says it was made with AI. We need the real Tulsa, so pick a photo you took.", true); thumbs(); return; } ai ||= label; spot ||= whereTaken(await f.slice(0, 262144).arrayBuffer()); photos.push(await shrink(f)); } say(''); } catch { say("That file isn't a photo we can open. Try another one.", true); } thumbs();
+  try { for (const f of picked) { const buf = await f.arrayBuffer(), h = hidden(buf); if (h.ai === 'made') { say("That file says it was made with AI. We need the real Tulsa, so pick a photo you took.", true); thumbs(); return; } const small = await shrink(f); ai ||= h.ai; spot ||= whereTaken(buf); photos.push(small); inside.push(h); } say(''); } catch { say("That file isn't a photo we can open. Try another one.", true); } thumbs();
 };
 F.onsubmit = async e => {
   e.preventDefault(); if (busy) return;
