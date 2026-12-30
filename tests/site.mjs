@@ -26,6 +26,7 @@ await build({ stdin: { contents: "export { hidden } from './site/hidden.js'; exp
 const { hidden, cleanJpeg } = await import(made + '2.mjs'), pic = fs.readFileSync('public/sample.jpg'), bytes = pic.buffer.slice(pic.byteOffset, pic.byteOffset + pic.length), h = hidden(bytes);
 ok('the demo finds the place, the time and the phone', h.lat.toFixed(4) === '36.1522' && h.lon.toFixed(4) === '-95.9949' && h.dir === 284 && h.taken === '2026:06:20 20:41:07' && h.model === 'Pocket Phone 12' && h.count === 17);
 ok('cleaning leaves nothing hidden', hidden(await cleanJpeg(new Uint8Array(bytes)).arrayBuffer()).count === 0);
+{ const f = new TextEncoder().encode('\xff\xd8 http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia').buffer, g = new TextEncoder().encode('digitalsourcetype/compositeWithTrainedAlgorithmicMedia').buffer; ok('it spots the AI label', hidden(f).ai === 'made' && hidden(g).ai === 'edited' && h.ai === ''); }
 ok('junk does not break it', [new ArrayBuffer(0), new TextEncoder().encode('Exif\0\0II*\0\xff\xff\xff\xff').buffer, bytes.slice(0, 200)].every(b => hidden(b).lat === undefined));
 ok('the demo never sends a photo', !/XMLHttpRequest|sendBeacon|WebSocket|FormData/.test(fs.readFileSync('site/xray.js', 'utf8')) && fs.readFileSync('site/xray.js', 'utf8').match(/fetch\(/g).length === 1);
 process.exit(bad ? 1 : 0);

@@ -1,11 +1,11 @@
 // The "Send a photo" form. Photos are redrawn small on the phone before they leave it, which also removes everything the camera hid in them.
-import { whereTaken, shrink } from './photo.js';
+import { whereTaken, shrink, aiLabel } from './photo.js';
 const $ = i => document.getElementById(i), D = $('send'), F = D.querySelector('form');
-let photos = [], osm = '', spot = '', key, widget, token = '', busy = false;
+let photos = [], osm = '', spot = '', ai = '', key, widget, token = '', busy = false;
 const say = (t, bad) => { $('smsg').textContent = t; $('smsg').className = bad ? 'bad' : ''; };
 
 export function openSend(where = '', id = '') {
-  F.reset(); photos = []; spot = ''; thumbs(); osm = id; F.where.value = where; say(''); D.classList.remove('done'); D.showModal(); human();
+  F.reset(); photos = []; spot = ai = ''; thumbs(); osm = id; F.where.value = where; say(''); D.classList.remove('done'); D.showModal(); human();
 }
 
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -24,14 +24,14 @@ function thumbs() {
 }
 F.photo.onchange = async () => {
   const picked = [...F.photo.files].slice(0, 3 - photos.length); F.photo.value = ''; if (!picked.length) return; say('Getting your photo ready');
-  try { for (const f of picked) { spot ||= whereTaken(await f.slice(0, 262144).arrayBuffer()); photos.push(await shrink(f)); } say(''); } catch { say("That file isn't a photo we can open. Try another one.", true); } thumbs();
+  try { for (const f of picked) { const label = aiLabel(await f.slice(0, 4e6).arrayBuffer()); if (label === 'made') { say("That file says it was made with AI. We need the real Tulsa, so pick a photo you took.", true); thumbs(); return; } ai ||= label; spot ||= whereTaken(await f.slice(0, 262144).arrayBuffer()); photos.push(await shrink(f)); } say(''); } catch { say("That file isn't a photo we can open. Try another one.", true); } thumbs();
 };
 F.onsubmit = async e => {
   e.preventDefault(); if (busy) return;
   if (!photos.length && !F.note.value.trim()) return say('Add a photo, or tell us what you know.', true);
   if (!token) return say('One moment, still checking that you are a person. Then tap Send again.', true);
   busy = true; $('sgo').disabled = true; say('Sending');
-  const d = new FormData(); for (const k of ['where', 'note', 'name']) d.set(k, F[k].value); d.set('osm', osm); d.set('spot', spot); d.set('own', F.own.checked ? 'yes' : ''); d.set('cf-turnstile-response', token); photos.forEach((b, i) => d.append('photo', b, `${i + 1}.jpg`));
+  const d = new FormData(); for (const k of ['where', 'note', 'name']) d.set(k, F[k].value); d.set('osm', osm); d.set('spot', spot); d.set('ai', ai); d.set('own', F.own.checked ? 'yes' : ''); d.set('cf-turnstile-response', token); photos.forEach((b, i) => d.append('photo', b, `${i + 1}.jpg`));
   try { const r = await fetch('/api/photo', { method: 'POST', body: d }), m = (await r.json()).message; if (r.ok) { D.classList.add('done'); $('sok').focus(); } else say(m, true); }
   catch { say("That didn't go through. Check your signal and try again.", true); }
   busy = false; $('sgo').disabled = false; token = ''; if (widget) turnstile.reset(widget);

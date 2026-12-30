@@ -2,6 +2,8 @@
 const AT = { 0x10f: 'make', 0x110: 'model', 0x131: 'software', 0x132: 'changed', 0x13b: 'artist', 0x8298: 'copyright', 0x10e: 'caption', 0x9003: 'taken', 0xa434: 'lens', 0xa431: 'serial', 0xa430: 'owner', 0x829a: 'shutter', 0x829d: 'aperture', 0x8827: 'iso' };
 const find = (b, s, from = 0, to = b.length) => { const w = [...s].map(c => c.charCodeAt(0)); for (let i = b.indexOf(w[0], from); i >= 0 && i < to; i = b.indexOf(w[0], i + 1)) if (w.every((c, k) => b[i + k] === c)) return i; return -1; };
 
+import { aiLabel } from './photo.js';
+
 export function hidden(buf) {
   const b = new Uint8Array(buf), out = { count: 0 };
   for (let e = find(b, 'Exif\0\0'); e >= 0; e = find(b, 'Exif\0\0', e + 6)) {
@@ -9,6 +11,7 @@ export function hidden(buf) {
     try { read(new DataView(buf, t), le, out); } catch { /* cut short: keep what was read */ } break;
   }
   if (find(b, 'http://ns.adobe.com/xap/', 0, 4e6) >= 0 || find(b, 'x:xmpmeta', 0, 4e6) >= 0) { out.notes = true; out.count++; }
+  out.ai = aiLabel(buf); if (out.ai) out.count++;
   return out;
 }
 

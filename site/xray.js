@@ -42,6 +42,7 @@ async function show(file, ours) {
     cam && ['Your phone or camera', cam, 'The kind you carry.'], h.lens && h.lens !== cam && ['Lens', h.lens, ''], h.software && ['Software', h.software, 'What it was running, or the app that edited it.'],
     h.owner && ['Owner', h.owner, 'A name saved in the camera.'], h.artist && ['Photographer', h.artist, 'A name saved in the camera.'], h.serial && ['Serial number', h.serial, 'The same number is in every photo this camera takes.'],
     h.caption && ['Caption', h.caption, ''], h.thumb && ['A second, tiny copy', 'Yes', 'Some apps forget to update it, so it can show what you cropped out.'], h.notes && ['Notes from an app', 'Yes', 'Left by whatever edited or sorted it.'],
+    h.ai && ['AI label', h.ai === 'made' ? 'Made with AI' : 'Changed with AI', h.ai === 'made' ? 'Our form would turn this one down. We need the real Tulsa.' : 'We would keep that one word, so a person knows to double-check.'],
   ].filter(Boolean);
   $('xl').replaceChildren(...rows.map(([a, v, why]) => el('li', {}, el('span', {}, a), el('b', {}, String(v).slice(0, 120)), ...(why ? [el('small', {}, why)] : []))));
   const listed = rows.length; $('xmore').textContent = h.count > listed && h.count ? `The rest is camera settings: shutter, zoom, color and so on.` : '';

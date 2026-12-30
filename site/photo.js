@@ -12,6 +12,13 @@ export function whereTaken(buf) {
   } catch { return ''; }
 }
 
+// Whether the file carries the label AI tools put on pictures they made or changed (the news industry's standard one, which Google, OpenAI and Meta use).
+// It only finds an honest label. A picture without one can still be fake, which is why a person looks too.
+export function aiLabel(buf) {
+  const s = new TextDecoder('latin1').decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 4e6)));
+  return /compositeWithTrainedAlgorithmicMedia/.test(s) ? 'edited' : /trainedAlgorithmicMedia/.test(s) ? 'made' : '';
+}
+
 export async function shrink(file) {
   const url = URL.createObjectURL(file);
   try {
