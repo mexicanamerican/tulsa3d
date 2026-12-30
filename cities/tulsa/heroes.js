@@ -72,7 +72,7 @@ Object.assign(HERO,{
  1117263306:{k:0x7b4b3b,h:18,r:{bw:3,fh:4.2,ww:.80,wh:.72,mx:2,my:2,t:BL,F:.2,tx:0,b:[5,4,0x3a3836,1],c:[1.4,0,0x4a4642]}},
  60964215:{k:0xcbb893,r:{bw:9,fh:8,ww:.30,wh:.62,rec:.3,mx:4,my:4,t:DK,F:.2,tx:2,b:[0,0,0xcbb893,2],c:[1.6,0,0xb9a682],lit:.6,cor:6}},
  324093534:{k:0xe3d9c2,r:{bw:4.4,fh:8.4,ww:.44,wh:.74,rec:.7,my:6,mx:3,tx:1,b:[0,0,0xe3d9c2,1],c:[4.2,0,0xe6dcc6],cor:2,fl:.7,lit:.6},cn:[[15,.3,.6,0xe8dfca]]},
- 60965751:{k:0xe4e0d4,r:{bw:9,fh:5.4,ww:.10,wh:.14,tx:0,lit:0}},
+ 60965751:{sg:[{t:['C','A','I','N','S'],side:'w',u:.477,z:7.98,w:1.15,h:4.4,c:0xfff3e2,bg:0xa63f2a,edge:0x2c6a62,lit:1,blade:1},{t:['BALLROOM',['DANCING',1.05]],side:'w',u:.477,z:4.95,w:3.5,h:1.45,c:0xfff3e2,bg:0xa63f2a,edge:0x2c6a62,lit:1,blade:1}],k:0xe4e0d4,r:{bw:9,fh:5.4,ww:.10,wh:.14,tx:0,lit:0}},
  250495287:{k:0x86573f,n:"Andolini's Sliced",sg:[{t:[['ANDOLINI\u2019S',.42],'SLICED'],side:'e',u:.45,z:4.65,w:5.6,h:1.35,c:0xe9e4d8,lit:.6}],r:{bw:3,fh:3.9,ww:.64,wh:.86,yc:-.03,rec:.3,mx:2,my:2,t:DK,F:.14,fr:0x1e2022,tx:0,c:[2.2,0,0x87563d],lit:.7,cool:.05,bl:0}},
  250495291:{k:0xe4e4e0,sg:[{t:['INHERITANCE',['JUICERY',.45]],side:'e',u:.5,z:5.6,w:6.6,h:2.1,c:0x1b1c1e,bg:0xf2f1ec,edge:0x1b1c1e,lit:.25}],r:{bw:3.8,fh:4.7,ww:.80,wh:.90,yc:-.03,rec:.45,mx:3,my:4,t:DK,F:.14,fr:0x17191b,tx:0,c:[1.6,0,0xe4e4e0],lit:.7,cool:.05,bl:0}},
  250495288:{k:0x6e4a40,n:'Enso',sg:[{t:'Enso',side:'e',u:.3,z:4.45,w:3.3,h:1,c:0xc4c8ca,lit:.6}],r:{bw:5.1,fh:3.7,ww:.82,wh:.90,yc:-.03,rec:.2,mx:3,my:3,t:DK,F:.12,fr:0x34363a,tx:0,c:[1.9,0,0x70483d],lit:.4,cool:.05,bl:0},cn:[[5.6,.12,.25,0xb5b0a6]]},
