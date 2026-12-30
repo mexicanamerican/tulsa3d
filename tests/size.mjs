@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 const OPENING = 824, ROOM = 60, PEOPLE = 1200, MOVES = 160, kb = n => Math.round(n / 1024);
 const packed = f => /\.(html|js|svg|json)$/.test(f) ? gzipSync(fs.readFileSync('public' + f)).length : fs.statSync('public' + f).size;
-const html = fs.readFileSync('public/city/index.html', 'utf8'), files = JSON.parse(html.match(/window\.FILES=(\{.*?\})/)[1]), { map, tex, texj, people, moves, ...rooms } = files;
+const html = fs.readFileSync('public/city/index.html', 'utf8'), files = JSON.parse(html.match(/window\.FILES=(\{.*?\})/)[1]), { map, tex, texj, people, moves, redo, ...rooms } = files;
 const first = new Set(['/city/index.html', ...[...html.matchAll(/(?:src|href)="(\/f\/[^"]+)"/g)].map(m => m[1])]);
 let bad = 0; const ok = (n, c, x = '') => { console.log(c ? 'PASS' : 'FAIL', n, x); bad += !c; };
 const list = [...first].map(f => [kb(packed(f)), f]).sort((a, b) => b[0] - a[0]), total = kb([...first].reduce((s, f) => s + packed(f), 0));

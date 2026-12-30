@@ -11,8 +11,8 @@ const mid=p=>{let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return[x/p.length,y/
 const P=[],N=[],F=[],C=[],Q=[],LF=[];let I=[];              // position, normal, facade data, colour+seed, bay width+wall length, 1 if it sits on LIFT, index
 const rgb=h=>{const c=[(h>>16&255),(h>>8&255),h&255].map(v=>Math.pow(v/255,2.2)*255),l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>lerp(l,v,.74))};
 const OLD={0:()=>pick_('mid',1,0x8f5a43),4:()=>SHOP[0],6:()=>CIV,7:()=>DECO,8:()=>pick_('band',0,0)},sid=s=>s>9?s:OLD[s]?OLD[s]():10;
-// which building each corner belongs to, by its line in the map from 1, or 0. Only kept when something on the page asks before the city is built (window.TRACK), so visitors never carry it
-const WHO=window.TRACK?[]:null;let who=0;
+// which building each corner belongs to, by its line in the map from 1, or 0. Only kept when the page asks for it (window.TRACK) or a landmark's height was changed, so visitors hardly ever carry it
+let WHO=window.TRACK?[]:null,who=0;
 function vert(p,n,u,v,H,s,c,sd,b,l){WHO&&WHO.push(who);P.push(p[0],LIFT===null?p[2]:p[2]+LIFT-land(p[0],p[1]),-p[1]);LF.push(LIFT===null?0:1);N.push(n[0],n[2],-n[1]);F.push(u,v,H,s);C.push(c[0],c[1],c[2],sd);Q.push(b??1,l??1);return P.length/3-1}
 function quad(a,b,c,d,o){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];
   let l=Math.hypot(...n);if(l<1e-6){const g=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];l=Math.hypot(...n)||1}n=n.map(v=>v/l);
@@ -80,9 +80,9 @@ const seat=id=>{const t=heroTop[id]?.[0];LIFT=t?t.L-t.sh:null};
 // a recipe, and those of the sides that look different: face:{n:{ww:.3}} changes only what it names
 const wallOf=h=>{if(h.id===undefined){h.id=RX(h.r);if(h.face){h.faces={};for(const q in h.face){const{k,...r}=h.face[q];h.faces[q]=[RX({...h.r,...r}),rgb(k??h.k)]}}}return h};
 function buildings(D){const kit=[],slant=changed(D);D.B.forEach((b,i)=>{who=i+1;building(b,kit)});for(const[l,w,...k]of kit){if(slant.has(w))continue;LIFT=l;who=w;roofKit(...k)}for(const[w,[id,kind]]of slant)for(const q of heroTop[id]||[]){LIFT=q.L;who=w;roofOn(q.r,q.H,kind,HERO[id].k)}LIFT=null;who=0}
-// Buildings changed in the designer (changes.json in the city's folder, put by line in city.mjs): [line, {f: height, times this, k: wall color, r: walls, low: walls of its lower wings, all: every side the same, roof}].
+// Buildings changed in the designer (changes.json in the city's folder, put by line in city.mjs): [line, {f: height, times this, k: wall color, r: walls, low: walls of its lower wings, all: every side the same, roof, up: it has parts drawn by hand, so it is changed after everything stands, in changedLate}].
 // Each gets a recipe of its own, on top of the one it had. Gives back the ones with a pitched roof
-function changed(D){const slant=new Map();for(const[n,{f=1,k,r,low,all,roof}]of D.ch||[]){const b=D.B[n],was=HERO[b[6]],key=was?b[6]:'line'+(n+1),sh=baseOf(ring(b[3][0])).sh,up=z=>z&&((z/5-sh)*f+sh)*5,tilt=roof==='hip'||roof==='gable';if(was)wallOf(was);
+function changed(D){const slant=new Map();for(const[n,{f=1,k,r,low,all,roof,up:late}]of D.ch||[]){if(late)continue;const b=D.B[n],was=HERO[b[6]],key=was?b[6]:'line'+(n+1),sh=baseOf(ring(b[3][0])).sh,up=z=>z&&((z/5-sh)*f+sh)*5,tilt=roof==='hip'||roof==='gable';if(was)wallOf(was);
   b[0]=(Math.max(2.3,b[0]/5-sh)*f+sh)*5;if(b[7])b[7]=b[7].filter(q=>!tilt||!q[1]).map(([z,u,...q])=>[up(z),up(u),...q]);b[6]=key;
   const he=HERO[key]={...was,k,r,id:RX(r),faces:all?undefined:was?.faces,plain:!was||was.plain};if(low)he.low=low.map(([z,q])=>[z*f,{r:q,k}]);if(was?.mass)he.mass=()=>was.mass().map(q=>({...q,z:q.z*f,u:q.u*f}));if(tilt)slant.set(n+1,[key,roof])}return slant}
 // one building, from its line in the map and its recipe if it has one. What stands on its roof goes into kit, to be built after
@@ -106,6 +106,8 @@ function building([h,s,c,rs,sd,name,oid,pc],kit){const Rg=rs.map(ring).filter(r=
     if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
     else if(core&&a>200&&s!==3)kit.push([ft.L,who,r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([ft.L,who,r[0],z-para,a,sd,z,pent]);
     if(s===3&&core)deckCars.push([r[0],z-para,ft.L])}LIFT=null}
+// the ones with hand-drawn parts: put up as they were measured, then changed whole
+async function changedLate(D){const L=(D.ch||[]).filter(c=>c[1].up);if(!L.length)return;try{await fetchRoom('redo');scene.updateMatrixWorld(true);for(const[n,{f,k,r,all,roof}]of L)redo(n+1,{h:settingsOf(n+1).h*f,k,r,wall:all&&'all',roof});settle()}catch(e){console.warn('changed landmarks',e)}}
 // ---------- pitched roofs ----------
 // corners that matter: the ones where the wall really turns
 const corners=r=>{const q=ccw(r).filter((p,i,A)=>{const a=A[(i+A.length-1)%A.length],b=A[(i+1)%A.length],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],l=Math.hypot(...u)*Math.hypot(...v);return l>.01&&Math.abs(u[0]*v[1]-u[1]*v[0])/l>.12});return q};
