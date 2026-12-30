@@ -83,9 +83,11 @@ No GitHub? Tap the building on [tulsa3d.com](https://tulsa3d.com), choose **Send
 
 The album on [tulsa3d.com](https://tulsa3d.com) stands each picture over its building, so the page stays one screen however many there are. To add one:
 
-1. Put a screenshot of the simulator in `site/`, like `site/mayo.jpg` (1200 to 1600 pixels wide).
-2. Copy a line in `site/album.json` and change it. `at` is the building's name on the map, or `[east, north, height]` in meters.
-3. Run `npm run album`, which makes the small copy, then `npm run build`.
+1. Copy a line in `site/album.json` and change it. `at` is the building's name on the map, or `[east, north, height]` in meters.
+2. Copy a line in `tools/shots.json` and change it: where the camera stands, the hour, and which files the picture shows.
+3. Run `npm run pictures`. It takes the picture and makes the small copy. Look at it, then `npm run build`.
+
+**When you change a building, its picture has to keep up.** `npm test` starts by saying which pictures are older than what they show. `npm run pictures` retakes just those, from the same spots.
 
 ## Other changes
 

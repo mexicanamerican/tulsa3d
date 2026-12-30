@@ -1,0 +1,17 @@
+{
+ "sunset": {"shot": {"air": [60, 40, 70, 760, 52, 12], "sunset": -0.3, "wide": 45}, "of": ["src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "cafaf1d3e6b4"},
+ "bok": {"shot": {"air": [-470, -2, 16, 112, 104, 6], "sunset": 0.12, "wide": 52, "needs": ["bok", "folk"]}, "of": ["src/arena.js", "src/rooms/bok.js", "src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "300a902e6bb2"},
+ "lobby": {"shot": {"eye": "lobby", "up": 4.6, "tilt": -9, "hour": 14.5, "wide": 62, "steps": 20, "needs": ["seated"]}, "of": ["src/arena.js", "src/rooms/bok.js", "src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "300a902e6bb2"},
+ "cains": {"shot": {"eye": "front", "hour": 21, "wide": 60, "steps": 40, "needs": ["dancers"]}, "of": ["src/cains.js", "src/rooms/cains.js", "src/rooms/fans.js", "src/people.js", "src/rooms/folk.js"], "taken": "cd26e0864ffa"},
+ "mayo": {"shot": {"eye": "mlobby", "hour": 16}, "of": ["src/mayo.js", "src/rooms/mayo.js"], "taken": "ddf2913f756b"},
+ "depot": {"shot": {"eye": "dhall", "hour": 15}, "of": ["src/depot.js", "src/rooms/depot.js"], "taken": "6733d2a6958a"},
+ "salt": {"shot": {"eye": "slobby", "hour": 17, "wide": 58}, "of": ["src/salt.js", "src/rooms/salt.js"], "taken": "055841f9efa3"},
+ "philbrook": {"shot": {"eye": "vpool", "hour": 13, "wide": 50, "needs": ["phb"]}, "of": ["src/philbrook.js", "src/rooms/phb.js"], "taken": "826b9442e626"},
+ "dome": {"shot": {"air": [315, 359, 6.2, 21, 20, 1], "sunset": 0.25, "wide": 50, "needs": ["dome"]}, "of": ["src/bluedome.js", "src/rooms/dome.js", "src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "39600ba672d2"},
+ "church": {"shot": {"eye": "cpews", "up": 4.2, "tilt": -12, "hour": 16, "wide": 62}, "of": ["src/church.js", "src/rooms/church.js"], "taken": "195d667d6465"},
+ "philtower": {"shot": {"eye": "phall", "hour": 14}, "of": ["src/philtower.js", "src/rooms/phil.js"], "taken": "c110d6bb1d4e"},
+ "philcade": {"shot": {"eye": "parc", "hour": 14}, "of": ["src/philcade.js", "src/rooms/phc.js"], "taken": "976de21af375"},
+ "pythian": {"shot": {"eye": "ysky", "hour": 13, "wide": 60, "tilt": 4}, "of": ["src/pythian.js", "src/rooms/pyt.js"], "taken": "1227990cca70"},
+ "storm": {"shot": {"air": [60, 40, 60, 720, 150, 17], "hour": 21.5, "storm": true, "wide": 45, "rain": 380}, "of": ["src/storm.js", "src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "25bcb31ef01c"},
+ "clock": {"shot": {"air": [57, 164, 3.1, 5.2, 212, -6], "hour": 21, "wide": 45}, "of": ["src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "cafaf1d3e6b4"}
+}
