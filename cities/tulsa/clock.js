@@ -25,4 +25,7 @@ function clockUp(scene){const {x,y,h}=CLK,cyl=(r0,r1,a,b,n=20)=>new THREE.Cylind
     p.scale.setScalar(.97/.8*.8*1.18);p.position.set(0,h+.09*1.25*.97*1.18*.8*1.0,.515);f.add(p);const hs=HG.map((g,k)=>{const m=new THREE.Mesh(g,k<2?ink:pale);m.position.set(0,h,.524+k*.007);f.add(m);return m});const pm=new THREE.Mesh(pin,ink);pm.position.set(0,h,.54);f.add(pm);ckHands.push(hs);clockG.add(f)}
   scene.add(clockG)}
 // always the real time in Tulsa, whatever hour the sky is set to
-function clockStep(){const v=Math.hypot(camera.position.x-CLK.x,camera.position.z+CLK.y)<420&&!(eye.in&&mode==='street');clockG.visible=v;if(!v)return;const s=(nowMs()/1000)%60,t=tulsaNow().h,a=[-(t%12)*Math.PI/6,-(t%1)*Math.PI*2,-Math.floor(s)*Math.PI/30];for(const h of ckHands)h.forEach((m,k)=>m.rotation.z=a[k])}
+function clockStep(){const v=Math.hypot(camera.position.x-CLK.x,camera.position.z+CLK.y)<420&&!(eye.in&&mode==='street');clockG.visible=v;if(!v)return;const s=(nowMs()/1000)%60,t=cityNow().h,a=[-(t%12)*Math.PI/6,-(t%1)*Math.PI*2,-Math.floor(s)*Math.PI/30];for(const h of ckHands)h.forEach((m,k)=>m.rotation.z=a[k])}
+card('clock',{finish:(D,scene)=>clockUp(scene),step:clockStep,
+ // no tree in front of its face from the street
+ treeless:(x,y)=>{const t=clamp((x-CLK.x)*-.53+(y-CLK.y)*-.85,0,13);return Math.hypot(x-CLK.x+.53*t,y-CLK.y+.85*t)<4.2}});

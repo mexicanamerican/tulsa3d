@@ -1,21 +1,22 @@
-// ---------- the real Tulsa clock, today's sun, and the weather outside ----------
-const LAT=36.154,LON=-95.993,TZ=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+// ---------- the city's real clock, today's sun, and the weather outside ----------
+const LAT=CITY.lat,LON=CITY.lon,TZ=new Intl.DateTimeFormat('en-US',{timeZone:CITY.zone,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
 const nowMs=()=>window.__now||Date.now();
-function tulsaNow(ms=nowMs()){const o={};for(const p of TZ.formatToParts(ms))o[p.type]=+p.value;const off=(Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-Math.floor(ms/1000)*1000)/36e5;
+function cityNow(ms=nowMs()){const o={};for(const p of TZ.formatToParts(ms))o[p.type]=+p.value;const off=(Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-Math.floor(ms/1000)*1000)/36e5;
   return{h:o.hour+o.minute/60+o.second/3600,off,n:(Date.UTC(o.year,o.month-1,o.day)-Date.UTC(o.year,0,1))/864e5+1,d:`${o.year}-${String(o.month).padStart(2,'0')}-${String(o.day).padStart(2,'0')}`}}
 // where the sun stands on this date (NOAA's short solar equations): declination, and the clock time of solar noon
 const SOL={de:0,noon:12.4,rise:7,set:19,d:''};
 function setDate(t){if(SOL.d===t.d)return;const g=2*Math.PI/365*(t.n-1),c=Math.cos,s=Math.sin;SOL.d=t.d;SOL.de=.006918-.399912*c(g)+.070257*s(g)-.006758*c(2*g)+.000907*s(2*g)-.002697*c(3*g)+.00148*s(3*g);
   const eot=229.18*(.000075+.001868*c(g)-.032077*s(g)-.014615*c(2*g)-.040849*s(2*g));SOL.noon=12-LON/15-eot/60+t.off;const la=LAT*Math.PI/180,H=Math.acos((Math.sin(-.833*Math.PI/180)-Math.sin(la)*Math.sin(SOL.de))/(Math.cos(la)*Math.cos(SOL.de)))*12/Math.PI;SOL.rise=SOL.noon-H;SOL.set=SOL.noon+H}
-setDate(tulsaNow());
+setDate(cityNow());
 const sunLook=h=>{const d=sunAt(h).d;return Math.atan2(d.x,-d.z)+Math.PI};      // camera bearing that faces the sun
 let live=!window.__test,liveT=0,liveS='';
 function goLive(){live=true;run=null;playing=false;tour.clock=false;$('play').textContent='Play';if(ST.on)stormOn(false);liveT=0;liveStep(0)}
 function manual(){live=ST.back=false;readout()}
-// what the sky is doing: Tulsa International's own hourly report (a METAR), served by worker.js at /api/weather
+// what the sky is doing: the airport's own hourly report (a METAR), served by worker.js at /api/weather
 let WXD=null,WXN=null,wxErr='';
 const KTM=1.15078,AMT={CLR:0,SKC:0,NSC:0,NCD:0,FEW:.17,SCT:.40,BKN:.76,OVC:.95,VV:1};
-function readMetar(txt,ms=nowMs()){const all=[...String(txt).matchAll(/(METAR|SPECI)?\s*(?:COR\s+)?KTUL (\d{2})(\d{2})(\d{2})Z ([^\n"\\=]*)/g)].filter(m=>!/^(AMD |COR )?\d{4}\/\d{4}/.test(m[5]));const m=all.find(q=>q[1])||all[0];if(!m)return null;
+const REPORT_=new RegExp(String.raw`(METAR|SPECI)?\s*(?:COR\s+)?${CITY.station} (\d{2})(\d{2})(\d{2})Z ([^\n"\\=]*)`,'g');
+function readMetar(txt,ms=nowMs()){const all=[...String(txt).matchAll(REPORT_)].filter(m=>!/^(AMD |COR )?\d{4}\/\d{4}/.test(m[5]));const m=all.find(q=>q[1])||all[0];if(!m)return null;
   const n=new Date(ms),[dd,hh,mi]=[+m[2],+m[3],+m[4]];let at=null;for(const k of[0,-1,1]){const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+k,dd,hh,mi));if(d.getUTCDate()===dd&&Math.abs(d-ms)<5*864e5){at=+d;break}}if(at===null)return null;
   const[body,rmk='']=m[5].split(/\bRMK\b/),q={at,wind:0,gust:0,dir:null,temp:null,vis:10,raw:m[0].trim()};let w=body.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);if(w){q.dir=w[1]==='VRB'||w[2]==='00'?null:+w[1];q.wind=w[2]*KTM;q.gust=(w[3]||0)*KTM}
   w=body.match(/(?:^|\s)(M|P)?(?:(\d+)\s)?(\d+)(?:\/(\d+))?SM\b/);if(w)q.vis=w[4]?(+w[2]||0)+w[3]/w[4]:+w[3];
@@ -35,8 +36,8 @@ const pickWx=()=>{const a=nowMs()-(WXD?WXD.at:0);return WXD&&a<130*6e4&&a>-15*6e
 const COMP=['north','northeast','east','southeast','south','southwest','west','northwest'],windTxt=q=>{const w=Math.round(q.wind),g=Math.round(q.gust);return w<3?'Calm':`${q.dir===null?'Wind':cap(COMP[Math.round(q.dir/45)%8])+' wind'} ${w} mph${g>w?', gusts '+g:''}`};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function readout(){let t='Sky set to '+clock(hour);if(live){t=clock(hour);if(WXN)t+=`\n${WXN.temp!==null?Math.round(WXN.temp)+'\u00b0F, ':''}${WXN.temp===null?cap(WXN.k.n):WXN.k.n}\n${windTxt(WXN)}`}if((ST.on||ST.k>=.05)&&wxT)return;if(t!==wxT){wxT=t;$('wx').textContent=t;$('wx').classList.toggle('on',!!t)}
-  const a=`Sunrise ${clock(SOL.rise)}, sunset ${clock(SOL.set)}`,b=!live?'':WXN?`Weather from Tulsa International, ${clock(tulsaNow(WXN.at).h)}`:wxErr||'Getting the weather\u2026',s=a+'|'+b;$('wxb').hidden=!live||!!WXN||!wxErr;if(s!==liveS){liveS=s;$('sr').textContent=a;$('lw').textContent=b;if($('sk').classList.contains('on'))sizeUI()}}
-function liveStep(dt){if((liveT-=dt)>0)return;liveT=10;const t=tulsaNow();setDate(t);WXN=pickWx();if(live&&!ST.on)setTime(t.h);readout();weatherFeed()}
+  const a=`Sunrise ${clock(SOL.rise)}, sunset ${clock(SOL.set)}`,b=!live?'':WXN?`Weather from ${CITY.airport}, ${clock(cityNow(WXN.at).h)}`:wxErr||'Getting the weather\u2026',s=a+'|'+b;$('wxb').hidden=!live||!!WXN||!wxErr;if(s!==liveS){liveS=s;$('sr').textContent=a;$('lw').textContent=b;if($('sk').classList.contains('on'))sizeUI()}}
+function liveStep(dt){if((liveT-=dt)>0)return;liveT=10;const t=cityNow();setDate(t);WXN=pickWx();if(live&&!ST.on)setTime(t.h);readout();weatherFeed()}
 // ask at most every ten minutes, and only while Live is on; one quiet retry if the service says that is fine
 let feedAt=0,feeding=false;const WX_URL='/api/weather';
 async function weatherFeed(now){if(!live||feeding||!ready&&!now||!now&&nowMs()<feedAt||window.__test&&!window.__feed)return;feeding=true;feedAt=nowMs()+10*6e4;

@@ -10,17 +10,18 @@ vec4 onLand(vec4 w){w.y+=land(w.xz)-uLc;return w;}
 // height of the ground at a spot, in metres above the corner at 0,0. The same sum the shader does
 const landAt_=(a,x,y)=>{const u=clamp((x+LNW)/LNC-.5,0,LNN-1.001),v=clamp((y+LNW)/LNC-.5,0,LNN-1.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*LNN+i;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+LNN]*(1-f)+a[k+LNN+1]*f)*g};
 const land=(x,y)=>landAt_(gnd,x,y);let bare=null;   // bare: before the open buildings got their level ground
+// how far a spot is outside a box drawn on a building's own axes (L turns a spot into them)
+const padBox=(L,a0,a1,b0,b1)=>(x,y)=>{const[a,b]=L(x,y);return Math.hypot(Math.max(a0-a,0,a-a1),Math.max(b0-b,0,b-b1))};
 function landUp(E){const un=(a,n)=>{const o=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;o[k]=a[k]+(i?o[k-1]:0)+(j?o[k-n]:0)-(i&&j?o[k-n-1]:0)}return o.map(v=>v/10)};
   const cub=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
   // one row at a time: down the columns first, then along
   const up=(G,n,first,step)=>{const at=v=>clamp((v-first)/step,0,n-1),row=new Float32Array(n);let last=NaN;return(x,y)=>{if(y!==last){last=y;const v=at(y),j=Math.min(v|0,n-2),t=v-j,q=k=>clamp(k,0,n-1)*n;for(let i=0;i<n;i++)row[i]=cub(G[q(j-1)+i],G[q(j)+i],G[q(j+1)+i],G[q(j+2)+i],t)}const u=at(x),i=Math.min(u|0,n-2),q=k=>row[clamp(k,0,n-1)];return cub(q(i-1),q(i),q(i+1),q(i+2),u-i)}};
   const near=up(un(E[0],76),76,-1500,40),far=up(un(E[1],61),61,-6000,200);gnd=new Float32Array(LNN*LNN);
   for(let j=0;j<LNN;j++){const y=(j+.5)*LNC-LNW;for(let i=0;i<LNN;i++){const x=(i+.5)*LNC-LNW,w=ss(1300,1470,Math.max(Math.abs(x),Math.abs(y)));gnd[j*LNN+i]=w<=0?near(x,y):w>=1?far(x,y):lerp(near(x,y),far(x,y),w)}}
-  vbLand();bare=gnd.slice();
+  for(const c of CARDS)c.land?.();bare=gnd.slice();
   // the open buildings, and the stage, stand on level ground at the height of their front doors
-  const box=(L,a0,a1,b0,b1)=>(x,y)=>{const[a,b]=L(x,y);return Math.hypot(Math.max(a0-a,0,a-a1),Math.max(b0-b,0,b-b1))},gl=(x,y)=>[(x-GC[0])*GU[0]+(y-GC[1])*GU[1],(x-GC[0])*GV[0]+(y-GC[1])*GV[1]];
-  for(const[k,d,door,m,b,dz=0]of[['bok',(x,y)=>Math.max(0,Math.hypot(x-AC[0],y-AC[1])-98),pol(-29,112),14,48],['cains',box(cl,-1,44,0,41),cw(-3,VM),14,20],['phil',box(phL,0,43.5,-15,15),phW(-3,0),14,18],['phc',box(phL,-.4,41.5,-86.3,-40),phW(20.55,-37),5,14],['pyt',box(pyL,0,42.5,0,30.7),pyW(4,-2.5),9,13],['dome',box(bdL,-9,9,-9,9),bdDW(9,0),14,16],['church',box(chL,-19,62,-30,33),chW(24.5,38),14,34],['mayo',box(myL,-23,22,-3,48),myW(0,-5),12,16],['green',box(gl,-33,33,-1,15),gp(0,16),13,16],['depot',box(dpL,-34,31,-21,22),dpW(0,0),7,15,-1.3],['salt',box(utL,-64,308,-214,69),utW(-3,0),4,40]]){
-    const z=landAt_(bare,...door)+dz,ut=k==='salt';for(let j=0;j<LNN;j++){const y=(j+.5)*LNC-LNW;if(ut?!utNear(2200,y,60):y<-1200||y>1250)continue;for(let i=0;i<LNN;i++){const x=(i+.5)*LNC-LNW;if(ut?!utNear(x,-2200,60):Math.abs(x)>900)continue;const q=d(x,y);if(q>m+b)continue;const w=1-ss(m,m+b,q);gnd[j*LNN+i]=lerp(gnd[j*LNN+i],z,w)}}PADS[k]={z,d}}
+  for(const c of CARDS){if(!c.flat)continue;const[d,door,m,b,dz=0]=c.flat(),[X0,X1,Y0,Y1]=c.span||[-900,900,-1200,1250],z=landAt_(bare,...door)+dz;
+    for(let j=0;j<LNN;j++){const y=(j+.5)*LNC-LNW;if(y<Y0||y>Y1)continue;for(let i=0;i<LNN;i++){const x=(i+.5)*LNC-LNW;if(x<X0||x>X1)continue;const q=d(x,y);if(q>m+b)continue;const w=1-ss(m,m+b,q);gnd[j*LNN+i]=lerp(gnd[j*LNN+i],z,w)}}PADS[c.k]={z,d}}
   const t=new THREE.DataTexture(gnd,LNN,LNN,THREE.RedFormat,THREE.FloatType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;U.uGd.value=t}
 // where a building stands. L: its ground floor, a little up the slope from the middle so few shop windows end up under the pavement. sh: how far that is above the ground its measured height counts from
 function baseOf(r,k=.6){const c=mid(r),n=r.length,o=offset(ccw(r),2.5),S=[],T=[];for(let i=0;i<n;i++)for(const t of[0,.5]){const x=lerp(o[i][0],o[(i+1)%n][0],t),y=lerp(o[i][1],o[(i+1)%n][1],t);S.push(land(x,y));T.push(landAt_(bare,x,y))}

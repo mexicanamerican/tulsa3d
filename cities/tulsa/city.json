@@ -1,0 +1,22 @@
+{
+ "name": "Downtown Tulsa",
+ "town": "Tulsa",
+ "site": "Tulsa3D",
+ "url": "https://tulsa3d.com/city/",
+ "lat": 36.154,
+ "lon": -95.993,
+ "zone": "America/Chicago",
+ "station": "KTUL",
+ "airport": "Tulsa International",
+ "grid": 0.405,
+ "guide": "Tulsa Flag Guy",
+ "signed": [
+  "Mayo Hotel",
+  "Cain's Ballroom",
+  "Philcade",
+  "Pythian Building"],
+ "patches": [
+  [ 2095, -2440, 160, 122],
+  [ 1700, -3410, 148, 138]],
+ "parts": ["heroes", "arena", "cains", "philtower", "philcade", "pythian", "bluedome", "church", "mayo", "landmarks", "guthrie", "names", "depot", "salt", "philbrook", "bridge", "clock", "history", "music"]
+}

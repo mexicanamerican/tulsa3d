@@ -42,3 +42,9 @@ function greenStep(){const c=gp(0,14),p=camera.position,d=Math.hypot(p.x-c[0],-p
   const inn=mode==='street'&&eye.in;tunes.play('green',inn?0:night*Math.pow(clamp(1-(d-16)/210,0,1),2.2),18000-clamp(d-30,0,170)*88)}
 // no trees on the stage, on the lawn in front of it or through the roof of The Dock
 const onGreen=(x,y)=>{const s=(x-GC[0])*GU[0]+(y-GC[1])*GU[1],t=(x-GC[0])*GV[0]+(y-GC[1])*GV[1];return t>-3&&t<82&&Math.abs(s)<33};
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('green',{
+ flat:()=>[padBox((x,y)=>[(x-GC[0])*GU[0]+(y-GC[1])*GU[1],(x-GC[0])*GV[0]+(y-GC[1])*GV[1]],-33,33,-1,15),gp(0,16),13,16],
+ crown:greenUp,finish:(D,scene)=>greenGlow(scene),step:greenStep,standing:greenWalkers,lawn:onGreen,
+ afoot:{'Guthrie Green':()=>[...gp(-3,33),0,...gp(0,8),.09]},});

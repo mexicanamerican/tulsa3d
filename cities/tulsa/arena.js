@@ -1,5 +1,5 @@
 // ---------- the BOK Center: spiral shell outside, walkable lobby, concourse, bowl and ice inside ----------
-const AC=[-531,19],AX=.10,ZL=.35,ZB=8.5,ZF=-9,DEG=Math.PI/180;                       // centre, bowl angle, lobby level, balcony level, event floor
+const AC=[-531,19],AX=.10,ZL=.35,ZB=8.5,ZF=-9;                       // centre, bowl angle, lobby level, balcony level, event floor
 const wrapI=(t,a)=>{let i=0;while(i<t.length-2&&t[i+1][0]<a)i++;const k=clamp((a-t[i][0])/(t[i+1][0]-t[i][0]),0,1);return lerp(t[i][1],t[i+1][1],k*k*(3-2*k)*.5+k*.5)};
 const rGl=a=>wrapI([[-150,80],[-135,77],[-114,74],[-97,69.5],[-73,67.5],[-57,72.4],[-42,80.4],[-32,86],[-23,93.6],[-14,101],[-7.5,107],[4,114]],a);  // glass line, metres from the centre, by bearing
 const rDr=a=>{const t=(a-3)*DEG;return 1/Math.hypot(Math.cos(t)/81,Math.sin(t)/68.5)};
@@ -117,15 +117,29 @@ void main(){vec3 V=normalize(cameraPosition-vW),n=normalize(vN);float s=dot(V,n)
   const e0=pol(-16,rGl(-16)-4.4),e1=pol(-16,rDr(-16)+.2),g0=pol(-16,rGl(-16)+1),w=Math.hypot(e0[0]-e1[0],e0[1]-e1[1])/2.4,zz=arena.zb(-16);q([...e0,2.7],[...e1,2.7],[...e1,zz-2.6],[...e0,zz-2.6],1,[0,2.08,w,2.08,w,(zz-2.6)/1.3,0,(zz-2.6)/1.3]);q([...g0,zz],[...e1,zz],[...e1,27],[...g0,27],0,[0,0,w*1.2,0,w*1.2,16,0,16])}));
   for(let i=0;i<3600;i++)rnd()}   // the ice used to be painted here; this keeps every tree and parked car where it was
 // small shape helpers
-function mergeB(L){const p=[],n=[],k=[];for(const[g,id]of L){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);for(let i=0;i<q.attributes.position.count;i++)k.push(id)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n),3));g.setAttribute('aP',new THREE.BufferAttribute(new Float32Array(k),1));return g}
-const bxg=(x,y,z,w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
-function noFace(g,drop){const q=g.toNonIndexed(),p=[],n=[];for(let f=0;f<6;f++){if(drop.includes(f))continue;for(let v=f*6;v<f*6+6;v++){for(let c=0;c<3;c++){p.push(q.attributes.position.array[v*3+c]);n.push(q.attributes.normal.array[v*3+c])}}}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));o.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n),3));return o}
-const h01=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+const lobbyFloor=(x,y)=>{const z=footing(x,y,ZL);return typeof z==='number'&&Math.abs(z-ZL)<.1&&bowlD(x,y)>30.5};
 // the people in the lobby and out on the plaza, who stay around there
 function arenaWalkers(){const W=[];for(let i=0;i<(touch?46:90);i++){const a=-22-luck()*112,k=7+luck()*16,p=pol(a,rGl(a)-k);if(bowlD(...p)<31||a<-37&&a>-79&&k<12||!lobbyFloor(...p))continue;W.push(newWalker(...p,{home:p,far:7,v:.8+luck()*.4,z:ZL,in:1}))}
   for(let i=0;i<34;i++){const a=-34+luck()*44,p=pol(a,rGl(a)+3+luck()*24);if(!openGround(...p))continue;W.push(newWalker(...p,{home:p,far:14}))}return W}
 // where the camera is decides what gets drawn
-function arenaStep(dt){const p=camera.position,d=Math.hypot(p.x-AC[0],-p.z-AC[1]);const inn=mode==='street'&&eye.in==='bok';arena.inside=!!inn;const bd=bowlD(p.x,-p.z);arena.bowl=inn&&(bd<24.4||p.y>ZB+.9+(bd-24)/UD*.56);const up=ROOMS.bok.ok;if(arenaGroup){bowlGroup.visible=up&&inn&&(bd<31||arena.bowl);arenaGroup.visible=up&&d<520}UA.uEv.value+=((arena.game?1:0)-UA.uEv.value)*Math.min(1,dt*1.5);UA.uHs.value+=((arena.game?.12:1)-UA.uHs.value)*Math.min(1,dt*1.5);U.uIn.value=inn?1:0;if(folkG)folkG.visible=ROOMS.folk.ok&&!arena.bowl;arena.strolls=!arena.bowl&&!cains.inside&&!phil.inside;
+function arenaStep(dt){const p=camera.position,d=Math.hypot(p.x-AC[0],-p.z-AC[1]);const inn=mode==='street'&&eye.in==='bok';arena.inside=!!inn;const bd=bowlD(p.x,-p.z);arena.bowl=inn&&(bd<24.4||p.y>ZB+.9+(bd-24)/UD*.56);const up=ROOMS.bok.ok;if(arenaGroup){bowlGroup.visible=up&&inn&&(bd<31||arena.bowl);arenaGroup.visible=up&&d<520}UA.uEv.value+=((arena.game?1:0)-UA.uEv.value)*Math.min(1,dt*1.5);UA.uHs.value+=((arena.game?.12:1)-UA.uHs.value)*Math.min(1,dt*1.5);U.uIn.value=inn?1:0;if(folkG)folkG.visible=ROOMS.folk.ok&&!arena.bowl;
   if(up&&bowlGroup.visible){const t=U.uT.value;if(arena.game){playHockey(t,dt);game.clock-=dt;if(game.clock<0)game.clock=20*60}if(ROOMS.seated.ok)seatStep();if(t-scrT>1||t<scrT)paintScreens(t)}}
 arena.game=true;let feedN=0;
 function drawFeed(){if(!arena.bowl||++feedN%(touch?10:5))return;const c=outL(puck[0]*.55,-17),t=outL(lerp(feedCam.userData.x??0,puck[0],.2),puck[1]);feedCam.userData.x=lerp(feedCam.userData.x??0,puck[0],.2);feedCam.position.set(c[0],4.2,-c[1]);feedCam.lookAt(t[0],ZF+1,-t[1]);feedCam.updateMatrixWorld();const v=scene.children.map(o=>o.visible);scene.children.forEach(o=>{if(o!==bowlGroup&&!o.isLight)o.visible=false});const f=UA.uFeed.value;UA.uFeed.value=null;R.setRenderTarget(feedRT);R.render(scene,feedCam);UA.uFeed.value=f;scene.children.forEach((o,i)=>o.visible=v[i])}
+// step straight to a spot inside the arena behind a short fade
+const D=(a,k)=>pol(a,rGl(a)-k),look4=(p,q)=>Math.atan2(q[0]-p[0],q[1]-p[1]);
+const SPOTS={lobby:()=>{const p=D(-31,13);return{in:'bok',x:p[0],y:p[1],z:ZL,a:look4(p,D(-66,9)),p:.14}},stair:()=>{const p=D(-77,8);return{in:'bok',x:p[0],y:p[1],z:footing(...p,7.6)??ZB,a:look4(p,D(-35,8)),p:-.12}},seats:()=>{const f=SEC[7][0],p=at(f,1.8+14.5*LD,0);return{in:'bok',x:p[0],y:p[1],z:LZ(14),a:look4(p,outL(6,0)),p:-.02}},ice:()=>{const p=outL(-15,-3);return{in:'bok',x:p[0],y:p[1],z:ZF,a:look4(p,outL(10,1)),p:.24}},upper:()=>{const f=SEC[4][0],p=at(f,24+11.5*UD,0);return{in:'bok',x:p[0],y:p[1],z:UZ(11),a:look4(p,outL(-4,-1)),p:-.30}}};
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('bok',{
+ rooms:{bok:{shades:1,crowd:'seated',r:560,far:700,up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
+  seated:{file:'fans',needs:['folk','bok'],big:()=>seatPic,back:()=>seatPics(),up:()=>[...fanSteps(),seatPics,seatCrowd,iceTeams],what:()=>[seatedG]}},
+ door:()=>({n:'BOK Center',k:'lobby',p:D(-29,-4),a:Math.atan2(Math.cos(-29*DEG),Math.sin(-29*DEG)),far:D(-29,-21),way:[D(-29,-2),D(-30,9)],tag:[...D(-29,4),4.3],ex:[...D(-29,5.2),3.4],look:{d:150,z:16,p:.17},when:()=>eye.z>=-1}),
+ dir:{s:'Arena, 200 South Denver Avenue',x:'The main doors are on Denver Avenue, at the foot of the tall glass wall.',at:'Main doors, Denver Avenue',inn:'Main lobby. The stair ahead climbs to the balcony. Openings on the right lead to the seats.',out:'Outside the main doors, on Denver Avenue.'},
+ face:()=>[spotOf('lobby').a,.10],spots:SPOTS,
+ flat:()=>[(x,y)=>Math.max(0,Math.hypot(x-AC[0],y-AC[1])-98),pol(-29,112),14,48],finish:(D,scene)=>arenaGlass(scene),trees:()=>arena.trees.map(([x,y,z])=>[x,y,.62,rnd()*6,rnd(),z]),
+ stand:(x,y)=>{const z=footing(x,y,eg.z);return z!==undefined?z!==null&&[z,'bok']:info[imap[hi(x,y)]]?.name==='BOK Center'?[0,false]:undefined},foot:footing,
+ zone:()=>eye.z<-8.5?'Ice':eye.z>10?'Upper deck':eye.z>6?'Balcony level':eye.z>.2?'Lobby and concourse':'Lower seats',
+ step:arenaStep,draw:drawFeed,sealed:()=>arena.bowl,still:()=>arena.bowl,gathered:arenaWalkers,indoors:lobbyFloor,
+ ui:()=>{$('gm').onclick=()=>{arena.game=!arena.game;$('gm').setAttribute('aria-pressed',arena.game)}},
+ afoot:{'BOK Center':()=>{const d=doorOf('BOK Center');return[d.p[0]+Math.sin(d.a)*38-Math.cos(d.a)*25,d.p[1]+Math.cos(d.a)*38+Math.sin(d.a)*25,0,d.p[0],d.p[1],.03]}},});

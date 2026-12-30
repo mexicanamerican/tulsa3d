@@ -1,7 +1,7 @@
 // ---------- a little history ----------  what the card says when you reach a place. Name it the way the tag does.
 // s: one line under the name. x: two to four short sentences. from: where the facts come from, so anyone can check them.
 // Want to add one? See "Tell a building's story" in CONTRIBUTING.md.
-const HISTORY={
+Object.assign(HISTORY,{
  'Tulsa Flag Guy':{s:'One man, one shirt, a new street every visit',x:'He loves this town and he dressed for it. Nobody knows where he\u2019s going, least of all him.'},
  'BOK Tower':{s:'1976, 667 feet',x:'John Williams admired New York\u2019s World Trade Center, so he hired its architect, Minoru Yamasaki, for his own company. The first plan was a pair of 30-story twins. It became one 52-story tower instead, and it was the tallest building in Oklahoma until 2011.',
   from:['https://en.wikipedia.org/wiki/BOK_Tower']},
@@ -81,7 +81,6 @@ const HISTORY={
   from:['https://en.wikipedia.org/wiki/Tulsa_Fire_Alarm_Building','https://tulsafiremuseum.org/about','https://www.theclio.com/entry/84294']},
  'Ambassador Hotel':{s:'1929, ten stories',x:'Oilmen needed somewhere nice to live while their mansions were being built, so Patrick Hurley opened this. He became Secretary of War that same year and never stayed a night. It closed in 1987, sat empty for more than a decade, and came back after a $5.5 million restoration.',
   from:['https://en.wikipedia.org/wiki/Ambassador_Hotel_(Tulsa,_Oklahoma)','https://historictulsa.blogspot.com/2009/11/ambassador-hotel-tulsa-1929-2009.html']},
-};
+});
 // names the map uses for the same places
-const ALSO={'Boston Avenue United Methodist Church':'Boston Avenue Church','Tulsa Union Station':'Union Depot','Hillcrest Building':'110 West 7th'};
-const historyOf=n=>HISTORY[n]||HISTORY[ALSO[n]];
+Object.assign(ALSO,{'Boston Avenue United Methodist Church':'Boston Avenue Church','Tulsa Union Station':'Union Depot','Hillcrest Building':'110 West 7th'});

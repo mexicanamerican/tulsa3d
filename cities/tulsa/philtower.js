@@ -36,3 +36,15 @@ let philG=null,phHands=[];
 // every frame: is it near, is anyone in it, and what time is it
 function philStep(dt){const p=camera.position,[u,v]=phL(p.x,-p.z),d=Math.hypot(Math.max(0,-u,u-43),Math.max(0,Math.abs(v)-15),p.y*.6);phil.near=d;phil.inside=mode==='street'&&eye.in==='phil';
   const on=ROOMS.phil.ok&&(phil.inside||d<34&&u<3&&Math.abs(v)<24);philDoor.visible=!on;if(philG)philG.visible=on;for(const m of phil.street)m.visible=phil.inside;if(!on)return;UP.uCam.value.set(u,p.y,-v);const h=hour%24;phHands[0].rotation.z=-h/12*6.28319;phHands[1].rotation.z=-(h%1)*6.28319}
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('phil',{
+ rooms:{phil:{big:()=>UP.uV.value.renderTarget,back:()=>philCarve(),up:()=>[philAtlas,philCarve,()=>philInside(scene)],what:()=>[philG]}},
+ door:()=>({n:'Philtower',k:'phall',p:phW(-3.4,-1),a:PHE+Math.PI,far:phW(-9,-1),way:[phW(-.6,-.95),phW(3.6,-.95),phW(6.2,-.2)],tag:[...phW(-.5,0),3.3],ex:[...phW(2.9,-.6),2.9]}),
+ dir:{s:'Office tower and lofts, 427 South Boston Avenue',x:'The brass doors are under the big stone arch on Boston Avenue.',at:'Brass doors, Boston Avenue',inn:'The lobby. Look up. Elevators are on the left, and the hall on the right leads out to 5th Street.',out:'Outside the brass doors, on Boston Avenue.'},
+ face:()=>[PHE,.20],spots:PSPOTS,flat:()=>[padBox(phL,0,43.5,-15,15),phW(-3,0),14,18],hole:PHOLE,
+ stand:(x,y)=>{if(eye.in==='phil'||eye.in==='phc'){const f=roomReady('phc')?tunFoot(x,y):undefined;if(f!==undefined)return f!==null&&[f,phAt(x,y)]}const f=philFoot(x,y);if(f!==undefined)return f!==null&&[f,phL(x,y)[0]>PHX+.15&&'phil']},
+ foot:(x,y,h)=>undFoot(x,y,h),slopes:1,
+ zone:()=>{if(eye.z+land(eye.x,eye.y)<phLift()+pcLift()-.35)return pcZone();const[u,v]=phL(eye.x,eye.y);return v<-3?'5th Street hall':v>2.8?'Marble stair':u<PB0?'Boston Avenue doors':u>32?'Clock':'Lobby'},
+ step:philStep,ride:()=>[philG],closed:()=>(phil.inside||phc.inside)&&[philG,pcI,pcU],still:()=>phil.inside,glow:.30,
+ afoot:{'Philtower':()=>[...phW(-15.5,-2.4),0,...phW(0,0),-.03]},});

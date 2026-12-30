@@ -155,3 +155,17 @@ function domeStep(dt){const p=camera.position,[a,b]=bdL(p.x,-p.z),d=Math.hypot(a
 const BST0=16,BSTN=15,BSTW=322/14;
 function bdClimb(){const up=eg.z<1.7,[a,b]=bdL(eg.x,eg.y),R_=.56,at=(t,z)=>[BSTA[0]+Math.cos(t*DEG)*R_,BSTA[1]+Math.sin(t*DEG)*R_,z],Q=[];for(let i=0;i<=28;i++){const u=i/28;Q.push(at(BST0+8+u*318,lerp(BF1+.1,BF2,u)))}const top=[BSTA[0]+Math.cos((BST0-12)*DEG)*1.32,BSTA[1]+Math.sin((BST0-12)*DEG)*1.32,BF2],low=[BSTA[0]+Math.cos((BST0+14)*DEG)*1.32,BSTA[1]+Math.sin((BST0+14)*DEG)*1.32,BF1];
   let P=up?[[a,b,BF1],low,...Q,top]:[[a,b,BF2],top,...Q.reverse(),low];if(Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1])<.12)P.shift();let L=0;P=P.map((q,i)=>{if(i)L+=Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1],q[2]-P[i-1][2]);const n=P[i+1]||q,m=P[i+1]?q:P[i-1],h=Math.atan2(n[0]-m[0],n[1]-m[1]);return[...q,h-22.853*DEG,L]});go=glide=null;dm.up={t:0,s:up?5.2:4.6,P,up}}
+// two signs at the iron stair: one below, one above
+function domeSigns(){for(const up of[0,1]){const b=document.createElement('button');b.className='lab sign';b.textContent=up?'Downstairs':'Upstairs';b.setAttribute('aria-label',(up?'Downstairs':'Upstairs')+', The Blue Dome');b.onclick=()=>{seq=null;user();hint('');bdClimb()};$('labs').append(b);const q=bdW(...BSTA);labs.push({b,sg:'ex',v:'dome',when:()=>(eye.z>1.7?1:0)===up,x:q[0],y:q[1],z:up?BF2+1.2:1.35,w:0})}}
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('dome',{
+ rooms:{dome:{up:()=>[domeAtlas,()=>domeInside(scene)],what:()=>[domeG]}},
+ door:()=>({n:'The Blue Dome',k:'doffice',p:bdDW(6.4),a:Math.PI/2-67.853*DEG,far:bdDW(12.5),way:[bdDW(4.6),bdDW(3.3),bdDW(1.9)],tag:[...bdDW(4.2),3.05],ex:[...bdDW(3.6),2.42],when:()=>eye.z<=1.7}),
+ dir:{s:'Old gas station, 2nd Street and Elgin Avenue',x:'The white door faces the corner of 2nd and Elgin.',at:'Front door, 2nd and Elgin',inn:'The station office. '+(touch?'Tap':'Click')+' the iron stair to climb up to the attendant\u2019s room.',out:'Outside the front door, at 2nd and Elgin.'},
+ spots:BSPOTS,flat:()=>[padBox(bdL,-9,9,-9,9),bdDW(9,0),14,16],signs:domeSigns,
+ instead:{[BDWING]:(name,sd)=>{const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false})}},plates:()=>{const w=walls(bdWing()).sort((p,q)=>q.n[1]*Math.min(q.l,6)-p.n[1]*Math.min(p.l,6))[0];return[{t:['COLD','BEER',['ARNIE\u2019S',.6]],n:"Arnie's Bar",wall:w,u:.94,z:4.35,w:1.7,h:1.55,c:0xffe6cf,bg:0xb1302a,edge:0xe9e2d2,lit:1,blade:1,real:1,L:null}]},
+ stand:(x,y)=>{const f=bdFoot(x,y,eg.z);if(f===undefined)return;if(f===null&&eye.in&&bdStair(x,y))dm.bump+=2;return f!==null&&[f,bdIn(x,y)&&'dome']},foot:bdFoot,
+ touch:(x,y,h)=>bdStair(x,y,-.1)&&h>eg.z+.02&&h<eg.z+(eg.z>1.7?1.02:2.95)&&{x,y,z:eg.z,act:bdClimb},busy:()=>!!dm.up,stop:()=>{dm.up=null},
+ zone:()=>eye.z>1.7?'The attendant\u2019s room':'Station office',pace:2.3,close:1.2,day:1.3,step:domeStep,ride:()=>[domeG],
+ afoot:{'The Blue Dome':()=>[...bdDW(24,4),0,...BD0,.15]},});

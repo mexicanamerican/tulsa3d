@@ -41,9 +41,12 @@ const scale=(p,k)=>{const c=mid(p);return p.map(q=>[c[0]+(q[0]-c[0])*k,c[1]+(q[1
 function loft(p0,z0,p1,z1,o,cap=true){for(let i=0;i<p0.length;i++){const j=(i+1)%p0.length;quad([...p0[i],z0],[...p0[j],z0],[...p1[j],z1],[...p1[i],z1],o)}if(cap)prism([p1],z1-.01,z1,{...o,top:true,rs:o.s,rc:o.c})}
 function dome(cx,cy,r,z,h,o,n=20,m=6){for(let k=0;k<m;k++){const a=k/m*1.5708,b=(k+1)/m*1.5708;loft(circ(cx,cy,r*Math.cos(a),n),z+h*Math.sin(a),circ(cx,cy,Math.max(.02,r*Math.cos(b)),n),z+h*Math.sin(b),o,false)}}
 // ---------- height map: tap-to-name, camera clearance, street collisions ----------
-const UTX=2095,UTY=-2440,UTN=160,UTM_=122;   // and a patch of its own for Utica Square, two miles out: its corner, and how many squares each way
-const HG=2.5,HN=1280,HO=1600,hmap=new Float32Array(HN*HN+UTN*UTM_+148*138),imap=new Uint16Array(HN*HN+UTN*UTM_+148*138),info=[null];
-const hi=(x,y)=>{const i=(x+HO)/HG|0,j=(y+HO)/HG|0;return i<0||j<0||i>=HN||j>=HN?utHi(x,y):j*HN+i},heightAt=(x,y)=>{const k=hi(x,y);return k<0?0:hmap[k]};
+const HG=2.5,HN=1280,HO=1600,info=[null];
+// places too far out for the main map bring a patch of their own: its corner, and how many squares each way (city.json)
+const PATCH=[];{let at=HN*HN;for(const[x,y,nx,ny]of CITY.patches||[]){PATCH.push({x,y,nx,ny,at});at+=nx*ny}PATCH.size=at}
+const patchAt=(x,y)=>{for(const q of PATCH)if(x>q.x&&x<q.x+q.nx*HG&&y>q.y&&y<q.y+q.ny*HG)return q.at+((y-q.y)/HG|0)*q.nx+((x-q.x)/HG|0);return-1};
+const hmap=new Float32Array(PATCH.size),imap=new Uint16Array(PATCH.size);
+const hi=(x,y)=>{const i=(x+HO)/HG|0,j=(y+HO)/HG|0;return i<0||j<0||i>=HN||j>=HN?patchAt(x,y):j*HN+i},heightAt=(x,y)=>{const k=hi(x,y);return k<0?0:hmap[k]};
 const HM=new Uint8Array(HRN*HRN*4),hcell=HR/HRN;     // colour + height, for reflections and sky occlusion
 function fill(rings,cell,org,n,f){let y0=1e9,y1=-1e9;for(const r of rings)for(const q of r){y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
   const j0=Math.max(0,Math.ceil((y0+org)/cell-.5)),j1=Math.min(n-1,Math.floor((y1+org)/cell-.5));for(let j=j0;j<=j1;j++){const y=(j+.5)*cell-org,X=[];for(const p of rings)for(let i=0,k=p.length-1;i<p.length;k=i++){const a=p[i],b=p[k];if((a[1]>y)!==(b[1]>y))X.push((b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])}
@@ -63,7 +66,7 @@ function heightTextures(){const tex=(d,n,f,mip,lf)=>{const t=new THREE.DataTextu
 async function wallTextures(){let im=new Image();im.src=FILES.tex;try{await im.decode()}catch{im=new Image();im.src=FILES.texj;await im.decode()}   // phones from before 2022 can't read the small one
   const c=document.createElement('canvas');c.width=512;c.height=2048;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,512,2048).data.buffer),512,512,4);t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;U.uTX.value=t}
-const GRID=.405;                                  // downtown is laid out square to the railroad, not to north
+const GRID=CITY.grid;                                  // downtown is laid out square to the railroad, not to north
 function recipeFor(s,sd,H,A,core){const K=k=>KIND[k][sd%KIND[k].length];
   if(s===3)return[GAR,[0xb7b0a3,0xa8a297,0xc2b9a8,0x9c968b][sd%4]];if(s===5)return[HOUSE,[0xcfc8ba,0xb9b4a8,0x9fa8a6,0xd8d2c4,0xa58f78,0x8b8f88,0x8a5a48][sd%7]];if(s===9)return[BARN,[0xb4b6b4,0x9aa0a0,0xc4bfb2][sd%3]];if(s===6)return[CIV,K('stone')];if(s===2)return[pick_('glass',sd,0),0x8d979c];
   if(s===4){const c=sd%3===0?K('stuc'):K('brick');return[H>7.4?pick_('brickLow',sd,c):SHOP[sd%3],c]}
@@ -76,8 +79,7 @@ const seat=id=>{const t=heroTop[id]?.[0];LIFT=t?t.L-t.sh:null};
 const wallOf=h=>{if(h.id===undefined){h.id=RX(h.r);if(h.face){h.faces={};for(const q in h.face){const{k,...r}=h.face[q];h.faces[q]=[RX({...h.r,...r}),rgb(k??h.k)]}}}return h};
 function buildings(D){const kit=[];
   for(const[h,s,c,rs,sd,name,oid,pc]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
-    if(name===BDWING){const r=bdWing();mark(r,4.4,name);named.push({n:name,lip:0,r,H:4.4,d:RC[RC.length-1].d,sd,signed:false});continue}   // drawn by hand in bluedome.js
-    if(name==="Boston Avenue United Methodist Church")continue;                                                   // and in church.js
+    {const c=name&&CARDS.find(c=>c.instead?.[name]);if(c){c.instead[name](name,sd);continue}}   // drawn by hand
     const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],ms=he?.mass?.(),H=ms?ms[0].z:Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
     if(he){id=wallOf(he).id;k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
     // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
@@ -90,7 +92,7 @@ function buildings(D){const kit=[];
       const g=d.ww*d.wh;mark(r[0],z,name,d.bw&&s!==5?cl.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):cl,r.slice(1));
       const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!lo?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
       if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh});if(name&&z===H)info[info.length-1].tag=1}
-      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||['Mayo Hotel',"Cain's Ballroom",'Philcade','Pythian Building'].includes(name)});
+      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||!!CITY.signed?.includes(name)});
       if(lo?.cn)lo.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
       else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
       if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
@@ -136,11 +138,14 @@ function groundMesh(){const X=[];let v=0;while(v<13000){X.push(v);v+=v<1050?LNC:
 function ground(D,scene){const g=new THREE.Mesh(groundMesh(),mat(GROUND));g.renderOrder=-10;g.receiveShadow=true;scene.add(tile(g,800));let ord=-9.5;
   for(const k of['res','park','lot','pitch','sand','water']){const T={p:[],i:[]};for(const poly of D.G[k]||[]){const R=poly.map(ring).filter(r=>r.length>2);if(!R.length)continue;if(area(R[0])<0)R[0].reverse();for(const h of R.slice(1))if(area(h)>0)h.reverse();const b=T.p.length/3,v=R.map(r=>r.map(p=>new THREE.Vector2(...p)));for(const q of R.flat())T.p.push(q[0],0,-q[1]);for(const t of THREE.ShapeUtils.triangulateShape(v[0],v.slice(1)))T.i.push(b+t[0],b+t[1],b+t[2])}
     T.i=bend(T.i,T.p,[]);const m=new THREE.Mesh(geo(T),mat({...(k==='water'?WATER:LAYERS[k]),depthWrite:false}));m.renderOrder=ord+=.5;m.receiveShadow=true;if(T.i.length)scene.add(tile(m,1600))}}
-// ---------- the rest of Tulsa, as simple blocks out to the horizon ----------
+// ---------- the rest of the city, as simple blocks out to the horizon ----------
 function suburbs(D,scene){const n=D.far.length/6,g=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),m=mat({color:`float sd=h1(floor(vI.xy*3.1));vec3 c=N.y>.5?mix(vec3(.15,.125,.11),vec3(.33,.30,.27),h1(vI.xy)):mix(vec3(.48,.43,.36),vec3(.30,.20,.15),sd);
     vec2 q=vec2(dot(vW.xz,vec2(N.z,-N.x)),vW.y);if(N.y<.5){vec2 g=q/vec2(3.4,3.3),f=fract(g);float w=max(fwidth(g.x),fwidth(g.y)),l=smoothstep(.4,1.2,w);float k=mix(step(.3,f.x)*step(f.x,.7)*step(.35,f.y)*step(f.y,.8),.2,l);float on=mix(step(h1(floor(g)+vI.xy),.34*uLit),.10*uLit,l)*pw(vI.xy);c=mix(c,vec3(.05),k*.8);glow+=k*on*mix(vec3(1.,.6,.28),vec3(1.,.85,.65),sd)*1.1;}
     diffuseColor.rgb=c;glow+=c*uN*vec3(.022,.014,.011);`,vd:'varying vec2 vI;',vm:'vI=instanceMatrix[3].xz;',fd:'varying vec2 vI;'}),im=new THREE.InstancedMesh(g,m,n),M=new THREE.Matrix4(),R=new THREE.Matrix4();
-  for(let i=0;i<n;i++){const[x,y,w,d,a,h]=D.far.slice(i*6,i*6+6);M.makeRotationY(a*Math.PI/180);R.makeScale(w,h,d);M.multiply(R);M.setPosition(x,0,-y);im.setMatrixAt(i,M);if(x>2109&&x<2478&&y>-2422&&y<-2142)utFar.push(i);if(vbIns(...vbL(x,y))>-6)vbFar.push(i)}scene.add(utFarM=tile(im,1600))}
+  const own=CARDS.filter(c=>c.hollow);for(const c of own)c.hid=[];
+  for(let i=0;i<n;i++){const[x,y,w,d,a,h]=D.far.slice(i*6,i*6+6);M.makeRotationY(a*Math.PI/180);R.makeScale(w,h,d);M.multiply(R);M.setPosition(x,0,-y);im.setMatrixAt(i,M);for(const c of own)if(c.hollow(x,y))c.hid.push(i)}scene.add(farM=tile(im,1600))}
+// take away the plain blocks that stood in for a place, once the real thing is there
+let farM=null;function clearHollow(k){const L=CARD[k].hid;if(!farM||!L||!L.length)return;const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of L)farM.setMatrixAt(i,M);L.length=0;shadowAt=null}
 // ---------- lights: every glow in the scene is a point here, plus a painted map of the pools on the ground ----------
 const L={p:[],c:[],d:[]};const spots=[];             // position, colour, [size, kind, phase, 0]
 const light=(x,y,z,c,size=1,kind=0,ph=rnd())=>{L.p.push(x,LIFT===null?z:z+LIFT-land(x,y),-y);L.c.push(...c);L.d.push(size,kind,ph)};

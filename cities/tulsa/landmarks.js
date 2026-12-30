@@ -1,18 +1,15 @@
 // ---------- buildings modelled by hand, on their real footprints ----------
-const signs=[];
-function sign(scene,txt,x,y,z,w,h,a,col,k=2.4,font='800 150px Archivo'){if(LIFT!==null)z+=LIFT-land(x,y);const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const g=c.getContext('2d');g.font=font;g.textAlign='center';g.textBaseline='middle';try{g.fontStretch='expanded'}catch{}const s=Math.min(980/g.measureText(txt).width,c.height*.92/150);g.translate(512,c.height*.54);g.scale(s,s);g.fillStyle='#fff';g.fillText(txt,0,0);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.ShaderMaterial({uniforms:{...U,t:{value:t},c:{value:new V3(...col).multiplyScalar(k)}},side:THREE.DoubleSide,transparent:true,depthWrite:false,vertexShader:GLAND+'varying vec2 u;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);w.y+=land(modelMatrix[3].xz)-uLc;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D t;uniform vec3 c;uniform float uN,uPw;varying vec2 u;void main(){float a=texture2D(t,gl_FrontFacing?u:vec2(1.-u.x,u.y)).r;gl_FragColor=vec4(c*(.16+.84*uN)*mix(.06,1.,step(fract(c.g*7.3+c.b*3.1+.21),uPw)),a);}'}));m.position.set(x,z,-y);m.rotation.y=a;m.renderOrder=12;scene.add(m);signs.push(m)}
-const flood=(x,y,c,r=26,a=.8)=>spots.push([x,y,c,r,a*.52]);
 const GCO=Math.cos(GRID),GSI=Math.sin(GRID);
 // Arnie's Bar, since it was repainted: black brick, a red wooden front and a neon sign over the sidewalk
 function arniesFront(){const b=(s0,s1,z0,z1,d0,d1,c)=>prism([[[-s1,9.72+d0],[-s0,9.72+d0],[-s0,9.72+d1],[-s1,9.72+d1]].map(q=>bdW(...q))],z0,z1,{s:10,c:rgb(c),sd:3}),K=0x25272a,r=0x9c2a25;
   b(10.80,16.85,2.95,4.33,-.2,.05,K);b(10.80,11.27,0,2.95,-.2,.05,K);b(16.38,16.85,0,2.95,-.2,.05,K);b(11.27,16.38,0,.64,-.2,-.02,r);b(11.27,16.38,2.56,2.95,-.2,.02,r);for(const s of[11.25,12.68,13.28,14.33,14.93,16.24])b(s,s+.16,.64,2.56,-.2,-.03,r);for(const z of[2.0])for(const[p,q]of[[11.4,12.7],[13.42,14.35],[15.07,16.28]])b(p,q,z,z+.07,-.2,-.05,r)}
+let LM;
 function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=(c,k=1)=>({s:11,c:rgb(c),H:k}),red=(x,y,z,k=1.5)=>light(x,y,z,[1,.06,.03],k,2);
   const TERRA=RX({bw:3.05,fh:3.65,ww:.62,wh:.56,n:2,gap:.32,chan:1,rec:.38,my:2,sp:0xd2c8b0,fr:0x55534c,tx:1,t:DK,F:.12,b:[13,2,0xe2d9c4,1],c:[9,3,0xeae2cf],cor:1.7,cool:.4,fl:1}),
    BOSTON=RX({bw:3.5,fh:3.65,ww:.62,wh:.54,n:2,gap:.3,chan:1,rec:.34,my:2,sp:0xdacdb2,fr:0x5e5a52,tx:0,b:[13.4,3,0xddd1b8,1],c:[7.4,1,0xe2d7bf],cor:1.7,fl:.7}),
    TEMPLE=RX({bw:2.5,fh:5,ww:.52,wh:.74,rec:.5,my:3,mx:2,tx:1,c:[1.4,0,0xe6dcc6],b:[0,0,0,1],fl:1,lit:.6}),
    GOTH=RX({bw:3.2,fh:9,ww:.34,wh:.74,rec:.5,my:4,tx:1,c:[2.4,3,0xcdbf9f],cor:1.2,fl:.5,lit:.6}),UCT=RX({bw:3.3,fh:3.45,ww:.86,wh:.46,rec:.9,mx:2,my:1,tx:2,b:[5,4,0x9c968b,2],c:[2,0,0xd2ccbf],lit:.42,cool:.05,bl:.6}),
-   G10=(c,sd)=>S(10,c,sd),L_=(r,z,o,h,c,d)=>ledge(r,z,o,h,rgb(c),0,d);
+   G10=(c,sd)=>S(10,c,sd),L_=(r,z,o,h,c,d)=>ledge(r,z,o,h,rgb(c),0,d);LM={S,lit,red,GOTH,UCT,L_};
   // BOK Tower: the crown, its beacons and the roof plant
   seat(245142481);red(-20,300,206,2.2);red(-38,305,204);red(-2,284,204);prism([rect(-20.5,294.5,26,26,GRID)],202,206.4,S(10,0x77797a));{const r=heroRing[245142481];if(r){L_(r,203.3,.35,.8,0xdcdddc);L_(r,9.6,.5,.9,0xc9cac8)}}
   // Mid-Continent Tower: the 1984 tower stands over the 1918 Cosden Building, set back from Boston and 4th, under a copper roof. Heights and setbacks from the 2017 laser scan
@@ -31,28 +28,9 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
     for(const[u,v,w,d]of[[-7.9,-3.4,3.2,2.4],[-7.9,3.4,3.2,2.4],[7.9,-3.4,3.2,2.4],[7.9,3.4,3.2,2.4],[-4,-7,2.4,3.2],[4,-7,2.4,3.2],[-4,7,2.4,3.2],[4,7,2.4,3.2]]){const q=rot(u,v,GRID),p=[c[0]+q[0],c[1]+q[1]];prism([rect(...p,w,d,GRID)],84.2,88.2,S(TEMPLE,0xd9ccb1));loft(rect(...p,w+.4,d+.4,GRID),88.2,w>d?rect(...p,w+.2,.1,GRID):rect(...p,.1,d+.2,GRID),90,S(14,0x54917b),false)}
     prism([rect(...c,3,2.4,GRID)],97.2,100.4,lit(0xffe2b0,1.2));loft(rect(...c,3.7,3.1,GRID),100.4,rect(...c,.1,.1,GRID),105.4,S(14,0x54917b),false);
     f.forEach(p=>tip(p,83.4));ccw(heroRing[60965508]).forEach(p=>tip(p,43.6));mark(k,92,'Philtower',rgb(0xa9855e).map(v=>v*.7))}
-  // zigzag terracotta crests on the Deco buildings
-  for(const id in HERO)for(const{r,H:z,L}of HERO[id].cr&&heroTop[id]||[]){if(z<heroTop[id][0].H*.7)continue;LIFT=L;const g=ccw(r),o=S(10,HERO[id].cr);for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.round(l/3.2),an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(m<2)continue;for(let k=0;k<=m;k++){const x=lerp(a[0],b[0],k/m),y=lerp(a[1],b[1],k/m);loft(rect(x,y,1.1,.7,an),z-2.4,rect(x,y,.5,.4,an),z+(k%2?1.3:2.1),o)}}}
-  // what a recipe adds to its tallest part: slabs on a wall, a folded roof edge, a gable
-  for(const id in HERO){const he=HERO[id],t=heroTop[id]?.[0];if(!t||!(he.ad||he.zz||he.gb||he.aw||he.ar||he.st||he.pt||he.pn||he.tp))continue;LIFT=t.L;const g=ccw(t.r),W=g.map((a,i)=>{const b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return{a,b,l,d,n:[d[1],-d[0]],q:facing(Math.atan2(d[1],d[0]))}});
-    for(const[q,u,v,out,z,x]of he.ad||[]){const w=W.filter(w=>w.q===q).sort((a,b)=>b.l-a.l)[0];if(!w)continue;const P=(t,o)=>[w.a[0]+w.d[0]*w.l*t+w.n[0]*o,w.a[1]+w.d[1]*w.l*t+w.n[1]*o],k=x.k??he.k;prism([[P(u,-.6),P(u,out),P(v,out),P(v,-.6)]],0,z,{s:RX(x.r),c:rgb(k),sd:+id%97})}
-    // storefronts. on(side): places along that wall, u from 0 at the left to 1 at the right as you face it, and how far out from it
-    const on=q=>{const w=W.filter(w=>w.q===q).sort((a,b)=>b.l-a.l).filter((w,i,A)=>w.l>A[0].l*.92).sort(outermost)[0];return w&&Object.assign((u,o,z)=>{const p=[w.a[0]+w.d[0]*w.l*u+w.n[0]*o,w.a[1]+w.d[1]*w.l*u+w.n[1]*o];return z===undefined?p:[...p,z]},{l:w.l})},s10=c=>({s:10,c:rgb(c),sd:7});
-    for(const[q,u,v,z,h,out,c1,c2,n=1]of he.aw||[]){const P=on(q);if(!P)continue;for(let i=0;i<n;i++){const a=lerp(u,v,i/n),b=lerp(u,v,(i+1)/n),o=s10(i%2&&c2!==undefined?c2:c1);quad(P(a,out,z),P(b,out,z),P(b,.02,z+h),P(a,.02,z+h),o);quad(P(a,out,z-.24),P(b,out,z-.24),P(b,out,z),P(a,out,z),o);quad(P(b,out,z-.02),P(a,out,z-.02),P(a,.02,z+h-.03),P(b,.02,z+h-.03),o)}
-      const o=s10(c1);quad(P(u,.02,z-.02),P(u,out,z-.24),P(u,out,z),P(u,.02,z+h),o);quad(P(v,out,z-.24),P(v,.02,z-.02),P(v,.02,z+h),P(v,out,z),o)}
-    for(const[q,z,w,us]of he.ar||[]){const P=on(q);if(!P)continue;for(const u of us)for(const[r,o,c]of[[w/2+.16,.04,0xb9ab96],[w/2,.07,0x202325]])for(let i=0;i<8;i++){const g=k=>{const t=Math.PI*(1-k/8);return P(u+Math.cos(t)*r/P.l,o,z+Math.sin(t)*r*.8)};quad(P(u,o,z),g(i+1),g(i),g(i),s10(c))}}
-    for(const[q,u,v,h,c=he.k]of he.st||[]){const P=on(q);if(!P)continue;const e=.10*(v-u);for(const[a,b,k]of[[u,v,h*.55],[u+e,v-e,h]]){prism([[P(a,-.35),P(a,.03),P(b,.03),P(b,-.35)]],t.H-.6,t.H+k,s10(c));prism([[P(a,-.42),P(a,.14),P(b,.14),P(b,-.42)]],t.H+k,t.H+k+.14,s10(he.cn?.[0][3]??0xc9bfae))}}
-    // a painted wall: rays of two colors, ours, where the real one has a mural
-    for(const[q,u,v,z0,z1,c1,c2]of he.pt||[]){const P=on(q);if(!P)continue;const n=16,C=[(u+v)/2,lerp(z0,z1,.42)],hw=(v-u)/2,hh=(z1-z0)/2,g=k=>{const t=k/n*Math.PI*2,x=Math.cos(t),y=Math.sin(t),m=1/Math.max(Math.abs(x),Math.abs(y));return[u+hw+x*m*hw,z0+hh+y*m*hh]};for(let i=0;i<n;i++){const a=g(i),b=g(i+1);quad(P(C[0],.05,C[1]),P(a[0],.05,a[1]),P(b[0],.05,b[1]),P(b[0],.05,b[1]),s10(i%2?c2:c1))}}
-    // boxes on top: from and to across the building west to east, then south to north, then heights
-    if(he.tp){const cs=Math.cos(GRID),sn=Math.sin(GRID),g0=ccw(heroRing[id]).map(p=>[p[0]*cs+p[1]*sn,p[1]*cs-p[0]*sn]),x=g0.map(p=>p[0]),y=g0.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);for(const[u0,u1,v0,v1,z0,z1,k]of he.tp)prism([[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>{const p=lerp(a,b,u),q=lerp(c,d,v);return[p*cs-q*sn,p*sn+q*cs]})],z0,z1,s10(k))}
-    // a bowling pin in a ring of neon, up on the roof
-    if(he.pn){const P=on(he.pn[0]),u=he.pn[1],c=P(u,-.5),z=t.H+.2;prism([circ(...c,.09,6)],t.H-.3,z+1,s10(0x333333));const R_=[[.16,0],[.30,.35],[.34,.8],[.26,1.35],[.13,1.8],[.14,2.0],[.20,2.3],[.17,2.6],[.05,2.75]];for(let i=0;i<R_.length-1;i++)loft(circ(...c,R_[i][0],12),z+.7+R_[i][1],circ(...c,R_[i+1][0],12),z+.7+R_[i+1][1],s10(R_[i][1]>1.7&&R_[i][1]<2.1?0xc23028:0xf2eee4),false);for(let i=0;i<20;i++){const q=i/20*Math.PI*2;light(...P(u+Math.cos(q)*1.15/P.l,-.5),z+1.75+Math.sin(q)*1.15,[1,.25,.10],.42,0,.3)}}
-    if(he.zz){const[z0,z1,out,p,c]=he.zz,o={s:10,c:rgb(c),sd:5};for(const w of W){const m=Math.round(w.l/p);if(m<2)continue;const P=(t,k,z)=>[w.a[0]+w.d[0]*w.l*t/m+w.n[0]*k,w.a[1]+w.d[1]*w.l*t/m+w.n[1]*k,z];for(let i=0;i<m;i++){const A=P(i,out,z1),B=P(i+1,out,z1),C=P(i+.5,out*.6,z0),D=P(i+.5,0,z0);quad(A,C,B,B,o);quad(P(i,0,z1),D,C,A,o);quad(D,P(i+1,0,z1),B,C,o)}}}
-    if(he.gb){const[top,c]=he.gb,n=W.filter(w=>w.q==='n'||w.q==='s'),cs=Math.cos(GRID),sn=Math.sin(GRID),U=g.map(p=>[p[0]*cs+p[1]*sn,p[1]*cs-p[0]*sn]),u0=Math.min(...U.map(p=>p[0])),u1=Math.max(...U.map(p=>p[0])),v0=Math.min(...U.map(p=>p[1])),v1=Math.max(...U.map(p=>p[1])),um=(u0+u1)/2,X=(u,v,z)=>[u*cs-v*sn,u*sn+v*cs,z],r=o=>({s:10,c:rgb(o),sd:3}),z=t.H;
-      quad(X(u0-.4,v1+.3,z-.1),X(u0-.4,v0-.3,z-.1),X(um,v0-.3,top),X(um,v1+.3,top),r(c));quad(X(u1+.4,v0-.3,z-.1),X(u1+.4,v1+.3,z-.1),X(um,v1+.3,top),X(um,v0-.3,top),r(c));
-      quad(X(u0,v0,z),X(u1,v0,z),X(um,v0,top-.2),X(um,v0,top-.2),r(he.k));quad(X(u1,v1,z),X(u0,v1,z),X(um,v1,top-.2),X(um,v1,top-.2),r(he.k))}
-    LIFT=null}
+}
+// the rest, once the recipes have added their trims
+function landmarksAfter(D,scene){const{S,lit,red,GOTH,UCT,L_}=LM;
   // First Place, Arvest, 110 West 7th: rooftop plant and beacons
   for(const[id,c]of[[60965501,0xe6e0d2],[60964203,0xe8e4da],[60965490,0xeeebe3]])for(const[n,{r,H,L}]of(heroTop[id]||[]).entries()){if(H<60)continue;LIFT=L;L_(r,H,.5,1,c);if(!n)red(...mid(r),H+3,1.7)}
   // Inheritance Juicery: the white brick front steps up twice over the sign
@@ -84,7 +62,7 @@ function landmarks(D,scene){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x}),lit=
   {const x=-62,y=-1682;LIFT=baseOf(circ(x,y,17,16)).L;prism([circ(x,y,17,48)],0,115,S(UCT,0xd2ccbf,66));prism([circ(x,y,9,20)],115,119,S(10,0x8d8a84));mark(circ(x,y,17),115,'University Club Tower');red(x,y,121);LIFT=null}
 }
 // ---------- guided tour ----------  t: target x,y,z  d: distance  a: compass bearing the camera looks from, degrees  p: pitch
-const STOPS=[
+CITY.stops=[
  {n:'Downtown Tulsa',s:'The skyline from the river side',t:[40,10,70],d:1250,a:222,p:12,w:9,x:'Oil money raised the first skyline here. The streets run square to the railroad, not to north, so the whole grid sits at a tilt.'},
  {n:'BOK Tower',s:'1976, 667 feet',t:[-20,294,105],d:430,a:205,p:14,x:'If it looks familiar, there is a reason: Minoru Yamasaki designed it after his own World Trade Center in New York. It is still the tallest building in Tulsa.'},
  {n:'Center of the Universe',s:'On the Boston Avenue pedestrian bridge',t:[-90,484,11],d:64,a:22,p:13,x:'Stand on the small concrete circle and speak. Your voice comes back louder than you sent it, and people outside the ring barely notice. The tall steel piece beside it is Artificial Cloud, by Bob Haozous.'},
@@ -103,3 +81,6 @@ const STOPS=[
  {n:'Inside: the bowl',s:'BOK Center, game night',eye:()=>SPOTS.seats(),pan:.03,x:'Home ice of the Tulsa Oilers, with about 17,000 seats for hockey. The scoreboard is showing this game live.'},
  {n:'Boston Avenue Church',s:'1929, Art Deco landmark',t:[528,-945,31],d:150,a:322,p:7,x:'A 225-foot tower that ends in raised hands. Adah Robinson and Bruce Goff shaped it, and historians still argue over who did more.'},
  {n:'Tulsa after dark',s:'Yours to explore',t:[60,60,60],d:980,a:328,p:17,w:12,x:'That is the loop. Drag to look around, drop to street level, or run the clock back to daylight.',day:{n:'Back over downtown',x:'That is the loop. Drag to look around, drop to street level, or open Sky to see it all lit up at night.'}}];
+CITY.land=[['First Place Tower',84,-28,300],['Mayo Hotel',...myW(0,16),240],['Arvest Tower',-6,-217,260],['110 West 7th',-12,-435,260],['Philcade',...phW(20.5,-77),230],['Pythian Building',...pyW(21,15),190],['Guthrie Green',-161,770,230],['Holy Family Cathedral',20,-532,200],['University Club Tower',-62,-1682,300],['Arvest Convention Center',-640,-321,300],['Utica Square',2290,-2275,400]];
+card('skyline',{rooms:{kit:{up:()=>[],what:()=>[]}},   // parts several buildings share
+ raise:landmarks,crown:landmarksAfter});

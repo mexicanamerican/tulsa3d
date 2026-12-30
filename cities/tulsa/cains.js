@@ -34,3 +34,14 @@ function cainsFront(scene,S){const W_=0xe9e6dc,GR=0x17392a,ang=Math.atan2(CV[1],
 let cainG;
 function cainsStep(dt){const inn=mode==='street'&&eye.in==='cains',p=camera.position,door=cw(0,VM),d=Math.hypot(p.x-door[0],-p.z-door[1]);cains.inside=inn;if(cainG)cainG.visible=inn;if(!inn){tunes.play('cains',mode==='street'&&!eye.in?.55*Math.pow(clamp(1-d/85,0,1),1.6):0,500+900*clamp(1-d/30,0,1));return}
   if(cainG)cainsShow(p)}
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('cains',{
+ rooms:{cains:{crowd:'dancers',up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
+  dancers:{file:'fans',needs:['folk','cains'],up:()=>[...fanSteps(),cainsCrowd,cainsBand],what:()=>[dancersG]}},
+ door:()=>({n:"Cain's Ballroom",k:'foyer',p:cw(-3.2,20.2),a:CE+Math.PI,far:cw(-12.5,20.2),way:[cw(-1,20.2),cw(2.6,20.2),cw(5.2,20.2)],tag:[...cw(-1,20.2),3.35],ex:[...cw(.5,20.2),2.5]}),
+ dir:{s:'Music hall, 423 North Main Street',x:'The front doors are in the middle of the Main Street side, under the green awning and the neon sign.',at:'Front doors, Main Street',inn:'Foyer. The dance floor is straight ahead, with the stage at the far end.',out:'Outside the front doors, on Main Street.'},
+ spots:CSPOTS,flat:()=>[padBox(cl,-1,44,0,41),cw(-3,VM),14,20],
+ stand:(x,y)=>{const z=cainsFoot(x,y,eg.z),q=cl(x,y);if(z===undefined)return q[0]<0&&q[0]>-6&&q[1]>-2&&q[1]<43?[0,false]:undefined;return z!==null&&(eye.in||q[0]<=1.6)&&[z,'cains']},foot:cainsFoot,
+ zone:()=>{const u=cl(eye.x,eye.y)[0];return u<H0?'Foyer':eye.z>2?'Balcony':u>SU-.3&&eye.z>1?'Stage':'Dance floor'},
+ step:cainsStep,closed:()=>cains.inside&&[cainG],still:()=>cains.inside,bright:1.5,ring:.7,});

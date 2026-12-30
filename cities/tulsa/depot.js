@@ -155,3 +155,16 @@ function depotFront(scene){const K=bdKit(dpW,DPU,DPV),{qd,fr,bx,lathe}=K,k=DO,B=
   for(const s of[-6.5,-2,2,6.5]){flood(...dpW(-26,DPM+s),[1,.74,.42],9,.5);flood(...dpW(32.5,DPM+s),[1,.74,.42],9,.5)}}
 // every frame: is it near, and is anyone in it
 function depotStep(){const p=camera.position,[a,b]=dpL(p.x,-p.z);depot.near=Math.hypot(a+24,b-DPM);depot.inside=mode==='street'&&eye.in==='depot';const on=ROOMS.depot.ok&&(depot.inside||a<-23.5&&a>-52&&Math.abs(b-DPM)<20);depotDoor.visible=!on;if(depotG)depotG.visible=on;if(on)depotRoomStep(a,p.y,b)}
+// at the depot, one sign over the arch leads to the concourse, and another leads back. Both keep to the aisles between the benches
+function depotSigns(){const P=(a,b)=>[...dpW(a,b),DPF];for(const back of[0,1]){const b=document.createElement('button');b.className='lab sign';b.textContent=back?'Waiting room':'Concourse';b.setAttribute('aria-label',b.textContent+', Union Depot');b.onclick=()=>{seq=null;user();hint('');const[a,c]=dpL(eye.x,eye.y),x=a<-12?-19.3:-4.2,l=dpW(...(back?[0,DPM]:[-9,18]));follow(0,back?[P(-11.9,4.8),P(-11.9,1),P(-19.3,1),P(-19.3,DPM)]:[...(c>.35?[]:[P(a,DPM),P(x,DPM),P(x,1)]),P(-11.9,1),P(-11.9,4.6),P(-10.2,6)],()=>{eg.a=near2(eg.a,Math.atan2(l[0]-eg.x,l[1]-eg.y));eg.p=.2})};$('labs').append(b);const q=P(-11.9,back?3.1:2.0);labs.push({b,sg:'ex',v:'depot',when:()=>dpL(eye.x,eye.y)[1]>2.5===!!back,x:q[0],y:q[1],z:DPF+(back?4.3:5.3),w:0})}}
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('depot',{
+ rooms:{depot:{up:()=>[()=>depotInside(scene)],what:()=>[depotG]}},
+ door:()=>({n:'Union Depot',k:'dhall',p:dpW(-31.5,DPM),a:DPE+Math.PI,z:DPD,far:dpW(-36.5,DPM),way:[[...dpW(-26.2,DPM),DPD],[...dpW(-24.6,DPM),DPF],[...dpW(-20.9,DPM),DPF]],tag:[...dpW(-24.6,DPM),DPD+3.1],ex:[...dpW(-22.9,DPM),DPF+2.45]}),
+ dir:{s:'Train station, 5 South Boston Avenue',x:'The doors are up on the Boston Avenue bridge deck, under the middle arch. The building is closed for renovation right now, so this is the hall the way it was built.',at:'Middle doors, Boston Avenue side',inn:'The waiting room. The ticket windows are straight ahead, and the wide arch on the left leads to the concourse.',out:'Outside the front doors, up on the deck.'},
+ face:()=>[DPE,.18],spots:DPSPOTS,flat:()=>[padBox(dpL,-34,31,-21,22),dpW(0,0),7,15,-1.3],signs:depotSigns,
+ first:1,stand:(x,y)=>{if(eg.z<=3)return;const f=dpFoot(x,y,eg.z);if(f!==undefined)return f!==null&&[f,dpL(x,y)[0]>-23.4&&'depot']},foot:dpFoot,
+ zone:()=>{const[a,b]=dpL(eye.x,eye.y);return b>2.5?'Concourse':a<-21.6?'Boston Avenue doors':a>-5?'Ticket windows':'Waiting room'},
+ step:depotStep,ride:()=>[depotG],closed:()=>depot.inside&&[depotG],
+ afoot:{'Union Depot':()=>[...dpW(-54,DPM-4),DPD,...dpW(-24,DPM),W/Hh<.8?.13:.20]},});

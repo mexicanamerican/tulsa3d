@@ -4,8 +4,8 @@
 // Placed from the 2017 laser scan and the city map (tools/area.py, tools/utica.py), and from photographs of the front.
 // Positions in here: a runs east into the shop from its front wall, b runs north, z up from the sidewalk, in metres.
 const UT0=[2171,-2210],utW=(a,b)=>[UT0[0]+a,UT0[1]+b],utL=(x,y)=>[x-UT0[0],y-UT0[1]];
-const utNear=(x,y,k=0)=>x>UTX-k&&x<UTX+UTN*2.5+k&&y>UTY-k&&y<UTY+UTM_*2.5+k,utHi=(x,y)=>utNear(x,y)?HN*HN+((y-UTY)/HG|0)*UTN+((x-UTX)/HG|0):vbHi(x,y);   // its own patch of the height map
-const utFar=[];let utFarM=null;                                                     // the plain blocks that stand in for it
+const{x:UTX,y:UTY,nx:UTN,ny:UTM_}=PATCH[0];   // its corner, and how many squares each way
+const utNear=(x,y,k=0)=>x>UTX-k&&x<UTX+UTN*2.5+k&&y>UTY-k&&y<UTY+UTM_*2.5+k,utHi=patchAt;   // its own patch of the height map
 const salt={near:1e9};
 // how high something is, over a rectangle or an outline, for walking and tapping
 function utMark(p,h,id){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);for(let y=Math.min(...ys)+.6;y<Math.max(...ys);y+=1.2)for(let x=Math.min(...xs)+.6;x<Math.max(...xs);x+=1.2){const k=utHi(x,y);if(k>=0&&inPoly(x,y,p)&&h>=hmap[k]){hmap[k]=h;if(id)imap[k]=id}}}
@@ -37,7 +37,19 @@ UTT.push(...[[-3.7,-9.9,97],[-3.75,5.8,97],[-16.5,-12.6,98],[-1.4,-28.8,44]].fla
 const UTC=[[-44,-38,1],[-44,-26.8,-1],[-44,-24,1],[-44,-49,1],[-12,-31,-1],[-12,-36.5,1],[-12,-42,-1],[-12,-47.6,1],[-27,-28,1],[-27,-33.6,-1],[-27,-39.2,1],[-32.6,-30.8,-1],[-32.6,-42,1],[-32.6,-36.4,-1]];   // cars in the lot on the west side
 let saltG=null,utG=null;
 // every frame: is anyone near. The front room can be seen through its windows, so it is drawn from outside too
-function saltStep(){const p=camera.position,[a,b]=utL(p.x,-p.z);salt.near=Math.hypot(a,b);const ok=!!ROOMS.salt.ok;if(ok&&utFarM&&utFar.length){const M=new THREE.Matrix4().makeScale(0,0,0);for(const i of utFar)utFarM.setMatrixAt(i,M);utFar.length=0;shadowAt=null}
+function saltStep(){const p=camera.position,[a,b]=utL(p.x,-p.z);salt.near=Math.hypot(a,b);const ok=!!ROOMS.salt.ok;if(ok)clearHollow('salt');
   if(utG)utG.visible=ok&&salt.near<2600;if(saltG){saltG.visible=ok&&(eye.in==='salt'||salt.near<42&&!eye.in);if(saltG.visible)SLM.uCam.value.set(p.x,p.y+U.uLc.value-PADS.salt.z,p.z)}
   const y=b>5.95;tunes.play('yoga',mode==='street'&&eye.in==='salt'?y?.6:.2:0,y?16e3:700)}   // om and a singing bowl in the yoga room, muffled through the wall from the front room
 const SLM={uCam:{value:new V3()},uSl:U.uSun,uDay:U.uDay,uN:U.uN,uZen:U.uZen,uHor:U.uHor,uSunC:U.uSunC,uSt:U.uSt,uFlA:U.uFlA,tS:{value:null}};
+
+// ---------- what it hands the city ----------  see src/cards.js for what each line means
+card('salt',{
+ rooms:{salt:{r:900,far:2650,up:()=>[saltPaint,...utHand,()=>uticaSquare(scene),()=>saltFront(scene),()=>saltInside(scene)],what:()=>[utG,saltG]}},
+ door:()=>({n:'Salt Yoga',k:'slobby',p:utW(-2.6,-.4),a:-Math.PI/2,far:utW(-7.5,-.6),way:[utW(-1.6,-.86),utW(1.5,-.95),utW(...UTGP(1.95,-.75)),utW(...UTGP(1.95,.7)),utW(4.2,1.7)],tag:[...utW(...UTGP(1.95,-.1)),2.5],ex:[...utW(...UTGP(1.95,.15)),2.2]}),
+ dir:{s:'Yoga studio, 1708 Utica Square',x:'The door is tucked back under the canopy, just past the white brick and the round sign.',at:'Front door, across from the bank',inn:'The front room. Past the desk: the yoga room, and the lockers next to it.',out:'Outside the front door, facing the bank drive-through.'},
+ face:()=>[-1.38,-.05],spots:UTSPOTS,flat:()=>[padBox(utL,-64,308,-214,69),utW(-3,0),4,40],span:[UTX-60,UTX+UTN*HG+60,UTY-60,UTY+UTM_*HG+60],
+ area:['Utica Square',(x,y)=>utNear(x,y)],stand:(x,y)=>{const f=utFoot(x,y);if(f!==undefined)return f!==null&&[f,utIn(x,y)&&'salt']},foot:utFoot,
+ hollow:(x,y)=>x>2109&&x<2478&&y>-2422&&y<-2142,grove:()=>{const T=[];for(let i=0;i<UTT.length;i+=3)T.push([UTX+UTT[i],UTY+UTT[i+1],UTT[i+2]/82,i*2.4%6.283,i*.37%1]);return T},
+ parked:()=>UTC.map(([a,b,s])=>{const w=utW(a,b);return{x:w[0],y:w[1],z:0,dx:s,dy:0}}),
+ zone:()=>{const[a,b]=utL(eye.x,eye.y);return b>5.95?'Yoga room':a>6.3?'Lockers':'Front room'},step:saltStep,ride:()=>[saltG],
+ afoot:{'Salt Yoga':()=>[...utW(-12.5,-3.2),0,...utW(0,1.0),.045]},});

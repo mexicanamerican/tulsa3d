@@ -7,6 +7,8 @@ import { SAFE } from './safe.js';
 
 const REPO = 'https://github.com/mexicanamerican/tulsa3d', SITE = 'https://tulsa3d.com/', OUT = 'public/';
 const read = f => fs.readFileSync(f, 'utf8');
+// the engine is src/. The city it shows is a folder of its own: see src/cards.js
+const HOME = 'cities/tulsa/', CITY = JSON.parse(read(HOME + 'city.json'));
 const inline = js => js.replace(/<\/script/g, '<\\/script');
 const bundle = o => inline(buildSync({ bundle: true, minify: true, format: 'iife', write: false, legalComments: 'eof', ...o }).outputFiles[0].text);
 const fill = (html, values) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in values)) throw Error('No value for ' + m); return values[k]; });
@@ -40,36 +42,37 @@ const BY_CITY = BY.replace(MARK_IN, '<img src="/in.svg" alt="" width="20" height
 // Files in /f/ carry a fingerprint of what is in them, so a phone keeps them for good and a new version gets a new name.
 const keep = (name, data) => { const [, base, ext] = name.match(/^(.+)\.(\w+)$/), file = `f/${base}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(OUT + file, data); return '/' + file; };
 fs.mkdirSync(OUT + 'f'); fs.mkdirSync(OUT + 'sound');
-const PARTS = ['shaders', 'slope', 'tiles', 'recipes', 'city', 'town', 'people', 'arena', 'cars', 'street', 'cains', 'philtower', 'philcade', 'pythian', 'bluedome', 'church','mayo','depot', 'salt', 'philbrook', 'landmarks', 'guthrie', 'signs', 'history', 'storm', 'live', 'clock', 'sound', 'flight', 'rooms', 'app'];
-const ROOMS = fs.readdirSync('src/rooms').filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+const PARTS = [...['shaders', 'cards', 'slope', 'tiles', 'walls', 'shapes', 'city', 'town', 'people', 'trims', 'cars', 'street', 'signs', 'storm', 'live', 'sound', 'flight', 'rooms', 'app'].map(f => `src/${f}.js`), ...CITY.parts.map(f => `${HOME}${f}.js`)];
+const ROOMS = ['src/rooms/', HOME + 'rooms/'].flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), d + f]) : []);
 // The parts and the rooms share one set of names, so they stay as written and only the insides of functions are shortened.
 // Checking them all together first catches a name used twice.
-const all = [...PARTS, ...ROOMS.map(r => 'rooms/' + r)].map(f => read(`src/${f}.js`));
+const { parts: _, ...ABOUT } = CITY, FACTS = `const CITY=${JSON.stringify(ABOUT)};`;
+const all = [FACTS, ...PARTS.map(read), ...ROOMS.map(r => read(r[1]))];
 transformSync(all.join('\n'), { minify: true });
 // after that, the only comments and indents left are the ones inside the shaders
 const small = js => transformSync(js, { minify: true, legalComments: 'none', target: 'es2022' }).code.replace(/(^|[\s;{}])\/\/ [^\n`]*(?=\n)/gm, '$1').replace(/[ \t]*\n[ \t]*/g, '\n');
 const FONT = keep('archivo.woff2', fs.readFileSync('src/archivo.woff2'));
 // The map, folded smaller for the trip: the thousands of plain houses are put in order, neighbor by neighbor, so each is a short step from the last.
 function packed() {
-  const D = JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))), R = [], walk = (x, y) => { let n = 1 << 16, r = 0; for (let s = n >> 1; s; s >>= 1) { const a = x & s ? 1 : 0, b = y & s ? 1 : 0; r += s * s * ((3 * a) ^ b); if (!b) { if (a) { x = n - 1 - x; y = n - 1 - y; } [x, y] = [y, x]; } } return r; };
+  const D = JSON.parse(gunzipSync(fs.readFileSync(HOME + 'city.gz'))), R = [], walk = (x, y) => { let n = 1 << 16, r = 0; for (let s = n >> 1; s; s >>= 1) { const a = x & s ? 1 : 0, b = y & s ? 1 : 0; r += s * s * ((3 * a) ^ b); if (!b) { if (a) { x = n - 1 - x; y = n - 1 - y; } [x, y] = [y, x]; } } return r; };
   for (let i = 0; i < D.far.length; i += 6) R.push(D.far.slice(i, i + 6));
   R.sort((a, b) => walk(a[0] + 32768, a[1] + 32768) - walk(b[0] + 32768, b[1] + 32768));
   D.far = [0, 1, 2, 3, 4, 5].map(c => R.map((r, i) => c < 2 ? r[c] - (i ? R[i - 1][c] : 0) : r[c]));
   return gzipSync(JSON.stringify(D), { level: 9 });
 }
-const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(r => [r, keep(r + '.js', small(read(`src/rooms/${r}.js`)))])) };
-const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small(PARTS.map(f => f === 'history' ? read('src/history.js').replace(/,\s*from:\[[\s\S]*?\]\}/g, '}') : read(`src/${f}.js`)).join('\n'))); // the sources of the histories stay in the repo, the page doesn't show them
+const FILES = { map: keep('map.bin', packed()), tex: keep('tex.avif', fs.readFileSync('src/tex.avif')), texj: keep('tex.jpg', fs.readFileSync('src/tex.jpg')), people: keep('people.bin', fs.readFileSync('src/folk.bin')), moves: keep('moves.bin', fs.readFileSync('src/moves.bin')), ...Object.fromEntries(ROOMS.map(([r, f]) => [r, keep(r + '.js', small(read(f)))])) };
+const three = keep('three.js', bundle({ entryPoints: ['src/three.js'], globalName: 'THREE' })), app = keep('app.js', small([FACTS, ...PARTS.map(f => f.endsWith('/history.js') ? read(f).replace(/,\s*from:\[[\s\S]*?\]\}/g, '}') : read(f)), 'start();'].join('\n'))); // the sources of the histories stay in the repo, the page doesn't show them
 fs.writeFileSync(OUT + 'city/index.html', counted(fill(read('src/index.html'), { BY: BY_CITY, FILES: JSON.stringify(FILES), font: FONT, map: FILES.map, tex: FILES.tex, three, app })));
 for (const n of ['pour', 'roof', 'trees', 'howl', 'gust']) fs.copyFileSync(`src/${n}.mp3`, OUT + `sound/${n}.mp3`); // storm recordings, fetched when a storm needs them
 fs.writeFileSync(OUT + '_headers', '/*\n' + Object.entries(SAFE).map(h => `  ${h.join(': ')}\n`).join('') + '/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/sound/*\n  Cache-Control: public, max-age=604800\n/music/*\n  Cache-Control: public, max-age=604800\n');
 // the places people can link to, by the name in the link. worker.js uses it to title the preview
 const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f'\u2019.]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase().replace(/ /g, '-');
-const made = [...read('src/landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read('src/recipes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), out_ = [['', 'Philbrook Museum of Art'], ...read('src/salt.js').matchAll(/\bid\('([^']+)'/g)].map(m => m[1]), stops = [...read('src/landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read('src/app.js').match(/LAND=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
-fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...out_, ...stops, ...land, 'Tulsa Flag Guy'].map(n => [slug(n), n]))));
+const made = [...read(HOME + 'landmarks.js').matchAll(/mark\([^;]*?,(['"])([^'"]+?)\1[,)]/g)].map(m => m[2]), hero = [...read(HOME + 'heroes.js').matchAll(/\bn:(['"])(.+?)\1/g)].map(m => m[2]), out_ = [['', 'Philbrook Museum of Art'], ...read(HOME + 'salt.js').matchAll(/\bid\('([^']+)'/g)].map(m => m[1]), stops = [...read(HOME + 'landmarks.js').matchAll(/^ \{n:(['"])(.+?)\1,s:/gm)].map(m => m[2]), land = [...read(HOME + 'landmarks.js').match(/CITY\.land=(\[\[.*?\]\]);/)[1].matchAll(/\[(['"])(.+?)\1/g)].map(m => m[2]);
+fs.writeFileSync('places.json', JSON.stringify(Object.fromEntries([...JSON.parse(gunzipSync(fs.readFileSync(HOME + 'city.gz'))).B.map(b => b[5]).filter(Boolean), ...hero, ...made, ...out_, ...stops, ...land, CITY.guide].map(n => [slug(n), n]))));
 
 // every building's ID, name and outline, so photos sent in can be matched to one (finder.js)
 {
-  const B = JSON.parse(gunzipSync(fs.readFileSync('src/city.gz'))).B, IDS = JSON.parse(read('data/ids.json')), one = v => Math.round(v * 10) / 10;
+  const B = JSON.parse(gunzipSync(fs.readFileSync(HOME + 'city.gz'))).B, IDS = JSON.parse(read('data/ids.json')), one = v => Math.round(v * 10) / 10;
   const steps = a => { const o = []; let x = 0, y = 0; for (let i = 0; i + 1 < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(one(x / 5), one(y / 5)); } return o; };
   const open_ = p => p.length > 6 && p[0] === p.at(-2) && p[1] === p.at(-1) ? p.slice(0, -2) : p;
   const own = { 60964213: 'BOK Center', 60964211: 'Mid-Continent Tower', 4127376: '320 South Boston' }; // modelled by hand, so they aren't in the packed list
@@ -99,7 +102,7 @@ const HEAD = `<meta name="description" content="${about}"><link rel="canonical" 
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tulsa3D', url: SITE, description: about, creator: { '@type': 'Person', name: MAKER.name, ...(MAKER.link && { sameAs: MAKER.link }) } })}</script>`;
 // counted from the source, so the page stays true as people finish buildings
-const DONE = read('src/recipes.js').match(/^ \d+:\{/gm).length;
+const DONE = read(HOME + 'heroes.js').match(/^ \d+:\{/gm).length;
 const TOTAL = JSON.parse(read('data/ids.json')).length.toLocaleString('en-US');
 // the photo album. To add a picture: put NAME.jpg in site/, run `npm run album` for its small copy, and add an entry to site/album.json. `at` is the building it stands over, or [east, north, height]
 const ALBUM = JSON.parse(read('site/album.json')), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

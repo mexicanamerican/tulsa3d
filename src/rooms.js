@@ -1,33 +1,18 @@
 // ---------- rooms ----------
-// Every place you can walk into is its own file in src/rooms/. None of them hold up the opening: the city appears first, then the rooms
+// Every place you can walk into is its own file in the city's rooms/ folder. None of them hold up the opening: the city appears first, then the rooms
 // are fetched only when you come near one or are headed there, and set up one small piece at a time while nothing is moving. Places you have left behind
 // give their memory on the graphics chip back. So the city can keep growing, and a visit only ever carries what is around you.
-// To add one: write src/rooms/NAME.js, add a NAME line here, and give it a door in app.js (DOORS). build.mjs finds the file by itself.
+// To add one: write rooms/NAME.js, and give its card (cards.js) a `rooms` line and a `door`. build.mjs finds the file by itself. In `rooms`:
 //   r: how near is near, in metres. Leave it out for a place that shows nothing until you are at its door. More for one with an outside of its own
 //   far: how far away it can be let go, which has to be farther than it can be seen
 //   crowd: people who come in once the room is there.  needs: what has to be there first.  file: when it isn't called NAME
 //   big, back: a picture it draws for itself, too large to keep once you have left, and how to draw it again
 //   up: what to run, in order, once the file is here.  what: the groups it made, hidden until everything is ready
 const ROOMS={
- kit:{up:()=>[],what:()=>[]},   // no place, only parts for the ones that need it
- bok:{crowd:'seated',r:560,far:700,up:()=>[()=>arenaInside(scene),arenaSigns,arenaMaps,arenaSeats],what:()=>[arenaGroup,bowlGroup]},
- phil:{big:()=>UP.uV.value.renderTarget,back:()=>philCarve(),up:()=>[philAtlas,philCarve,()=>philInside(scene)],what:()=>[philG]},
- phc:{needs:['kit'],r:340,far:480,up:()=>[...pcSteps],what:()=>[pcG,pcI,pcU]},
- cains:{crowd:'dancers',up:()=>[()=>cainsInside(scene)],what:()=>[cainG]},
- dome:{up:()=>[domeAtlas,()=>domeInside(scene)],what:()=>[domeG]},
- mayo:{up:()=>[()=>mayoInside(scene)],what:()=>[mayoG]},
- depot:{up:()=>[()=>depotInside(scene)],what:()=>[depotG]},
- salt:{r:900,far:2650,up:()=>[saltPaint,...utHand,()=>uticaSquare(scene),()=>saltFront(scene),()=>saltInside(scene)],what:()=>[utG,saltG]},
- pyt:{needs:['kit'],r:300,far:430,up:()=>[...pySteps],what:()=>[pyG,pyI]},
- phb:{needs:['kit'],r:1300,far:2850,up:()=>[...vbSteps],what:()=>[vbG,vbI]},
- folk:{up:()=>[folkOpen,folkBuild],what:()=>[folkG]},   // the people on the street: fetched when you come down near it
- church:{up:()=>[()=>churchInside(scene)],what:()=>[churchG]},
- // the crowds come after the room they are in. Both are in rooms/fans.js
- dancers:{file:'fans',needs:['folk','cains'],up:()=>[...fanSteps(),cainsCrowd,cainsBand],what:()=>[dancersG]},
- seated:{file:'fans',needs:['folk','bok'],big:()=>seatPic,back:()=>seatPics(),up:()=>[...fanSteps(),seatPics,seatCrowd,iceTeams],what:()=>[seatedG]}};
+ folk:{up:()=>[folkOpen,folkBuild],what:()=>[folkG]}};   // the people on the street: fetched when you come down near it. The rest come from the cards
 const roomReady=k=>!!ROOMS[k].ok;
 const LAZY=!!window.__lazy;   // the tests get every room up front, except the one that checks this
-let roomLine=window.__test&&!LAZY?Object.keys(ROOMS):[],roomBusy=false,waiting=null;
+let roomLine=[],roomBusy=false,waiting=null;
 const nextFrame=()=>TEST&&!LAZY?Promise.resolve():new Promise(r=>requestAnimationFrame(r));
 const someoneWaits=()=>Object.values(ROOMS).some(r=>r.soon&&!r.ok&&!r.lost);
 // a free moment: the next frame, or if the camera is on its way somewhere, the first one after it gets there. Unless that is where it's going
@@ -38,7 +23,7 @@ const fetchRoom=(k,again='')=>new Promise((ok,no)=>{const s=document.createEleme
 const got_=new Set();
 async function openRoom(k){const r=ROOMS[k];for(const q of r.needs||[])if(!ROOMS[q].ok)await openRoom(q);const f=r.file||k;if(!got_.has(f)){await fetchRoom(f);got_.add(f)}
   if(!r.built){for(const f of r.up()){await freeMoment();await f();for(const g of r.what())if(g)g.visible=false}r.built=true}
-  await warmRoom(k);r.ok=true;r.seen=roomTick;if(k==='folk'){folkG.visible=true;shadowAt=null}if(k==='bok')shadowAt=null}
+  await warmRoom(k);r.ok=true;r.seen=roomTick;if(k==='folk'){folkG.visible=true;shadowAt=null}if(r.shades)shadowAt=null}
 // its materials are prepared by the graphics chip on the side, then each piece is drawn once, very small
 async function warmRoom(k){const r=ROOMS[k],groups=r.what(),t=tiny();R.setRenderTarget(t);const made=groups.map(g=>R.compileAsync(g,camera,scene));R.setRenderTarget(null);await Promise.all(made);
   const parts=[];for(const g of groups)g.traverse(o=>{if(o.isMesh)parts.push(o);if(o.castShadow)o.customDepthMaterial=o.userData.depth||landShadow()});

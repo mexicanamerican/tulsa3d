@@ -1,7 +1,7 @@
 // ---------- names on the buildings ----------
 // A recipe can carry the real signs, read from a photo:
 //   sg:[{t:['INHERITANCE',['JUICERY',.45]],side:'e',u:.5,z:5.6,w:6.6,h:2.1,c:0x1b1c1e,bg:0xf2f1ec,edge:0x1b1c1e,f:'condensed'}]
-// t text, one line or several ([words, size next to the first line]); side e n w s, square to downtown's grid; u where on the wall, 0 left to 1 right as you face it;
+// t text, one line or several ([words, size next to the first line]); side e n w s, square to the street grid; u where on the wall, 0 left to 1 right as you face it;
 // z height of its middle; w h its size; all in metres. c letters, bg board (leave it out for loose letters), edge a frame, f condensed, wide or serif, lit 0 to 1 how brightly it glows at night.
 // Every other named building gets a plain nameplate on its street side. Those are ours, not the real sign, and a photo replaces them.
 const SIGNS=[],named=[],SG={uSG:{value:null}},SIDE={e:0,n:1,w:2,s:3};
@@ -18,9 +18,9 @@ function signsUp(scene){
   const g=document.createElement('canvas').getContext('2d'),streets=[];for(const r of roads)if(!r.z&&r.c>0&&r.c<4)for(let i=1;i<r.p.length;i++)if(Math.hypot(...r.p[i])<1400)streets.push([r.p[i-1],r.p[i],r.w/2]);
   const box=(t,f)=>{g.font=LETTER[f]||LETTER.plain;const m=g.measureText(t);return[m.actualBoundingBoxLeft+m.actualBoundingBoxRight,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,m.actualBoundingBoxLeft,m.actualBoundingBoxAscent]};
   for(const id in HERO)for(const s of HERO[id].sg||[]){const ring=heroRing[id],t0=heroTop[id]?.[0];if(!ring)continue;const d=GRID+SIDE[s.side]*Math.PI/2,w=walls(ring).filter(q=>q.l>s.w*.8).sort((p,q)=>(q.n[0]*Math.cos(d)+q.n[1]*Math.sin(d))*Math.min(q.l,30)-(p.n[0]*Math.cos(d)+p.n[1]*Math.sin(d))*Math.min(p.l,30)).filter((q,i,A)=>q.n[0]*A[0].n[0]+q.n[1]*A[0].n[1]>.95&&q.l>A[0].l*.92).sort(outermost)[0];if(w)SIGNS.push({u:.5,lit:.5,...s,top:t0?t0.H+t0.sh:6,L:t0?t0.L-t0.sh:null,n:info.find(i=>i&&i.name&&Math.hypot(i.c[0]-mid(ring)[0],i.c[1]-mid(ring)[1])<.1)?.name,wall:w,real:1})}
-  {const w=walls(bdWing()).sort((p,q)=>q.n[1]*Math.min(q.l,6)-p.n[1]*Math.min(p.l,6))[0];SIGNS.push({t:['COLD','BEER',['ARNIE\u2019S',.6]],n:"Arnie's Bar",wall:w,u:.94,z:4.35,w:1.7,h:1.55,c:0xffe6cf,bg:0xb1302a,edge:0xe9e2d2,lit:1,blade:1,real:1,L:null})}
+  const mine=CARDS.flatMap(c=>c.plates?.()||[]);SIGNS.push(...mine);
   // one plate a name, on its biggest building; none on churches or on places that already wear their own sign
-  const has=new Set(["Arnie's Bar",...named.filter(b=>b.signed).map(b=>b.n)]);named.sort((a,b)=>Math.abs(area(b.r))-Math.abs(area(a.r)));
+  const has=new Set([...mine.map(s=>s.n),...named.filter(b=>b.signed).map(b=>b.n)]);named.sort((a,b)=>Math.abs(area(b.r))-Math.abs(area(a.r)));
   for(const b of named){if(has.has(b.n)||/adult|church|cathedral|chapel|synagogue|mosque/i.test(b.n))continue;has.add(b.n);const q=streetWall(b.r,streets);if(!q)continue;const big=b.H>25,f=b.n.length>18?'condensed':'plain',[bw,bh]=box(b.n,f);let lh=big?.8:.6,w=bw/bh*lh+.8;const max=Math.min(q.w.l*(q.u===.5?.86:.5),12);if(w>max){lh*=(max-.8)/(w-.8);w=max}if(lh<.17||w<.9)continue;
     const h=lh*1.75,floor=b.d.b[0]>2.5?b.d.b[0]:b.d.fh||4,z=clamp(Math.min(floor+.1,b.H-h/2-.35),2.75,9),[bg,c]=PLATE[b.sd%PLATE.length];const s={t:b.n,n:b.n,L:b.L,f,wall:q.w,u:q.u,z,w,h,c,bg,lit:.4,out:b.lip?.16:0};
     // two places on one wall: the second plate goes beside the first, or they share the wall, a side each. If it's too narrow for that, one goes above
