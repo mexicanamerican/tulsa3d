@@ -11,7 +11,9 @@ const mid=p=>{let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return[x/p.length,y/
 const P=[],N=[],F=[],C=[],Q=[],LF=[];let I=[];              // position, normal, facade data, colour+seed, bay width+wall length, 1 if it sits on LIFT, index
 const rgb=h=>{const c=[(h>>16&255),(h>>8&255),h&255].map(v=>Math.pow(v/255,2.2)*255),l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>lerp(l,v,.74))};
 const OLD={0:()=>pick_('mid',1,0x8f5a43),4:()=>SHOP[0],6:()=>CIV,7:()=>DECO,8:()=>pick_('band',0,0)},sid=s=>s>9?s:OLD[s]?OLD[s]():10;
-function vert(p,n,u,v,H,s,c,sd,b,l){P.push(p[0],LIFT===null?p[2]:p[2]+LIFT-land(p[0],p[1]),-p[1]);LF.push(LIFT===null?0:1);N.push(n[0],n[2],-n[1]);F.push(u,v,H,s);C.push(c[0],c[1],c[2],sd);Q.push(b??1,l??1);return P.length/3-1}
+// which building each corner belongs to, by its line in the map from 1, or 0. Only kept when something on the page asks before the city is built (window.TRACK), so visitors never carry it
+const WHO=window.TRACK?[]:null;let who=0;
+function vert(p,n,u,v,H,s,c,sd,b,l){WHO&&WHO.push(who);P.push(p[0],LIFT===null?p[2]:p[2]+LIFT-land(p[0],p[1]),-p[1]);LF.push(LIFT===null?0:1);N.push(n[0],n[2],-n[1]);F.push(u,v,H,s);C.push(c[0],c[1],c[2],sd);Q.push(b??1,l??1);return P.length/3-1}
 function quad(a,b,c,d,o){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];
   let l=Math.hypot(...n);if(l<1e-6){const g=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];l=Math.hypot(...n)||1}n=n.map(v=>v/l);
   const w=Math.hypot(...e),h=Math.hypot(...f),k=o.u||0,z=o.v??a[2],q=[[k,z],[k+w,z],[k+w,z+h],[k,z+h]];const i=[a,b,c,d].map((p,j)=>vert(p,n,q[j][0],q[j][1],o.H??0,sid(o.s),o.c,o.sd||0,o.bw,o.L));I.push(i[0],i[1],i[2],i[0],i[2],i[3])}
@@ -77,28 +79,28 @@ const heroRing={},heroTop={};       // the outline of a building with a recipe, 
 const seat=id=>{const t=heroTop[id]?.[0];LIFT=t?t.L-t.sh:null};
 // a recipe, and those of the sides that look different: face:{n:{ww:.3}} changes only what it names
 const wallOf=h=>{if(h.id===undefined){h.id=RX(h.r);if(h.face){h.faces={};for(const q in h.face){const{k,...r}=h.face[q];h.faces[q]=[RX({...h.r,...r}),rgb(k??h.k)]}}}return h};
-function buildings(D){const kit=[];
-  for(const[h,s,c,rs,sd,name,oid,pc]of D.B){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)continue;
-    {const c=name&&CARDS.find(c=>c.instead?.[name]);if(c){c.instead[name](name,sd);continue}}   // drawn by hand
-    const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],ms=he?.mass?.(),H=ms?ms[0].z:Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
-    if(he){id=wallOf(he).id;k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
-    // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
-    const all=ms||(pc?pc.map(([z,u,...r])=>({z:z&&Math.max(2.3,z/5-sh),u:u&&u/5-sh,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}]),pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
-    LIFT=ft.L;for(const{z,u,r}of all){const a=Math.abs(area(r[0])),lo=he?.low?.find(q=>z<q[0])?.[1]||he;
-      if(!z){LIFT=null;mark(r[0],.6);LIFT=ft.L;continue}
-      if(u){prism(r,u-1.5,z,{s:10,c:rgb(d0(RC[id].d,k)).map(v=>v*.9),sd});mark(r[0],z,name,col);ledge(r[0],z,.12,.4,rgb(0xb3ada1),sd);continue}
-      const i=lo?wallOf(lo).id:z===H||z>13||s===3||s===5?id:recipeFor(z<9.5&&s!==2&&s!==6?4:s,sd,z,a,core)[0],d=RC[i].d,cl=lo?rgb(lo.k):col,para=core&&s!==5&&a>120?(z>25?1.3:.85):0;
-      prism(r,0,z,{s:i,c:cl,sd,para,pc:rgb(d0(d,lo?lo.k:k)),face:lo?.faces});
-      const g=d.ww*d.wh;mark(r[0],z,name,d.bw&&s!==5?cl.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):cl,r.slice(1));
-      const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!lo?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
-      if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh});if(name&&z===H)info[info.length-1].tag=1}
-      if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||!!CITY.signed?.includes(name)});
-      if(lo?.cn)lo.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
-      else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
-      if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
-      else if(core&&a>200&&s!==3)kit.push([ft.L,r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([ft.L,r[0],z-para,a,sd,z,pent]);
-      if(s===3&&core)deckCars.push([r[0],z-para,ft.L])}LIFT=null}
-  for(const[l,...k]of kit){LIFT=l;roofKit(...k)}LIFT=null}
+function buildings(D){const kit=[];D.B.forEach((b,i)=>{who=i+1;building(b,kit)});for(const[l,w,...k]of kit){LIFT=l;who=w;roofKit(...k)}LIFT=null;who=0}
+// one building, from its line in the map and its recipe if it has one. What stands on its roof goes into kit, to be built after
+function building([h,s,c,rs,sd,name,oid,pc],kit){const Rg=rs.map(ring).filter(r=>r.length>2);if(!Rg.length)return;
+  {const c=name&&CARDS.find(c=>c.instead?.[name]);if(c){c.instead[name](name,sd);return}}   // drawn by hand
+  const ft=baseOf(Rg[0]),sh=ft.sh,he=HERO[oid],ms=he?.mass?.(),H=ms?ms[0].z:Math.max(2.3,h/5-sh),A=Math.abs(area(Rg[0])),dist=Math.hypot(...mid(Rg[0])),core=dist<1150;let id,k;
+  if(he){id=wallOf(he).id;k=he.k;heroRing[oid]=Rg[0]}else{[id,k]=recipeFor(s,sd,H,A,core);if(c)k=c}
+  // measured roofs: a building is one piece, or several that stand side by side, with penthouses on top and open courts between. The tallest comes first
+  const all=ms||(pc?pc.map(([z,u,...r])=>({z:z&&Math.max(2.3,z/5-sh),u:u&&u/5-sh,r:r.map(ring)})).filter(q=>q.r[0]?.length>2):[{z:H,u:0,r:Rg}]),pent=all.filter(q=>q.u).map(q=>q.r[0]),col=rgb(k);
+  LIFT=ft.L;for(const{z,u,r}of all){const a=Math.abs(area(r[0])),lo=he?.low?.find(q=>z<q[0])?.[1]||he;
+    if(!z){LIFT=null;mark(r[0],.6);LIFT=ft.L;continue}
+    if(u){prism(r,u-1.5,z,{s:10,c:rgb(d0(RC[id].d,k)).map(v=>v*.9),sd});mark(r[0],z,name,col);ledge(r[0],z,.12,.4,rgb(0xb3ada1),sd);continue}
+    const i=lo?wallOf(lo).id:z===H||z>13||s===3||s===5?id:recipeFor(z<9.5&&s!==2&&s!==6?4:s,sd,z,a,core)[0],d=RC[i].d,cl=lo?rgb(lo.k):col,para=core&&s!==5&&a>120?(z>25?1.3:.85):0;
+    prism(r,0,z,{s:i,c:cl,sd,para,pc:rgb(d0(d,lo?lo.k:k)),face:lo?.faces});
+    const g=d.ww*d.wh;mark(r[0],z,name,d.bw&&s!==5?cl.map((v,i)=>lerp(v,v*.35+d.t[i]*22,g*.55)):cl,r.slice(1));
+    const plain=core&&z>9&&s!==5&&s!==9&&s!==3&&d.tx<2&&a<4200,lip=!lo?.cn&&plain&&d.b[0]>4&&d.b[0]<z-3;   // a stone ledge over the ground floor
+    if(he){(heroTop[oid]??=[]).push({r:r[0],H:z,L:ft.L,sh,who});if(name&&z===H)info[info.length-1].tag=1}
+    if(z===H&&name&&core&&s!==5&&A>60)named.push({n:name,lip,r:Rg[0],H,d,sd,L:ft.L,id:oid,signed:!!he?.sg||!!CITY.signed?.includes(name)});
+    if(lo?.cn)lo.cn.forEach(([y,o,t,cc],n)=>{if(!n||y<z-4)ledge(r[0],n?y:z,o,t,rgb(cc),sd,o>.85)});   // the first is the one along the top
+    else if(plain){const cc=rgb(d.c[2]===0x888888?k:d.c[2]);ledge(r[0],z,sd%3?.55:.8,sd%3?.8:1.2,cc,sd,z>13);if(lip)ledge(r[0],d.b[0]+.1,.28,.5,rgb(d.b[2]),sd)}
+    if(s===5&&r[0].length<=6&&a<330){const q=r[0],t=scale(q,.12);loft(scale(q,1.05),z,t,z+2.6,{s:10,c:rgb([0x4a4038,0x5a4d42,0x3f3b39][sd%3]),sd},false)}
+    else if(core&&a>200&&s!==3)kit.push([ft.L,who,r[0],z-para,a,sd,z,pent]);else if(z>8&&a>350&&s!==6)kit.push([ft.L,who,r[0],z-para,a,sd,z,pent]);
+    if(s===3&&core)deckCars.push([r[0],z-para,ft.L])}LIFT=null}
 const d0=(d,k)=>d.c[1]===0&&d.c[2]!==0x888888?d.c[2]:k;
 const deckCars=[];
 // lift houses, air handlers, fans, ducts and vents, placed where the roof really is

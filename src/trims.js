@@ -4,11 +4,12 @@ function sign(scene,txt,x,y,z,w,h,a,col,k=2.4,font='800 150px Archivo'){if(LIFT!
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.ShaderMaterial({uniforms:{...U,t:{value:t},c:{value:new V3(...col).multiplyScalar(k)}},side:THREE.DoubleSide,transparent:true,depthWrite:false,vertexShader:GLAND+'varying vec2 u;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);w.y+=land(modelMatrix[3].xz)-uLc;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D t;uniform vec3 c;uniform float uN,uPw;varying vec2 u;void main(){float a=texture2D(t,gl_FrontFacing?u:vec2(1.-u.x,u.y)).r;gl_FragColor=vec4(c*(.16+.84*uN)*mix(.06,1.,step(fract(c.g*7.3+c.b*3.1+.21),uPw)),a);}'}));m.position.set(x,z,-y);m.rotation.y=a;m.renderOrder=12;scene.add(m);signs.push(m)}
 const flood=(x,y,c,r=26,a=.8)=>spots.push([x,y,c,r,a*.52]);
 // everything a recipe can ask for beyond its walls: crests, slabs, awnings, window heads, stepped tops, painted walls, boxes, folded edges and gables
-function trims(){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x});
+// only: just that building
+function trims(only){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x});
  // zigzag terracotta crests on the Deco buildings
- for(const id in HERO)for(const{r,H:z,L}of HERO[id].cr&&heroTop[id]||[]){if(z<heroTop[id][0].H*.7)continue;LIFT=L;const g=ccw(r),o=S(10,HERO[id].cr);for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.round(l/3.2),an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(m<2)continue;for(let k=0;k<=m;k++){const x=lerp(a[0],b[0],k/m),y=lerp(a[1],b[1],k/m);loft(rect(x,y,1.1,.7,an),z-2.4,rect(x,y,.5,.4,an),z+(k%2?1.3:2.1),o)}}}
+ for(const id in HERO)for(const{r,H:z,L,who:w}of(!only||id==only)&&HERO[id].cr&&heroTop[id]||[]){who=w;if(z<heroTop[id][0].H*.7)continue;LIFT=L;const g=ccw(r),o=S(10,HERO[id].cr);for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.round(l/3.2),an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(m<2)continue;for(let k=0;k<=m;k++){const x=lerp(a[0],b[0],k/m),y=lerp(a[1],b[1],k/m);loft(rect(x,y,1.1,.7,an),z-2.4,rect(x,y,.5,.4,an),z+(k%2?1.3:2.1),o)}}}
  // what a recipe adds to its tallest part: slabs on a wall, a folded roof edge, a gable
- for(const id in HERO){const he=HERO[id],t=heroTop[id]?.[0];if(!t||!(he.ad||he.zz||he.gb||he.aw||he.ar||he.st||he.pt||he.pn||he.tp))continue;LIFT=t.L;const g=ccw(t.r),W=g.map((a,i)=>{const b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return{a,b,l,d,n:[d[1],-d[0]],q:facing(Math.atan2(d[1],d[0]))}});
+ for(const id in HERO){const he=HERO[id],t=heroTop[id]?.[0];if(only&&id!=only||!t||!(he.ad||he.zz||he.gb||he.aw||he.ar||he.st||he.pt||he.pn||he.tp))continue;LIFT=t.L;who=t.who;const g=ccw(t.r),W=g.map((a,i)=>{const b=g[(i+1)%g.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return{a,b,l,d,n:[d[1],-d[0]],q:facing(Math.atan2(d[1],d[0]))}});
    for(const[q,u,v,out,z,x]of he.ad||[]){const w=W.filter(w=>w.q===q).sort((a,b)=>b.l-a.l)[0];if(!w)continue;const P=(t,o)=>[w.a[0]+w.d[0]*w.l*t+w.n[0]*o,w.a[1]+w.d[1]*w.l*t+w.n[1]*o],k=x.k??he.k;prism([[P(u,-.6),P(u,out),P(v,out),P(v,-.6)]],0,z,{s:RX(x.r),c:rgb(k),sd:+id%97})}
    // storefronts. on(side): places along that wall, u from 0 at the left to 1 at the right as you face it, and how far out from it
    const on=q=>{const w=W.filter(w=>w.q===q).sort((a,b)=>b.l-a.l).filter((w,i,A)=>w.l>A[0].l*.92).sort(outermost)[0];return w&&Object.assign((u,o,z)=>{const p=[w.a[0]+w.d[0]*w.l*u+w.n[0]*o,w.a[1]+w.d[1]*w.l*u+w.n[1]*o];return z===undefined?p:[...p,z]},{l:w.l})},s10=c=>({s:10,c:rgb(c),sd:7});
@@ -27,4 +28,4 @@ function trims(){const S=(s,c,sd=0,x={})=>({s,c:rgb(c),sd,...x});
      quad(X(u0-.4,v1+.3,z-.1),X(u0-.4,v0-.3,z-.1),X(um,v0-.3,top),X(um,v1+.3,top),r(c));quad(X(u1+.4,v0-.3,z-.1),X(u1+.4,v1+.3,z-.1),X(um,v1+.3,top),X(um,v0-.3,top),r(c));
      quad(X(u0,v0,z),X(u1,v0,z),X(um,v0,top-.2),X(um,v0,top-.2),r(he.k));quad(X(u1,v1,z),X(u0,v1,z),X(um,v1,top-.2),X(um,v1,top-.2),r(he.k))}
    LIFT=null}
-}
+who=0}
