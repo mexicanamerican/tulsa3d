@@ -2,7 +2,7 @@
  "sunset": {"shot": {"air": [60, 40, 70, 760, 52, 12], "sunset": -0.3, "wide": 45}, "of": ["src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "5c4f8805bc1a"},
  "bok": {"shot": {"air": [-470, -2, 16, 112, 104, 6], "sunset": 0.12, "wide": 52, "needs": ["bok", "folk"]}, "of": ["cities/tulsa/arena.js", "cities/tulsa/rooms/bok.js", "src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "37edef97e298"},
  "lobby": {"shot": {"eye": "lobby", "up": 4.6, "tilt": -9, "hour": 14.5, "wide": 62, "steps": 20, "needs": ["seated"]}, "of": ["cities/tulsa/arena.js", "cities/tulsa/rooms/bok.js", "src/town.js", "src/people.js", "src/rooms/folk.js", "src/cars.js"], "taken": "37edef97e298"},
- "cains": {"shot": {"eye": "front", "hour": 21, "wide": 60, "steps": 40, "needs": ["dancers"]}, "of": ["cities/tulsa/cains.js", "cities/tulsa/rooms/cains.js", "cities/tulsa/rooms/fans.js", "src/people.js", "src/rooms/folk.js"], "taken": "72f828b5d8e7"},
+ "cains": {"shot": {"eye": "front", "hour": 21, "wide": 60, "steps": 40, "needs": ["dancers"]}, "of": ["cities/tulsa/cains.js", "cities/tulsa/rooms/cains.js", "cities/tulsa/rooms/fans.js", "src/people.js", "src/rooms/folk.js"], "taken": "134e579bfc28"},
  "mayo": {"shot": {"eye": "mlobby", "hour": 16}, "of": ["cities/tulsa/mayo.js", "cities/tulsa/rooms/mayo.js"], "taken": "30d26caa9692"},
  "depot": {"shot": {"eye": "dhall", "hour": 15}, "of": ["cities/tulsa/depot.js", "cities/tulsa/rooms/depot.js"], "taken": "340e952f09ce"},
  "salt": {"shot": {"eye": "slobby", "hour": 17, "wide": 58}, "of": ["cities/tulsa/salt.js", "cities/tulsa/rooms/salt.js"], "taken": "006e21f0a027"},
