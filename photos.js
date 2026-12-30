@@ -2,35 +2,18 @@
 // only someone signed in through Cloudflare Access can open /review, where each one is kept or deleted. Unkept ones expire after 30 days.
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import REVIEW from './review.html';
+import { cleanJpeg } from './jpeg.js';
+export { cleanJpeg };
 import { locate, toMap, spot, around, NAMES } from './finder.js';
 
 const MB = 1024 * 1024, MAX_PHOTOS = 3, MAX_PHOTO = 4 * MB, MAX_WAITING = 300;
 const say = (status, message) => Response.json({ message }, { status, headers: { 'cache-control': 'no-store' } });
-const line = (v, n) => String(v ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, n);
-
-// Returns the JPEG with everything but the picture removed (location, camera, comments, anything tacked on the end), or null if it isn't a sound JPEG.
-export function cleanJpeg(b) {
-  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
-  const keep = [b.subarray(0, 2)]; let i = 2, sized = false;
-  while (i + 4 <= b.length) {
-    if (b[i] !== 0xff) return null;
-    const m = b[i + 1], n = (b[i + 2] << 8) | b[i + 3], end = i + 2 + n;
-    if (m === 0xff) { i++; continue; }
-    if (m < 0xc0 || (m >= 0xd0 && m <= 0xd9) || n < 2 || end > b.length) return null;
-    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
-      const h = (b[i + 5] << 8) | b[i + 6], w = (b[i + 7] << 8) | b[i + 8];
-      if (n < 8 || !w || !h || w > 4096 || h > 4096) return null; sized = true;
-    }
-    if (!((m >= 0xe1 && m <= 0xef && m !== 0xee) || m === 0xfe)) keep.push(b.subarray(i, end));
-    i = end;
-    if (m === 0xda) { // picture data runs to the end marker
-      if (!sized) return null;
-      for (let j = i; j + 1 < b.length; j++) if (b[j] === 0xff && b[j + 1] === 0xd9) { keep.push(b.subarray(i, j + 2)); return new Blob(keep, { type: 'image/jpeg' }); }
-      return null;
-    }
-  }
-  return null;
-}
+// letters nobody can see (zero-width, direction marks, tag letters, stray variation marks) are a way to slip words past a person and into a computer, so they go first
+const UNSEEN = /[\p{Cf}\p{Co}\u{fe00}-\u{fe0f}\u{e0100}-\u{e01ef}]/gu;
+const line = (v, n) => String(v ?? '').replace(UNSEEN, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, n);
+// words that read like orders for a computer. They can't do anything here, but whoever looks at the photo should know
+const ORDERS = /\b(ignore|disregard|forget|override)\b.{0,40}\b(instructions?|rules?|prompts?|previous|above|everything)\b|\b(system|developer) (prompt|message)\b|\byou are (now )?(an? )?(ai|assistant|chatbot|language model)\b|\b(ai|assistant|claude|chatgpt|gemini)\b\W{0,3}(you )?(must|should|please|now)\b/i;
+const orders = info => [info.where, info.note, info.name, ...(info.read || []).flatMap(r => [r.wall, ...r.numbers, ...r.signs.map(s => s.text)])].some(t => ORDERS.test(t || ''));
 
 const ready = env => env.PHOTOS && env.SEND_LIMIT && env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET && env.SITE_HOSTS;
 const hosts = env => env.SITE_HOSTS.split(',').map(h => h.trim()).filter(Boolean);
@@ -75,7 +58,7 @@ async function find(env, folder, info, from = {}) {
   const seen = env.AI ? await Promise.all(Array.from({ length: info.photos }, async (_, i) => { const o = await env.PHOTOS.get(`${folder}/${i + 1}.jpg`); return o && look(env, await o.arrayBuffer()); })) : [];
   const read = seen.filter(Boolean), found = locate({ where: info.where, osm: info.osm, signs: read.flatMap(r => r.signs), numbers: read.flatMap(r => r.numbers), ...from });
   // a look that learned less than an earlier one, which may have had the phone's location, doesn't replace it
-  const rank = f => ['guess', 'likely', 'yes'].indexOf(f?.sure), next = { ...info, read: read.length ? read : info.read || [], found: rank(found) >= rank(info.found) ? found : info.found };
+  const rank = f => ['guess', 'likely', 'yes'].indexOf(f?.sure), next = { ...info, read: read.length ? read : info.read || [], found: rank(found) >= rank(info.found) ? found : info.found }; next.orders = orders(next);
   if (await env.PHOTOS.head(folder + '/info.json')) await env.PHOTOS.put(folder + '/info.json', JSON.stringify(next)); // it may have been kept or deleted meanwhile
   return next;
 }
@@ -91,7 +74,8 @@ export async function receive(request, env, ctx) {
   let f; try { f = await request.formData(); } catch { return say(400, "That didn't come through. Please try again."); }
   if (!(await human(f.get('cf-turnstile-response'), ip, env))) return say(403, "We couldn't confirm you're a person. Please try again.");
 
-  const files = f.getAll('photo').filter(p => typeof p === 'object' && p.size), info = { where: line(f.get('where'), 120), osm: line(f.get('osm'), 12).replace(/\D/g, ''), note: line(f.get('note'), 1000), name: line(f.get('name'), 40) };
+  const files = f.getAll('photo').filter(p => typeof p === 'object' && p.size), info = { where: line(f.get('where'), 120), osm: line(f.get('osm'), 12).replace(/\D/g, ''), note: line(f.get('note'), 1000), name: line(f.get('name'), 40) }; if (f.get('ai') === 'edited') info.ai = 'edited';
+  if (f.get('ai') === 'made') return say(400, "That file says it was made with AI. We need the real Tulsa, so please send a photo you took.");
   if (!info.where) return say(400, 'What are we looking at? A sign, a street or a corner is enough.');
   if (!files.length && !info.note) return say(400, 'Add a photo or a note.');
   if (f.get('own') !== 'yes') return say(400, 'Please check the box so we can use it.');
@@ -101,7 +85,7 @@ export async function receive(request, env, ctx) {
 
   const id = crypto.randomUUID();
   for (const [i, p] of photos.entries()) await env.PHOTOS.put(`new/${id}/${i + 1}.jpg`, await p.arrayBuffer(), { httpMetadata: { contentType: 'image/jpeg' } });
-  const note = { ...info, photos: photos.length, sent: new Date().toISOString() }, from = taken(f.get('spot'));
+  const note = { ...info, orders: orders(info), photos: photos.length, sent: new Date().toISOString() }, from = taken(f.get('spot'));
   note.found = locate({ where: info.where, osm: info.osm, ...from }); // a first answer right away. Reading the signs may improve it
   await env.PHOTOS.put(`new/${id}/info.json`, JSON.stringify(note));
   ctx.waitUntil(find(env, `new/${id}`, note, from).catch(e => console.error(JSON.stringify({ message: 'finding the building failed', error: String(e).slice(0, 200) })))); // they don't wait for this

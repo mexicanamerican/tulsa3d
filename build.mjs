@@ -108,5 +108,7 @@ fs.writeFileSync(OUT + 'index.html', counted(fill(read('site/index.html'), {
 fs.cpSync('site/music', OUT + 'music', { recursive: true });
 for (const f of fs.readdirSync('site')) if (/\.(jpg|png|ico|webmanifest|txt|xml)$/.test(f) && f !== 'mark.txt' || f === 'favicon.svg') fs.copyFileSync('site/' + f, OUT + f);
 fs.writeFileSync(OUT + '404.html', read('site/404.html').replace('{{FONT}}', FONT));
-fs.writeFileSync(OUT + 'privacy.html', counted(fill(read('site/privacy.html'), { REPO, MARK: read('site/mark.txt'), WHO: `<a href="${MAKER.link}">${MAKER.name}</a>`, FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}` })));
+// the photo demo on the privacy page. It runs the same code the photo form and the server do, all on the visitor's own phone
+const XRAY = keep('xray.js', buildSync({ entryPoints: ['site/xray.js'], bundle: true, minify: true, format: 'iife', write: false, legalComments: 'none' }).outputFiles[0].text);
+fs.writeFileSync(OUT + 'privacy.html', counted(fill(read('site/privacy.html'), { XRAY, REPO, MARK: read('site/mark.txt'), WHO: `<a href="${MAKER.link}">${MAKER.name}</a>`, FONT: `@font-face{font-family:Archivo;src:url(${FONT}) format("woff2");font-weight:400 900;font-stretch:75% 125%;font-display:swap}` })));
 console.log(`public/index.html ${fs.statSync(OUT + 'index.html').size >> 10} KB, public/city/index.html ${fs.statSync(OUT + 'city/index.html').size >> 10} KB, ${DONE} of ${TOTAL} buildings matched`);

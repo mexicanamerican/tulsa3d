@@ -66,3 +66,5 @@ export function spot(id, n = null, side = '') {
 }
 export const around = id => { const b = BY.get(Number(id)); return b ? B.filter(q => Math.hypot(q.c[0] - b.c[0], q.c[1] - b.c[1]) < 85 || q === b).map(q => [q.id, q.name, ...q.p.flat()]) : []; };
 export const NAMES = B.filter(b => b.name).map(b => [b.id, b.name]).sort((a, b) => a[1].localeCompare(b[1]));
+// the outlines around a point, for a small map
+export const nearby = (q, r) => B.filter(b => Math.hypot(b.c[0] - q[0], b.c[1] - q[1]) < r).map(b => ({ id: b.id, name: b.name, p: b.p, d: near(b, q) }));
