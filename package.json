@@ -14,7 +14,7 @@
     "map": "python3 tools/pack.py && python3 tools/landing.py",
     "album": "python3 tools/album.py",
     "pictures": "npm run build && python3 tools/pictures.py",
-    "test": "python3 tools/pictures.py --check && npm run build && node tests/size.mjs && node tests/town.mjs && node tests/site.mjs && node tests/photos.mjs && python3 tests/bare.py && python3 tests/smoke.py && python3 tests/loading.py && python3 tests/music.py && python3 tests/alive.py && python3 tests/taps.py && python3 tests/flights.py",
+    "test": "python3 tests/map.py && python3 tools/pictures.py --check && npm run build && node tests/size.mjs && node tests/town.mjs && node tests/site.mjs && node tests/photos.mjs && python3 tests/bare.py && python3 tests/smoke.py && python3 tests/loading.py && python3 tests/music.py && python3 tests/alive.py && python3 tests/taps.py && python3 tests/flights.py",
     "test:full": "npm run build && python3 tests/drive.py"
   },
   "dependencies": {
