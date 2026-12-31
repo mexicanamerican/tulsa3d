@@ -18,5 +18,5 @@
  "patches": [
   [ 2095, -2440, 160, 122],
   [ 1700, -3410, 148, 138]],
- "parts": ["heroes", "arena", "cains", "philtower", "philcade", "pythian", "bluedome", "church", "mayo", "landmarks", "guthrie", "names", "depot", "salt", "philbrook", "bridge", "clock", "history", "music"]
+ "parts": ["heroes", "arena", "cains", "philtower", "philcade", "pythian", "bluedome", "church", "mayo", "landmarks", "guthrie", "names", "depot", "salt", "philbrook", "bridge", "clock", "fassler", "history", "music"]
 }
